@@ -14,6 +14,9 @@
 ============================================================================ -->
 <title>Reaction Runner • ItsDrDan • CHEM 3A • 1A</title>
 <meta property="og:title" content="Reaction Runner!">
+<meta property="og:image" content="https://itsdrdan.github.io/reactionrunner/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="Balance equations, call the reaction type, predict products and net ionic equations before the gate reaches you. A CHEM 3A and 1A study game by Dr. Dan.">
 <script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
 <script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
@@ -34,6 +37,7 @@ button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
 button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
 .card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{background-image:linear-gradient(115deg,#fffffff2,#f0f8ffe8 55%,#fff1eef0),url(assets/bg-lab.webp)!important;background-size:cover!important;background-position:center!important}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
 .badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
 .hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
@@ -48,6 +52,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
 .mode:hover{transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
 .mode.on{outline:3px solid var(--ma);outline-offset:3px}
+.mode .ic img{width:100%;height:100%;object-fit:contain;display:block}.mode .ic.pic{background:none}
 .mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
 .mode b{font-size:17px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"card ref" "card jour" "card vid";gap:14px;align-items:start;margin-top:10px}
@@ -72,6 +77,9 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .ov h3{margin:0 0 6px;font-size:21px}.ov p{margin:6px 0;font-size:15px}.ov .stars{font-size:30px;letter-spacing:4px}
 .ov .scene{display:block;width:calc(100% + 36px);margin:-16px -18px 8px;max-height:150px;object-fit:cover;border-radius:18px 18px 0 0}
 .ov .dd-btn{width:100%;margin-top:8px}.ov .row2{display:flex;gap:8px;margin-top:6px}.ov .row2>*{flex:1}
+.por{float:right;width:54px;height:54px;margin:-2px 0 4px 8px;object-fit:contain}.por.big{width:72px;height:72px}
+.ghead .por{float:none;width:34px;height:34px;margin:-6px 6px -6px 0;vertical-align:middle}
+.poses{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;font-size:12px}.poses img{width:100%;height:auto;display:block}
 .coach{text-align:left;background:#f2f8ff;border-left:5px solid #82afd2;border-radius:12px;padding:8px 12px;font-size:14.5px}
 .panel{background:#fff;border:2px solid #e1ebf3;border-radius:18px;padding:10px 12px;min-height:150px}
 .ghead{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px}.ghead .gn{flex:1}
@@ -227,7 +235,10 @@ function track(ok,slip){try{const g=S.gate;if(!g||g.logged)return;g.logged=1;if(
 /* ================================ LEVELS ================================ */
 const levelsOf=m=>m==='learn'?RR.LEARN:m==='run'?RR.RUN:[RR.ENDLESS];
 function unlocked(i){return S.mode!=='run'||i===0||J.run[RR.RUN[i-1].id]||params.get('level')}
-function buildModes(){const fresh=!J.xp&&!J.gates;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic">${m.icon}</span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
+const MODE_ART={learn:'mode-school',run:'mode-run',endless:'mode-endless'};
+/* Fizz portraits (assets/por-*.webp): coach, gate passed, knocked off */
+const POR=(id,cls)=>`<img class="por ${cls||''}" src="assets/${id}.webp" alt="" onerror="this.remove()">`;
+function buildModes(){const fresh=!J.xp&&!J.gates;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic${MODE_ART[m.id]?' pic':''}">${MODE_ART[m.id]?`<img src="assets/${MODE_ART[m.id]}.webp" alt="" onerror="this.parentNode.classList.remove('pic');this.replaceWith(${JSON.stringify(m.icon)})">`:m.icon}</span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();pickLevel(ui.lv[S.mode]||0);goTop()})}
 function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
  $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();pickLevel(S.lv)})}
@@ -313,7 +324,7 @@ function ov(h){$('ovBox').innerHTML=h;$('ov').classList.remove('hidden');setTime
 function ovHide(){$('ov').classList.add('hidden')}
 function showStart(){const l=S.level,m=S.mode;
  const goal=m==='learn'?`${l.n} gates. Fizz stops at each one, so take your time.`:m==='run'?`Clear <b>${l.n} gates</b> with 3 hearts. No crashes = 3 stars.`:`Gates of every kind, and the track keeps speeding up. 3 hearts. Best: <b>${J.best}</b>`;
- ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button><p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or tap a side to change lanes · keyboard ← →</p>`);
+ ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${POR('por-fizz','big')}${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button><p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or tap a side to change lanes · keyboard ← →</p>`);
  $('ovGo').onclick=startRun}
 function startRun(){ovHide();ac();reset();S.phase='run';S.R=Math.random;S.nextGateAt=S.mode==='learn'?10:16;$('stage').focus({preventScroll:true});goTop();panelIdle()}
 function setPause(p){S.paused=p;$('pauseBtn').setAttribute('aria-pressed',p);$('pauseBtn').textContent=p?'▶ Resume':'⏸ Pause'}
@@ -364,13 +375,13 @@ function hint(){const g=S.gate;if(!g||S.phase!=='run')return;S.hinted=true;
  fbG('hint','💡 '+g.hint+' <button type="button" class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan</button>')}
 /* ---------- after a gate ---------- */
 function panelGood(g){P().innerHTML=`<div class="ghead"><span class="gn">✅ ${g.name.replace(/^\S+ /,'')} cleared!</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}</div>`}
-function panelNext(g){P().innerHTML=`<div class="ghead"><span class="gn">✅ Through the gate</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}</div>`}
+function panelNext(g){P().innerHTML=`<div class="ghead"><span class="gn">${POR('por-fizz-cheer')}✅ Through the gate</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}</div>`}
 function panelCrash(g,why,li){let h='';
  if(g.kind==='bal'){const r=RR.gradeBal(g.rx,g.c.map(v=>v||0));h=`<b>${why==='timeout'&&!g.tries?'Knocked off! Time ran out before you locked it in.':'Knocked off! The equation was not balanced when Fizz reached the wall.'}</b>${r.ok?'':'<br>'+r.lines.join('<br>')}<br>Balanced: <b>${RR.eqTxt(g.rx,g.rx.coef)}</b>${r.tip?`<br><small>${r.tip}</small>`:''}`}
  else if(why==='middle')h=`<b>That middle lane is a wall: pick a side.</b><br>Right answer: <b>${g.lanes.find(l=>l.ok).t}</b>. ${g.why}`;
  else{const l=g.lanes[li];h=`<b>${l.t}</b>: ${l.why}<br>Right answer: <b>${g.lanes.find(x=>x.ok).t}</b>. ${g.why}`}
  const out=S.hearts<=0;
- P().innerHTML=`<div class="ghead"><span class="gn">💥 ${g.kind==='bal'?'Knocked off!':'Crash!'} ${S.mode==='learn'?'':out?'No hearts left':'−1 ❤️'}</span></div><div class="fb bad">${h}${methodLink(g)} <button type="button" class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></div>
+ P().innerHTML=`<div class="ghead"><span class="gn">${POR('por-fizz-oops')}💥 ${g.kind==='bal'?'Knocked off!':'Crash!'} ${S.mode==='learn'?'':out?'No hearts left':'−1 ❤️'}</span></div><div class="fb bad">${h}${methodLink(g)} <button type="button" class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></div>
   <div class="acts"><button type="button" class="dd-btn" id="keepBtn">${out?'See results →':'Keep running ▶'}</button></div>`;$('keepBtn').onclick=keepRunning;$('keepBtn').focus({preventScroll:true});
  sr('Crash. '+h);if(window.ddView&&phone())try{ddView.reveal($('keepBtn'),{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
 /* ================================ HUD ================================ */
@@ -508,7 +519,7 @@ function video(key){const v=VIDEO_FOR[key];const src=v?`https://www.youtube.com/
 function openVideo(){$('videoPanel').open=true;$('player').src=$('player').dataset.want;if(window.ddView)ddView.reveal($('videoPanel'),{block:'start'})}
 $('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
 function buildRef(){const card=(t,d)=>`<div class="refcard"><b>${t}</b><div>${d}</div></div>`;
- $('refBody').innerHTML=card('Five reaction types',RR.TYPES.map(t=>`${RR.TNAME[t]}: ${RR.TRECIPE[t]}`).join('<br>')+'<br><small>Neutralization and gas evolution count as double displacement.</small>')
+ $('refBody').innerHTML=card('Fizz fits through the wall','Balance it right and Fizz changes shape to fit the opening:<div class="poses"><div><img src="assets/pose-squeeze.webp" alt="Fizz squeezes thin" onerror="this.remove()">Squeeze</div><div><img src="assets/pose-duck.webp" alt="Fizz ducks low" onerror="this.remove()">Duck</div><div><img src="assets/pose-lean-jump.webp" alt="Fizz leans and jumps" onerror="this.remove()">Lean · Jump</div></div>')+card('Five reaction types',RR.TYPES.map(t=>`${RR.TNAME[t]}: ${RR.TRECIPE[t]}`).join('<br>')+'<br><small>Neutralization and gas evolution count as double displacement.</small>')
   +card('Activity series (class list)',RR.SERIES.map(m=>m==='H'?'H₂':m).join(', ')+'<br><small>Higher pushes out lower. Halogens (1A): F₂ > Cl₂ > Br₂ > I₂.</small>')
   +card('Green sheet in short','<b>AANA</b> always soluble: alkali metals, ammonium, nitrate, acetate.<br>Cl⁻, Br⁻, I⁻: soluble except Hg₂²⁺, Ag⁺, Pb²⁺.<br>SO₄²⁻: soluble except Ca²⁺, Sr²⁺, Ba²⁺, Pb²⁺, Ag⁺.<br>CO₃²⁻, PO₄³⁻, OH⁻, S²⁻: solids (with exceptions).')
   +[['rxn.balance','⚖️ Balancing'],['rxn.predict','🔀 Types and products'],['rxn.solubility','💧 Solubility'],['rxn.netIonic','🧩 Net ionic'],['redox.activity','🪜 Activity series']].map(([id,t])=>M(id)?`<div class="refcard" style="border-left-color:#b49ddc"><b>${t}</b>${M(id)}</div>`:'').join('')}

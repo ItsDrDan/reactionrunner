@@ -1,6 +1,6 @@
 # Reaction Runner! art brief
 
-**Status (2026-12-16): no pictures yet.** The game works without any of them. It draws its own logo, the track and Fizz on the canvas, and shows emoji on the badges and mode tiles. When a picture arrives, I wire it in; missing pictures keep the current look.
+**Status (2026-12-16): 30 of 37 pictures made in ChatGPT and wired in (v1.1).** Still to make: 7 gold/silver badges (`ach-school`, `ach-stars`, `ach-fifty`, `ach-streak`, `ach-allrun`, `ach-endless`, `ach-score`); ChatGPT's daily image limit ran out. Until they exist those badges show their emoji. The prompts are in ART-PROMPTS.md (numbers 31–37). Source PNGs stay out of git (art-src/ is ignored).
 
 **37 pictures in all:**
 - A. Logo and share picture: 2
