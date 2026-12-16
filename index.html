@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- ============================================================================
+ REACTION RUNNER  ·  ItsDrDan  ·  CHEM 3A • 1A  ·  endless-runner review game (original design)
+ Fizz the flask runs down a lab bench. Gates come at her: balance the equation before the gate
+ reaches her, or switch to the lane with the right reaction type, product, activity-series call,
+ solubility call or net ionic equation. Every miss explains itself, with the class method card.
+ Modes: 🎓 Runner School (8 lessons, stops at every gate) → 🏃 Run Levels (15, goals + 3 stars)
+ → ⏱️ Endless Run (speed rises, 3 hearts). Version 1.0 (2026-12-16).
+ Built from game-template.html. Shared pieces: chemparse, tour.v2, track, present, icons, embed,
+ party, methods.v1 (rxn.balance, rxn.predict, rxn.doubleDisp, rxn.solubility, rxn.netIonic, redox.activity).
+ Data: data.js (copied from Reaction Rumble + Periodic Pursuit by tools/sync.js). Logic: core.js
+ (checked in Node by tools/check.js). Deep links: ?course=1A|3A&mode=learn|run|endless&level=N
+============================================================================ -->
+<title>Reaction Runner • ItsDrDan • CHEM 3A • 1A</title>
+<meta property="og:title" content="Reaction Runner!">
+<meta property="og:description" content="Balance equations, call the reaction type, predict products and net ionic equations before the gate reaches you. A CHEM 3A and 1A study game by Dr. Dan.">
+<script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/track.js" defer></script>
+<script src="../finalexam/assets/present.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6;--lA:#ff8a7a;--lB:#5cb2e6;--lC:#56c29a}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#ffe6df 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#fff3f1);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
+button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#fff1ee);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:96px;flex:0 0 96px;position:relative}.logo svg,.logo img{display:block;width:100%;height:auto}.logo img+svg{display:none}
+.course{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.course button{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #cfdbe6;background:#fff;font-weight:900;cursor:pointer}
+.course button.on{background:#263840;color:#fff;border-color:#263840}
+.modes>.dd-group,.modes>.dd-mgroup>.dd-group{grid-column:1/-1;margin:6px 0 0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:17px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-areas:"card ref" "card jour" "card vid";gap:14px;align-items:start;margin-top:10px}
+#practice{grid-area:card;position:relative;overflow:hidden;padding:14px}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
+#practice:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:24px;font-weight:900;flex:1 1 auto;line-height:1.15}.toprow h2 small{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.lvrow{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 8px;scrollbar-width:thin}
+.lv{flex:0 0 auto;min-width:44px;min-height:44px;padding:4px 10px;border-radius:12px;border:2px solid #d5dce2;background:#fff;font-weight:900;cursor:pointer;line-height:1.1;font-size:14px}
+.lv small{display:block;font-size:10.5px;color:#c99a1e;letter-spacing:1px}.lv.on{border-color:#2f8fd0;background:#eaf5fd}.lv.lock{opacity:.45}
+.hud{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;margin-bottom:8px}
+.stat{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:4px 8px;border-radius:12px;line-height:1.05;flex:1}
+.stat b{font-size:20px;font-weight:900}.stat small{font-size:11px;font-weight:800;color:#4c5a65}
+.s1{background:#e5f6ea}.s2{background:#fff1d1}.s3{background:#efe8fb}.s4{background:#fdeeed}
+.pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35)}}
+.play{display:grid;gap:10px;position:relative}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#cfe6f5;height:clamp(230px,44vh,420px);touch-action:none;-webkit-user-select:none;user-select:none;outline:none}
+.stage:focus-visible{box-shadow:0 0 0 4px #2f8fd0}
+.stage canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:#16263066;padding:12px;z-index:3;border-radius:18px}
+.ov .box{background:#fffefa;border-radius:18px;padding:16px 18px;max-width:440px;width:100%;max-height:100%;overflow:auto;box-shadow:0 10px 30px #0004;text-align:center}
+.ov h3{margin:0 0 6px;font-size:21px}.ov p{margin:6px 0;font-size:15px}.ov .stars{font-size:30px;letter-spacing:4px}
+.ov .scene{display:block;width:calc(100% + 36px);margin:-16px -18px 8px;max-height:150px;object-fit:cover;border-radius:18px 18px 0 0}
+.ov .dd-btn{width:100%;margin-top:8px}.ov .row2{display:flex;gap:8px;margin-top:6px}.ov .row2>*{flex:1}
+.coach{text-align:left;background:#f2f8ff;border-left:5px solid #82afd2;border-radius:12px;padding:8px 12px;font-size:14.5px}
+.panel{background:#fff;border:2px solid #e1ebf3;border-radius:18px;padding:10px 12px;min-height:150px}
+.ghead{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px}.ghead .gn{flex:1}
+.timer{height:9px;border-radius:99px;background:#ece5d6;overflow:hidden;margin:6px 0 4px}.timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#56c29a,#f7c968);transition:width .1s linear}
+.timer.low i{background:linear-gradient(90deg,#ff8a7a,#f7c968)}
+.gprompt{font-size:14px;color:var(--muted);font-weight:700;margin:2px 0 4px}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:20px;font-weight:800;margin:4px 0}
+.eq .f{white-space:nowrap}.eq .op{color:#7b8a95;font-weight:700}
+.slot{min-width:40px;height:44px;padding:0 6px;border-radius:10px;border:2px dashed #9fb6c8;background:#f7fbff;font-weight:900;font-size:20px;cursor:pointer;color:#2f6f9e}
+.slot.sel{border-style:solid;border-color:#2f8fd0;background:#eaf5fd;box-shadow:0 0 0 3px #2f8fd033}
+.slot.empty{color:#b8c6d1}
+.qline{font-size:19px;font-weight:800;margin:4px 0 6px;overflow-wrap:anywhere}
+.counter{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.counter span{font-size:13px;font-weight:800;padding:3px 8px;border-radius:999px;background:#fdeeed;color:#a2443b;border:1px solid #f3c6c0}
+.counter span.ok{background:#e5f6ea;color:#2f7a48;border-color:#bfe3c9}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
+.pad button{min-height:44px;border-radius:12px;border:1.5px solid #cfdbe6;background:#f7fbff;font-weight:900;font-size:19px;cursor:pointer}
+.pad button:active{background:#dcefff}
+.choices{display:grid;gap:6px;margin:6px 0}
+.choice{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid var(--lc);border-left-width:8px;border-radius:14px;padding:8px 12px;min-height:50px;font-size:16px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.choice .L{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--lc);color:#fff;font-size:13px;font-weight:900}
+.choice.on{background:color-mix(in srgb,var(--lc) 14%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--lc) 35%,transparent)}
+.choice.x{opacity:.45;text-decoration:line-through}
+.acts{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:8px}.acts>:only-child{grid-column:1/-1}
+.fb{margin-top:8px;border-radius:14px;line-height:1.45;font-size:15px}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6);padding:10px 12px}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6);padding:10px 12px}
+.fb.hint{border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);padding:10px 12px}
+.fb ul{margin:4px 0 0;padding-left:20px}.fb details{margin-top:6px}
+.linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#journey>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #82afd2;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.xprow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:800;font-size:14px}
+.track{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}
+.bdg{border:2px dashed #d5dce2;border-radius:12px;padding:7px 9px;font-size:12.5px;opacity:.55;background:#fff;display:flex;gap:6px;align-items:center}.bdg.got{opacity:1;border:2px solid #f0cf86;background:#fff8e6}.bdg b{display:block;font-size:13px}
+.bdg img{width:36px;height:36px;border-radius:8px;flex:none}
+.vidcard{background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;margin-bottom:10px}
+.vidcard small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
+@media(min-width:1001px){.play{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.stage{height:clamp(360px,62vh,520px)}}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
+@media(max-width:700px){.app{padding:8px}.hero{padding:10px 14px}.subtitle{display:none}.logo{width:60px;flex-basis:60px}.toprow h2{font-size:20px}
+ #practice{padding:10px;border-radius:18px}.stage{height:clamp(190px,30vh,300px)}.panel{padding:8px 10px}.pad{gap:5px;margin:4px 0}.pad button{min-height:40px}.slot{min-width:36px;height:40px}.gprompt{font-size:13px}.acts{margin-top:6px}.stat{min-width:52px;padding:3px 6px}.stat b{font-size:17px}.eq{font-size:18px}.qline{font-size:17px}.choice{font-size:15px;min-height:46px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+</head><body>
+<div class="toast" id="toast" role="status"></div>
+<div class="app">
+<section class="hero"><div>
+ <span class="badge">🏃 Chemical Reactions • ItsDrDan • CHEM 3A • 1A</span>
+ <h1><span class="a">Reaction</span> <span class="b">Runner!</span></h1>
+ <p class="subtitle">Balance it, name it, predict it, before the gate reaches you.</p>
+ <div class="course" id="coursePick"></div>
+</div>
+<div class="logo" aria-hidden="true"><img src="assets/logo.webp" alt="" width="96" height="96" onerror="this.remove()"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="46" fill="#eaf5fd" stroke="#b8d4ea" stroke-width="3"/>
+ <path d="M10 80 L86 80 L64 50 L32 50Z" fill="#e8dcc6"/><path d="M48 50v30M40 50l-14 30M56 50l14 30" stroke="#cdbf9f" stroke-width="2"/>
+ <path d="M42 18h12M45 18v14L33 58a6 6 0 0 0 5 8h20a6 6 0 0 0 5-8L51 32V18" fill="#fff" stroke="#3f94c9" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M36 52h24l4 7a6 6 0 0 1-5 7H38a6 6 0 0 1-5-7z" fill="#56c29a"/><rect x="40" y="36" width="16" height="6" rx="3" fill="#263840"/>
+ <path d="M40 66l-4 10M56 66l5 9" stroke="#3f94c9" stroke-width="4" stroke-linecap="round"/><path d="M14 40h12M10 48h14M16 56h8" stroke="#ff8a7a" stroke-width="3" stroke-linecap="round"/></svg></div>
+</section>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Swipe or ← → to change lanes</span></li><li><i>2</i><span>Answer before the gate</span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+<div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
+ <li>New here? <b>Runner School</b> first, then <b>Run Levels</b>, then the <b>Endless Run</b>.</li>
+ <li><b>⚖️ Balance walls:</b> tap a box, then a number. Change coefficients only. <b>Lock it ✓</b> right and Fizz changes shape to fit the opening; not balanced in time and she gets knocked off.</li>
+ <li><b>Lane gates:</b> tap an answer under the track (or swipe, or press 1 2 3) to run into its lane.</li>
+ <li><b>💡 Hint</b> shows the atom counter or a clue, but that gate scores half.</li>
+ <li>Grab the glowing atoms for points. Dodge the green spills.</li></ul></details></div>
+<nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
+<div class="main">
+<section class="card" id="practice">
+ <div class="toprow"><h2 id="modeTitle">Runner School</h2><button type="button" class="dd-btn-quiet" id="pauseBtn" aria-pressed="false">⏸ Pause</button></div>
+ <div class="lvrow" id="lvRow" role="group" aria-label="Levels"></div>
+ <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hGates">0</b><small id="hGatesL">🚪 Gates</small></span><span class="stat s4"><b id="hHearts">❤️❤️❤️</b><small>Hearts</small></span><span class="stat s3"><b id="hStreak">0</b><small>🔥 Streak</small></span></div>
+ <div class="play">
+  <div class="stage" id="stage" tabindex="0" aria-label="Running track. Swipe, tap a side, or use the left and right arrow keys to change lanes."><canvas id="cv"></canvas></div>
+  <div class="panel" id="panel" aria-live="polite"></div>
+  <div class="ov hidden" id="ov" role="dialog" aria-modal="false" aria-labelledby="ovT"><div class="box" id="ovBox"></div></div>
+ </div>
+ <div class="opts"><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button></div>
+ <div class="sr" id="sr" role="status" aria-live="polite"></div>
+</section>
+<details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
+<details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
+ <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
+ <div class="badges" id="badges"></div><button class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
+<details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
+</div></div>
+<script>
+/* =============================== GAME SETTINGS =============================== */
+const GAME_ID='reactionrunner',GAME_NAME='Reaction Runner',GAME_ICON='🏃',GAME_KEY='itsdrdan-reactionrunner';
+const COURSES=['3A','1A'];
+const MODES=[{id:'learn',title:'Runner School',short:'8 lessons · stops at every gate',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
+ {id:'run',title:'Run Levels',short:'15 levels · goals and 3 stars',icon:'🏃',mb:'#e6f2ff',ma:'#82afd2',group:'Practice'},
+ {id:'endless',title:'Endless Run',short:'Speed rises · 3 hearts',icon:'⏱️',mb:'#fdeeed',ma:'#e0897f',group:'Test yourself'}];
+const GROUPS=['Learn','Practice','Test yourself'];
+const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
+/* Dr. Dan's videos (Reaction Rumble's LESSONS list, through data.js) matched to each gate kind */
+const LV=Object.fromEntries(RR.D.LESSONS.map(l=>[l[0],l[1]]));
+const VIDEO_FOR={balance:['t65x7RaFeFY',0],types:['2MsgPQYwsjA',0],predict:['YqZjFTpnHjc',0],redox:['IsypcIC7XqA',0],solubility:['-PeAGG6s6nY',0],netionic:['RsPUbM1DivA',0]};
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Runner School, then Run Levels, then the Endless Run.'],
+ ['#stage','Fizz runs here. Swipe, tap the left or right side, or press ← → to change lanes. A balance gate is a wall with a narrow opening: balance it right and Fizz changes shape to fit through. Wrong or too slow, and she gets knocked off.'],
+ ['#panel','Each gate’s question shows here. Balance gates: tap a box, then a number, then Lock it ✓. Lane gates: tap an answer to run into its lane.'],
+ ['#hud','Score, gates cleared, hearts and your streak.'],['#journey','Your XP and badges.']];
+
+/* ================================ ENGINE ================================ */
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,params=new URLSearchParams(location.search);
+const phone=()=>matchMedia('(max-width:1000px)').matches;
+let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};ui.lv=ui.lv||{};
+const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,level:null,
+ phase:'idle',score:0,gates:0,crashes:0,hearts:3,streak:0,dist:0,speed:0,lane:1,laneX:1,gate:null,objs:[],parts:[],floats:[],R:Math.random,lastKind:'',
+ paused:false,t0:Date.now(),wall:null,pose:'duck',poseT:0,poseHold:0,knock:null,hinted:false,missed:false,stopAt:null,trip:0,bob:0,dash:0,gateNo:0,bestStreak:0,cleanGates:0};
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function confetti(){if(RM)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+function sr(t){const e=$('sr');e.textContent='';setTimeout(()=>e.textContent=String(t).replace(/<[^>]+>/g,''),30)}
+const M=id=>window.ddMethod&&ddMethod.has(id)?ddMethod.html(id):'';
+/* ---------- sound (made in code; ?mute=1 silences it through embed.js) ---------- */
+let AC=null,SND=ui.snd!==false;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'&&!window.ddMuted)AC.resume().catch(()=>{});return AC}
+function tone(f,d,type,v,when){const a=ac();if(!a||!SND)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function sfx(k){if(!SND)return;try{if(k==='tap')tone(660,.06,'triangle',.04);else if(k==='lane')tone(440,.07,'triangle',.035);else if(k==='atom')tone(1046,.09,'sine',.04);
+ else if(k==='pass')[0,4,7,12].forEach((s,i)=>tone(523*Math.pow(2,s/12),.16,'triangle',.06,i*.05));else if(k==='lock'){tone(784,.1,'square',.03);tone(1175,.18,'sine',.05,.07)}
+ else if(k==='bad')tone(150,.22,'sawtooth',.03);else if(k==='crash'){tone(120,.35,'sawtooth',.04);tone(90,.4,'square',.025,.05)}else if(k==='spill')tone(220,.2,'sine',.05)
+ else if(k==='win')[0,4,7,12,16,19].forEach((s,i)=>tone(523*Math.pow(2,s/12),.25,'triangle',.06,i*.09))}catch(e){}}
+/* ---------- journey (XP, badges) ---------- */
+const JK=GAME_KEY+'-journey',jBlank=()=>({v:1,xp:0,correct:0,gates:0,bal:0,type:0,prod:0,act:0,sol:0,net:0,learn:{},run:{},best:0,bestGates:0,streak:0,badges:{}});
+let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
+const BADGES=[['first','🏁 First Gate','Clear a gate',j=>j.gates>=1],['ten','🔟 Ten Gates','10 right first try',j=>j.correct>=10],['fifty','🏅 Fifty Gates','50 right first try',j=>j.correct>=50],
+ ['bal','⚖️ Balancer','20 balance gates first try',j=>j.bal>=20],['type','🔀 Type Spotter','20 type gates first try',j=>j.type>=20],['prod','🧪 Product Pro','15 product gates first try',j=>j.prod>=15],
+ ['act','🪜 Ladder Climber','15 activity gates first try',j=>j.act>=15],['sol','💧 Green Sheet Guru','15 solubility gates first try',j=>j.sol>=15],['net','🧩 Spectator Spotter','10 net ionic gates first try',j=>j.net>=10],
+ ['school','🎓 Graduate','Finish Runner School',j=>RR.LEARN.every(l=>j.learn[l.id])],['stars','⭐ Three Stars','3 stars on a level',j=>Object.values(j.run).some(s=>s>=3)],
+ ['allrun','🏆 Track Star','Clear all '+RR.RUN.length+' levels',j=>RR.RUN.every(l=>j.run[l.id])],['streak','🔥 On Fire','10 gates in a row',j=>j.streak>=10],
+ ['endless','⏱️ Marathon','25 gates in one Endless Run',j=>j.bestGates>=25],['score','💎 High Scorer','5000 in the Endless Run',j=>j.best>=5000]];
+function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
+const ART=id=>`<img src="assets/${id}.webp" alt="" width="36" height="36" onerror="this.remove()">`;
+function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
+ $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${ART('ach-'+id)}<div><b>${t}</b>${d}</div></div>`).join('')}
+function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
+function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
+/* ---------- stats (track.js): one ddTrack per gate ---------- */
+function track(ok,slip){try{const g=S.gate;if(!g||g.logged)return;g.logged=1;if(window.ddTrack)ddTrack({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,topic:g.topic,correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-g.t0)/1000)})}catch(e){}}
+
+/* ================================ LEVELS ================================ */
+const levelsOf=m=>m==='learn'?RR.LEARN:m==='run'?RR.RUN:[RR.ENDLESS];
+function unlocked(i){return S.mode!=='run'||i===0||J.run[RR.RUN[i-1].id]||params.get('level')}
+function buildModes(){const fresh=!J.xp&&!J.gates;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic">${m.icon}</span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();pickLevel(ui.lv[S.mode]||0);goTop()})}
+function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
+ $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();pickLevel(S.lv)})}
+function buildLevels(){const ls=levelsOf(S.mode);$('lvRow').classList.toggle('hidden',ls.length<2);
+ $('lvRow').innerHTML=ls.map((l,i)=>{const st=S.mode==='run'?(J.run[l.id]||0):0,done=S.mode==='learn'&&J.learn[l.id];return `<button type="button" class="lv ${i===S.lv?'on':''} ${unlocked(i)?'':'lock'}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}">${i+1}${S.mode==='run'?`<small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small>`:done?'<small>✓</small>':''}</button>`}).join('');
+ $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!unlocked(i)){toast('Clear level '+i+' first.');return}pickLevel(i)})}
+function pickLevel(i){const ls=levelsOf(S.mode);S.lv=Math.max(0,Math.min(i,ls.length-1));if(!unlocked(S.lv))S.lv=0;ui.lv[S.mode]=S.lv;saveUI();S.level=ls[S.lv];
+ $('modeTitle').innerHTML=`${MODES.find(m=>m.id===S.mode).title}<small>${S.mode==='endless'?'Every gate kind · the speed keeps rising':`${S.mode==='learn'?'Lesson':'Level'} ${S.lv+1}: ${esc(S.level.t)}`}</small>`;
+ buildLevels();reset();showStart()}
+/* ---------- run state ---------- */
+function reset(){Object.assign(S,{phase:'ready',score:0,gates:0,crashes:0,hearts:3,streak:0,dist:0,speed:0,lane:1,gate:null,objs:[],parts:[],floats:[],lastKind:'',paused:false,trip:0,dash:0,gateNo:0,cleanGates:0,wall:null,poseT:0,poseHold:0,knock:null,nextGateAt:18,nextAtom:8,nextSpill:30});
+ setPause(false);hud();panelIdle()}
+const SPD0=13;   /* world units per second at speed factor 1 */
+function baseSpeed(){const l=S.level;let v=SPD0*(l.spd||1);if(S.mode==='endless')v*=Math.min(2.1,1+.045*S.gates);if(S.mode==='learn')v*=.9;if(S.course==='1A'&&S.mode!=='learn')v*=1.05;return v}
+/* think time (seconds before the gate arrives) */
+function thinkTime(g){if(S.mode==='learn')return 7;const n=g.kind==='bal'?g.rx.n:0;let t=g.kind==='bal'?15+2.5*Math.max(0,n-3)+(g.rx.max>6?4:0):g.kind==='net'?11:8;
+ if(S.mode==='endless')t*=Math.max(.5,Math.pow(.97,S.gates));return t}
+function spawnGate(){const l=S.level,k=RR.nextKind(l,S.R,S.lastKind);S.lastKind=k;const g=RR.makeGate(k,S.R,{course:S.course,pool:l.pool,types:l.types});
+ g.t0=Date.now();g.no=++S.gateNo;g.tries=0;g.hint=S.mode==='learn';g.solved=false;g.open=0;g.xLane=new Set();
+ const v=baseSpeed();g.T=thinkTime(g);g.at=S.dist+Math.max(30,v*g.T);
+ if(k==='bal'){g.c=g.rx.coef.map(()=>1);g.sel=0;g.fresh=true;g.pose=RR.pick(Object.keys(POSES),S.R);S.pose=g.pose}
+ else{g.n=g.lanes.length;g.laneOf=g.n===2?[0,2]:[0,1,2];g.pick=null}
+ S.gate=g;S.hinted=false;S.missed=false;renderGate();video(g.video);
+ if(window.ddView&&phone())try{ddView.reveal(P().querySelector('.acts')||P(),{block:'nearest',keep:$('stage'),margin:70})}catch(x){}
+ sr(g.name+'. '+(g.kind==='bal'?'Balance: '+RR.eqTxt(g.rx):g.prompt+' '+g.q))}
+/* ---------- the world ---------- */
+const ZK=16,ZMAX=150;   /* perspective constant, far draw distance */
+function addObjs(){
+ while(S.nextAtom<S.dist+ZMAX){const z=S.nextAtom;if(!S.gate||Math.abs(z-S.gate.at)>10)S.objs.push({k:'atom',z,lane:Math.floor(S.R()*3),got:0});S.nextAtom+=6+S.R()*7}
+ const sp=S.level.spill||0;if(sp&&S.mode!=='learn')while(S.nextSpill<S.dist+ZMAX){const z=S.nextSpill;if(!S.gate||Math.abs(z-S.gate.at)>14)S.objs.push({k:'spill',z,lane:Math.floor(S.R()*3),hit:0});S.nextSpill+=(60-12*sp)+S.R()*40}}
+function step(dt){if(S.phase!=='run'||S.paused)return;S.bob+=dt;
+ const g=S.gate;let v=baseSpeed();
+ if(!g&&S.dist>=S.nextGateAt)spawnGate();
+ const G=S.gate;
+ if(G&&!G.passed){const left=G.at-S.dist;
+  /* Runner School stops in front of every gate until it is answered */
+  if(S.mode==='learn'&&!G.solved){const stopD=7;if(left<=stopD+.01){v=0;S.dist=G.at-stopD}else v=Math.min(v,Math.max(2,(left-stopD)*1.6))}
+  if(G.solved&&G.kind==='bal'&&left>4)v*=2.4;   /* locked early: dash through */
+  if(left<=0){passGate();return}}
+ if(S.trip>0){S.trip-=dt;v*=.45}
+ S.speed+=(v-S.speed)*Math.min(1,dt*6);S.dist+=S.speed*dt;S.score+=S.speed*dt*.1;
+ S.laneX+=(S.lane-S.laneX)*Math.min(1,dt*14);
+ addObjs();
+ for(const o of S.objs){const z=o.z-S.dist;if(z<1.2&&z>-1&&Math.abs(S.laneX-o.lane)<.45){
+  if(o.k==='atom'&&!o.got){o.got=1;S.score+=10;sfx('atom');burst(o.lane,0,'#7fd6ff',6)}
+  if(o.k==='spill'&&!o.hit){o.hit=1;S.trip=.9;S.score=Math.max(0,S.score-30);sfx('spill');burst(o.lane,0,'#8fe36b',10);floatTxt('Spill! −30',o.lane,'#3e8f2e')}}}
+ S.objs=S.objs.filter(o=>o.z-S.dist>-3);
+ if(!S.gate&&S.gates>=(S.level.n||1e9)&&S.mode!=='endless'){levelDone();return}
+ if(S.gate&&!S.gate.passed&&S.mode!=='learn')updTimer();
+ hudScore()}
+function passGate(){const g=S.gate;g.passed=1;
+ if(g.kind==='bal'){if(g.solved)return gateOk();return crash('timeout')}
+ const li=g.laneOf.indexOf(S.lane);if(li<0)return crash('middle');
+ const lane=g.lanes[li];if(lane.ok)return gateOk();return crash('wrong',li)}
+function gateOk(){const g=S.gate,first=!S.missed;if(g.kind==='bal'){S.poseHold=.45;S.wall=g}sfx('pass');burst(S.lane,0,'#ffe27a',16);
+ const left=g.kind==='bal'&&g.lockDist!=null?Math.max(0,(g.at-g.lockDist)/Math.max(1,baseSpeed())):0;
+ let pts=100+Math.round(Math.min(g.T,left)*10);if(S.hinted)pts=Math.round(pts/2);pts=Math.round(pts*(1+Math.min(S.streak,10)*.1));
+ S.score+=pts;S.gates++;if(first){S.streak++;S.cleanGates++;J.correct++;J[g.kind]=(J[g.kind]||0)+1}else S.streak=0;S.bestStreak=Math.max(S.bestStreak,S.streak);J.streak=Math.max(J.streak,S.streak);J.gates++;
+ xp(first&&!S.hinted?10:4);track(first);floatTxt('+'+pts,S.lane,'#b8860b');
+ if(S.mode!=='learn'&&first)panelGood(g);else panelNext(g);
+ S.gate=null;S.nextGateAt=S.dist+Math.max(14,baseSpeed()*2.4);badgeCheck();hud()}
+function crash(why,li){const g=S.gate;sfx('crash');burst(S.lane,0,'#ff8a7a',22);S.streak=0;S.crashes++;S.missed=true;track(false,slipOf(g,why,li));
+ if(S.mode!=='learn'){S.hearts--;}
+ S.knock={t:0,dir:S.lane===0?-1:S.lane===2?1:(Math.random()<.5?-1:1)};S.phase='crash';S.speed=0;hud();panelCrash(g,why,li)}
+function slipOf(g,why,li){if(why==='timeout')return g.tries?'count':'timeout';if(why==='middle')return 'middle';const l=g.lanes[li];return g.kind==='type'?'type-'+l.type:g.kind==='net'?l.k||'wrong':g.kind==='act'?(l.t==='Reacts'?'said-reacts':'said-no-reaction'):g.kind==='sol'?(l.t.startsWith('Diss')?'said-soluble':'said-solid'):'wrong'}
+function keepRunning(){if(S.phase!=='crash')return;if(S.hearts<=0){return runOver()}S.knock=null;S.poseT=0;S.laneX=S.lane;S.gate=null;S.phase='run';S.nextGateAt=S.dist+Math.max(12,baseSpeed()*2);panelIdle();if(S.mode!=='learn'&&S.gates>=(S.level.n||1e9))levelDone();$('stage').focus({preventScroll:true})}
+/* ---------- level end ---------- */
+function levelDone(){S.phase='done';sfx('win');const l=S.level;
+ if(S.mode==='learn'){J.learn[l.id]=1;xp(20);badgeCheck();if(window.ddParty)ddParty.big();confetti();
+  const nx=RR.LEARN[S.lv+1];ov(`${ART2('scene-'+l.id)}<h3 id="ovT">🎓 Lesson done!</h3><p>${esc(l.t)}: ${S.gates} gates, ${S.cleanGates} right on the first try.</p>`+(nx?`<button class="dd-btn" id="ovGo">Next lesson: ${esc(nx.t)} →</button>`:`<p>You finished Runner School! Try the <b>Run Levels</b> next.</p><button class="dd-btn" id="ovGo">Go to Run Levels →</button>`)+`<button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">↻ Again</button>`);
+  $('ovGo').onclick=()=>{if(nx)pickLevel(S.lv+1);else{S.mode='run';ui.mode='run';saveUI();buildModes();pickLevel(0)}};$('ovAgain').onclick=()=>pickLevel(S.lv);buildLevels();return}
+ const st=RR.starsFor(S.crashes),old=J.run[l.id]||0;J.run[l.id]=Math.max(old,st);xp(15+st*5);badgeCheck();if(window.ddParty)ddParty.big();confetti();
+ const nx=RR.RUN[S.lv+1];
+ ov(`${ART2('scene-run')}<h3 id="ovT">🏁 ${esc(l.t)} cleared!</h3><div class="stars" aria-label="${st} stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>Score <b>${Math.round(S.score)}</b> · ${S.crashes} crash${S.crashes===1?'':'es'}${st<3?' · no crashes = 3 stars':''}</p>`+(nx?`<button class="dd-btn" id="ovGo">Next level: ${esc(nx.t)} →</button>`:`<p>All ${RR.RUN.length} levels done! Now try the <b>Endless Run</b>.</p><button class="dd-btn" id="ovGo">Go to the Endless Run →</button>`)+`<button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">↻ Try for ${st<3?'3 stars':'a better score'}</button>`);
+ $('ovGo').onclick=()=>{if(nx)pickLevel(S.lv+1);else{S.mode='endless';ui.mode='endless';saveUI();buildModes();pickLevel(0)}};$('ovAgain').onclick=()=>pickLevel(S.lv);buildLevels()}
+function runOver(){S.phase='done';const sc=Math.round(S.score);
+ if(S.mode==='endless'){const nb=sc>J.best;J.best=Math.max(J.best,sc);J.bestGates=Math.max(J.bestGates,S.gates);xp(Math.min(40,S.gates*2));badgeCheck();if(nb&&sc>0){if(window.ddParty)ddParty.big();confetti()}
+  ov(`${ART2('scene-endless')}<h3 id="ovT">⏱️ Run over</h3><p>Score <b>${sc}</b>${nb&&sc>0?' · 🎉 new best!':` · best ${J.best}`}</p><p>${S.gates} gates · best streak ${S.bestStreak}</p><button class="dd-btn" id="ovGo">Run again ▶</button>`);$('ovGo').onclick=()=>{reset();startRun()};return}
+ ov(`<h3 id="ovT">💔 Out of hearts</h3><p>${S.gates} of ${S.level.n} gates cleared. Every miss above explained why; you've got this.</p><button class="dd-btn" id="ovGo">Try again ▶</button>`);$('ovGo').onclick=()=>{reset();startRun()}}
+const ART2=id=>`<img class="scene" src="assets/${id}.webp" alt="" onerror="this.remove()">`;
+/* ---------- overlay ---------- */
+function ov(h){$('ovBox').innerHTML=h;$('ov').classList.remove('hidden');setTimeout(()=>$('ovBox').querySelector('.dd-btn')?.focus({preventScroll:true}),60)}
+function ovHide(){$('ov').classList.add('hidden')}
+function showStart(){const l=S.level,m=S.mode;
+ const goal=m==='learn'?`${l.n} gates. Fizz stops at each one, so take your time.`:m==='run'?`Clear <b>${l.n} gates</b> with 3 hearts. No crashes = 3 stars.`:`Gates of every kind, and the track keeps speeding up. 3 hearts. Best: <b>${J.best}</b>`;
+ ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button><p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or tap a side to change lanes · keyboard ← →</p>`);
+ $('ovGo').onclick=startRun}
+function startRun(){ovHide();ac();reset();S.phase='run';S.R=Math.random;S.nextGateAt=S.mode==='learn'?10:16;$('stage').focus({preventScroll:true});goTop();panelIdle()}
+function setPause(p){S.paused=p;$('pauseBtn').setAttribute('aria-pressed',p);$('pauseBtn').textContent=p?'▶ Resume':'⏸ Pause'}
+function togglePause(){if(S.phase!=='run')return;setPause(!S.paused);if(S.paused)ov('<h3 id="ovT">⏸ Paused</h3><button class="dd-btn" id="ovGo">Resume ▶</button>'),$('ovGo').onclick=togglePause;else ovHide()}
+/* ================================ PANEL ================================ */
+const P=()=>$('panel'),LC=['var(--lA)','var(--lB)','var(--lC)'],LN=['Left','Middle','Right'];
+function panelIdle(){if(S.phase==='ready'||S.phase==='idle'){P().innerHTML=`<div class="gprompt">Gates show up here: balance the equation, or tap an answer to run into its lane.</div>`;return}
+ P().innerHTML=`<div class="ghead"><span class="gn">🏃 Running…</span><span>${S.mode==='endless'?'':`Gate ${S.gates+1} of ${S.level.n}`}</span></div><div class="gprompt">Grab the glowing atoms. The next gate is coming.</div>`}
+function timerHTML(){return S.mode==='learn'?'':'<div class="timer" id="timer"><i></i></div>'}
+function updTimer(){const g=S.gate,t=$('timer');if(!t||!g)return;const left=Math.max(0,(g.at-S.dist)/Math.max(1,S.speed||baseSpeed())),f=Math.max(0,Math.min(1,left/g.T));t.firstChild.style.width=(f*100)+'%';t.classList.toggle('low',f<.3)}
+function renderGate(){const g=S.gate;if(!g)return;const head=`<div class="ghead"><span class="gn">${g.name}</span><span>${S.mode==='endless'?'#'+g.no:`${S.gates+1} / ${S.level.n}`}</span></div>${timerHTML()}`;
+ if(g.kind==='bal'){P().innerHTML=head+`<div class="gprompt">${S.mode==='learn'?'Balance it so Fizz can '+POSES[g.pose].say.replace(/s( |$)/,'$1')+' through the opening. Tap a box, then a number.':'Balance it before the wall reaches Fizz, or she gets knocked off!'}</div><div class="eq" id="eq"></div><div class="counter" id="counter"></div>
+  <div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" data-d="${d}" aria-label="${d}">${d}</button>`).join('')}<button type="button" data-d="back" aria-label="Erase">⌫</button><button type="button" data-d="next" aria-label="Next box">⇥</button></div>
+  <div class="acts"><button type="button" class="dd-btn" id="lockBtn">Lock it ✓</button><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button></div><div class="fb" id="gfb"></div>`;
+  $('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>padKey(b.dataset.d));$('lockBtn').onclick=lockBal;$('hintBtn').onclick=hint;drawEq()}
+ else{P().innerHTML=head+`<div class="gprompt">${g.prompt}</div><div class="qline">${g.q}</div><div class="choices" id="choices" role="group" aria-label="Answers">${g.lanes.map((l,i)=>{const ln=g.laneOf[i];return `<button type="button" class="choice" data-i="${i}" style="--lc:${LC[ln]}" aria-pressed="false"><span class="L">${g.n===2?(i?'→':'←'):'ABC'[i]}</span><span>${l.t}</span></button>`}).join('')}</div>
+  <div class="acts">${S.mode==='learn'?'<button type="button" class="dd-btn" id="goBtn">Run through ▶</button>':''}<button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button></div><div class="fb" id="gfb"></div>`;
+  $('choices').querySelectorAll('.choice').forEach(b=>b.onclick=()=>chooseLane(+b.dataset.i));$('hintBtn').onclick=hint;if($('goBtn'))$('goBtn').onclick=learnGo;markChoices()}
+ updTimer()}
+function chooseLane(i){const g=S.gate;if(!g||g.kind==='bal'||S.phase!=='run')return;setLane(g.laneOf[i]);sfx('tap')}
+function markChoices(){const g=S.gate;if(!g||g.kind==='bal'||!$('choices'))return;$('choices').querySelectorAll('.choice').forEach(b=>{const i=+b.dataset.i,on=g.laneOf[i]===S.lane;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.classList.toggle('x',g.xLane.has(i))})}
+function setLane(l){const g=S.gate;if(g&&g.solved&&(g.kind==='bal'||S.mode==='learn'))return;l=Math.max(0,Math.min(2,l));if(l===S.lane)return;S.lane=l;sfx('lane');markChoices()}
+/* Runner School: answer is checked when the student taps Run through ▶ */
+function learnGo(){const g=S.gate;if(!g||g.solved)return;const li=g.laneOf.indexOf(S.lane);
+ if(li<0){fbG('bad','Pick a side first: tap an answer above (or swipe).');return}
+ const l=g.lanes[li];g.tries++;
+ if(l.ok){g.solved=true;sfx('lock');fbG('good','✅ '+g.why);$('goBtn').disabled=true;return}
+ if(!S.missed){S.missed=true;track(false,slipOf(g,'wrong',li))}g.xLane.add(li);markChoices();sfx('bad');S.streak=0;hud();
+ fbG('bad','🔎 '+l.why+` Try another lane.`+methodLink(g))}
+/* ---------- balance gate ---------- */
+function drawEq(){const g=S.gate;if(!g||g.kind!=='bal'||!$('eq'))return;const rx=g.rx;let h='';
+ rx.r.concat(rx.p).forEach((f,i)=>{if(i===rx.r.length)h+='<span class="op">→</span>';else if(i)h+='<span class="op">+</span>';
+  const v=g.c[i];h+=`<button type="button" class="slot ${i===g.sel?'sel':''} ${v?'':'empty'}" data-i="${i}" aria-label="Coefficient for ${esc(f)}: ${v||'empty'}">${v||'?'}</button><span class="f">${RR.sub(f)}</span>`});
+ $('eq').innerHTML=h;$('eq').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{g.sel=+b.dataset.i;g.fresh=true;sfx('tap');drawEq()});
+ const show=g.hint;$('counter').innerHTML=show?RR.countSides(rx,g.c.map(v=>v||0)).map(x=>`<span class="${x.L===x.R?'ok':''}">${x.e} ${x.L} | ${x.R}</span>`).join(''):'';}
+function padKey(d){const g=S.gate;if(!g||g.kind!=='bal'||g.solved||S.phase!=='run')return;const n=g.c.length;
+ if(d==='next'){g.sel=(g.sel+1)%n;g.fresh=true}else if(d==='back'){const v=String(g.c[g.sel]||'');g.c[g.sel]=v.length>1?+v.slice(0,-1):null;g.fresh=false}
+ else{const k=+d,v=g.c[g.sel];if(g.fresh||!v||v*10+k>30){g.c[g.sel]=k||null}else g.c[g.sel]=v*10+k;g.fresh=false}
+ sfx('tap');drawEq()}
+function lockBal(){const g=S.gate;if(!g||g.kind!=='bal'||g.solved||S.phase!=='run')return;const r=RR.gradeBal(g.rx,g.c.map(v=>v||0));g.tries++;
+ if(r.ok){g.solved=true;g.lockDist=S.dist;S.lane=1;sfx('lock');$('lockBtn').disabled=true;fbG('good',`✅ Balanced! ${RR.eqTxt(g.rx,g.rx.coef)}<br>Fizz ${POSES[g.pose].say} to fit through the opening.`);return}
+ if(!S.missed){S.missed=true;track(false,r.slip)}S.streak=0;hud();sfx('bad');if(S.mode!=='learn')S.score=Math.max(0,S.score-15);
+ fbG('bad',`🔎 ${r.lines.join('<br>')}${r.tip?`<br><small>${r.tip}</small>`:''}${g.hint?'':' <button type="button" class="linkbtn" onclick="hint()">💡 Show the atom counter</button>'}`)}
+function fbG(k,h){const e=$('gfb');if(!e)return;e.className='fb '+k;e.innerHTML=h;sr(h);if(window.ddView&&phone())try{ddView.reveal(e,{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
+function methodLink(g){const c=M(g.method);return c?`<details><summary class="linkbtn">How we solve it in class</summary>${c}</details>`:''}
+function hint(){const g=S.gate;if(!g||S.phase!=='run')return;S.hinted=true;
+ if(g.kind==='bal'){g.hint=true;drawEq();fbG('hint',`💡 Green chips match. ${esc(g.rx.hint)} <button type="button" class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan</button>`);return}
+ fbG('hint','💡 '+g.hint+' <button type="button" class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan</button>')}
+/* ---------- after a gate ---------- */
+function panelGood(g){P().innerHTML=`<div class="ghead"><span class="gn">✅ ${g.name.replace(/^\S+ /,'')} cleared!</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}</div>`}
+function panelNext(g){P().innerHTML=`<div class="ghead"><span class="gn">✅ Through the gate</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}</div>`}
+function panelCrash(g,why,li){let h='';
+ if(g.kind==='bal'){const r=RR.gradeBal(g.rx,g.c.map(v=>v||0));h=`<b>${why==='timeout'&&!g.tries?'Knocked off! Time ran out before you locked it in.':'Knocked off! The equation was not balanced when Fizz reached the wall.'}</b>${r.ok?'':'<br>'+r.lines.join('<br>')}<br>Balanced: <b>${RR.eqTxt(g.rx,g.rx.coef)}</b>${r.tip?`<br><small>${r.tip}</small>`:''}`}
+ else if(why==='middle')h=`<b>That middle lane is a wall: pick a side.</b><br>Right answer: <b>${g.lanes.find(l=>l.ok).t}</b>. ${g.why}`;
+ else{const l=g.lanes[li];h=`<b>${l.t}</b>: ${l.why}<br>Right answer: <b>${g.lanes.find(x=>x.ok).t}</b>. ${g.why}`}
+ const out=S.hearts<=0;
+ P().innerHTML=`<div class="ghead"><span class="gn">💥 ${g.kind==='bal'?'Knocked off!':'Crash!'} ${S.mode==='learn'?'':out?'No hearts left':'−1 ❤️'}</span></div><div class="fb bad">${h}${methodLink(g)} <button type="button" class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></div>
+  <div class="acts"><button type="button" class="dd-btn" id="keepBtn">${out?'See results →':'Keep running ▶'}</button></div>`;$('keepBtn').onclick=keepRunning;$('keepBtn').focus({preventScroll:true});
+ sr('Crash. '+h);if(window.ddView&&phone())try{ddView.reveal($('keepBtn'),{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
+/* ================================ HUD ================================ */
+function setStat(id,v){const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}}
+let lastSc=-1;function hudScore(){const s=Math.round(S.score);if(s!==lastSc){lastSc=s;$('hScore').textContent=s}}
+function hud(){hudScore();setStat('hGates',S.mode==='endless'?S.gates:`${S.gates}/${S.level?S.level.n:0}`);setStat('hStreak',S.streak);
+ $('hHearts').textContent=S.mode==='learn'?'∞':'❤️'.repeat(Math.max(0,S.hearts))+'🤍'.repeat(Math.max(0,3-Math.max(0,S.hearts)))}
+/* ================================ CANVAS ================================ */
+const cv=$('cv'),cx=cv.getContext('2d');let CW=300,CH=200,DPR=1;
+function fit(){const r=$('stage').getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);CW=Math.max(200,r.width);CH=Math.max(150,r.height);cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);cx.setTransform(DPR,0,0,DPR,0,0)}
+new ResizeObserver(()=>fit()).observe($('stage'));fit();
+const HOR=()=>CH*.2,YR=()=>CH*.9;
+const sc=z=>1/(1+Math.max(z,-.9)/ZK),py=z=>HOR()+(YR()-HOR())*sc(z),laneW=()=>Math.min(CW*.29,CH*.62),px=(lane,z)=>CW/2+(lane-1)*laneW()*sc(z);
+function burst(lane,z,col,n){if(RM)return;for(let i=0;i<n;i++)S.parts.push({x:px(lane,z),y:py(z)-CH*.08,vx:(Math.random()-.5)*160,vy:-60-Math.random()*160,life:.7+Math.random()*.4,col})}
+function floatTxt(t,lane,col){S.floats.push({t,x:px(lane,0),y:py(0)-CH*.25,life:1.1,col})}
+function road(){const hor=HOR(),ctx=cx,W=CW;
+ /* sky / back wall */
+ const gr=ctx.createLinearGradient(0,0,0,hor);gr.addColorStop(0,'#cfe6f5');gr.addColorStop(1,'#eef6fb');ctx.fillStyle=gr;ctx.fillRect(0,0,W,hor+1);
+ /* back-wall window + shelves */
+ ctx.fillStyle='#ffffffaa';ctx.fillRect(W*.38,hor*.18,W*.24,hor*.55);ctx.strokeStyle='#9cc6e6';ctx.lineWidth=2;ctx.strokeRect(W*.38,hor*.18,W*.24,hor*.55);ctx.beginPath();ctx.moveTo(W*.5,hor*.18);ctx.lineTo(W*.5,hor*.73);ctx.stroke();
+ /* side walls */
+ ctx.fillStyle='#e9e2d3';ctx.beginPath();ctx.moveTo(0,hor);ctx.lineTo(px(-.6,ZMAX),hor);ctx.lineTo(px(-.6,-.8),CH);ctx.lineTo(0,CH);ctx.fill();
+ ctx.beginPath();ctx.moveTo(W,hor);ctx.lineTo(px(2.6,ZMAX),hor);ctx.lineTo(px(2.6,-.8),CH);ctx.lineTo(W,CH);ctx.fill();
+ /* checkerboard lab floor: rows of 6 world units */
+ const T=6,off=S.dist%T;
+ for(let k=Math.ceil(ZMAX/T);k>=0;k--){const z1=k*T-off,z0=z1-T;if(z1<-1)continue;const a=Math.max(z0,-.9),y0=py(a),y1=py(z1);
+  for(let l=0;l<3;l++){const dark=((k+Math.floor(S.dist/T))+l)%2===0;ctx.fillStyle=dark?'#f6f1e6':'#e6ded0';
+   const xa0=px(l-.5,a),xb0=px(l+.5,a),xa1=px(l-.5,z1),xb1=px(l+.5,z1);ctx.beginPath();ctx.moveTo(xa0,y0);ctx.lineTo(xb0,y0);ctx.lineTo(xb1,y1);ctx.lineTo(xa1,y1);ctx.fill()}}
+ /* lane lines */
+ ctx.strokeStyle='#c9bfae';ctx.lineWidth=1.5;for(const l of [.5,1.5]){ctx.beginPath();ctx.moveTo(px(l,ZMAX),hor);ctx.lineTo(px(l,-.9),CH);ctx.stroke()}
+ /* bench edges */
+ ctx.strokeStyle='#8b6f4e';ctx.lineWidth=3;for(const l of [-.5,2.5]){ctx.beginPath();ctx.moveTo(px(l,ZMAX),hor);ctx.lineTo(px(l,-.9),CH);ctx.stroke()}
+ /* glassware along the benches */
+ const G=22,go=S.dist%G;for(let k=Math.ceil(ZMAX/G);k>=0;k--){const z=k*G-go;if(z<-.5)continue;const s=sc(z),y=py(z);glass(px(-.85,z),y,s,(k+Math.floor(S.dist/G))%3);glass(px(2.85,z),y,s,(k+Math.floor(S.dist/G)+1)%3)}}
+function glass(x,y,s,kind){const c=cx,h=CH*.16*s;if(h<2)return;c.save();c.translate(x,y);c.lineWidth=Math.max(1,2*s);c.strokeStyle='#5d8fb3';
+ if(kind===0){c.fillStyle='#ffffffcc';c.beginPath();c.moveTo(-h*.12,-h);c.lineTo(h*.12,-h);c.lineTo(h*.12,-h*.6);c.lineTo(h*.4,0);c.lineTo(-h*.4,0);c.lineTo(-h*.12,-h*.6);c.closePath();c.fill();c.stroke();c.fillStyle='#ff9a8c';c.beginPath();c.moveTo(-h*.3,-h*.15);c.lineTo(h*.3,-h*.15);c.lineTo(h*.4,0);c.lineTo(-h*.4,0);c.fill()}
+ else if(kind===1){c.fillStyle='#ffffffcc';c.fillRect(-h*.28,-h*.75,h*.56,h*.75);c.strokeRect(-h*.28,-h*.75,h*.56,h*.75);c.fillStyle='#7fd6ff';c.fillRect(-h*.28,-h*.35,h*.56,h*.35)}
+ else{c.fillStyle='#ffffffcc';c.beginPath();c.arc(0,-h*.3,h*.3,0,7);c.fill();c.stroke();c.fillRect(-h*.07,-h*1.05,h*.14,h*.5);c.strokeRect(-h*.07,-h*1.05,h*.14,h*.5);c.fillStyle='#b9a3e6';c.beginPath();c.arc(0,-h*.25,h*.22,0,Math.PI);c.fill()}
+ c.restore()}
+function atomSprite(o,z){const s=sc(z),x=px(o.lane,z),y=py(z)-CH*.05*s,r=Math.max(2,CH*.03*s);const c=cx;c.save();c.globalAlpha=Math.min(1,(ZMAX-z)/20);
+ c.fillStyle='#7fd6ff';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#2f8fd0';c.lineWidth=Math.max(1,1.5*s);
+ const t=S.bob*3;c.beginPath();c.ellipse(x,y,r*1.9,r*.7,t,0,7);c.stroke();c.beginPath();c.ellipse(x,y,r*1.9,r*.7,t+1.6,0,7);c.stroke();c.restore()}
+function spillSprite(o,z){const s=sc(z),x=px(o.lane,z),y=py(z),w=laneW()*s*.38;cx.fillStyle=o.hit?'#8fe36b66':'#8fe36b';cx.beginPath();cx.ellipse(x,y,w,w*.28,0,0,7);cx.fill();cx.fillStyle='#ffffff99';cx.beginPath();cx.ellipse(x-w*.3,y-w*.05,w*.18,w*.06,0,0,7);cx.fill()}
+function fitText(t,maxW,size){cx.font=`900 ${size}px system-ui,sans-serif`;let s=size;while(s>7&&cx.measureText(t).width>maxW){s-=1;cx.font=`900 ${s}px system-ui,sans-serif`}return s}
+function gateSprite(g){const z=g.at-S.dist;if(z>ZMAX||z<-3)return;const s=sc(z),y=py(z),Hh=CH*(g.kind==='bal'?.52:.42)*s,lw=laneW()*s,c=cx;c.save();c.globalAlpha=Math.min(1,(ZMAX-z)/25,1+z/3);
+ const xl=px(-.5,z),xr=px(2.5,z);
+ /* posts and beam */
+ c.fillStyle='#4a5f6c';c.fillRect(xl-6*s,y-Hh*1.12,8*s,Hh*1.12);c.fillRect(xr-2*s,y-Hh*1.12,8*s,Hh*1.12);
+ c.fillStyle='#263840';c.fillRect(xl-6*s,y-Hh*1.22,xr-xl+12*s,Hh*.16);
+ const title=g.name.replace(/^\S+ /,'').toUpperCase();const fs=fitText(title,(xr-xl)*.9,Math.max(7,Hh*.11));c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(title,CW/2,y-Hh*1.14);
+ if(g.kind==='bal'){const u=CH*.26*s,top=y-Hh,hx=px(1,z),hole=POSES[g.pose].hole.map(([a,b])=>[hx+a*u,y+b*u]);
+  c.beginPath();c.rect(xl,top,xr-xl,Hh);c.moveTo(hole[0][0],hole[0][1]);hole.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();
+  c.fillStyle=g.solved?'#bfe8cf':'#f7c968';c.fill('evenodd');
+  c.save();c.clip('evenodd');c.strokeStyle=g.solved?'#7cc79a':'#c99a1e';c.lineWidth=2*s;for(let i=1;i<6;i++){c.beginPath();c.moveTo(xl,top+Hh*i/6);c.lineTo(xr,top+Hh*i/6);c.stroke()}c.restore();
+  c.beginPath();c.moveTo(hole[0][0],hole[0][1]);hole.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();c.lineWidth=Math.max(1.5,3*s);c.strokeStyle=g.solved?'#2f9e5a':'#fff';c.setLineDash(g.solved?[]:[6*s,4*s]);c.stroke();c.setLineDash([]);
+  const f2=Math.max(7,Hh*.13);c.font=`900 ${f2}px system-ui,sans-serif`;c.fillStyle=g.solved?'#2f7a48':'#5a4208';c.fillText(g.solved?'✓':'⚖️🔒',px(.05,z),top+Hh*.3);c.fillText(g.solved?'✓':'⚖️🔒',px(1.95,z),top+Hh*.3)}
+ else{for(let l=0;l<3;l++){const i=g.laneOf.indexOf(l),x0=px(l-.46,z),x1=px(l+.46,z),w=x1-x0;
+   if(i<0){c.fillStyle='#8a99a3';c.fillRect(x0,y-Hh,w,Hh);c.strokeStyle='#6b7a84';c.lineWidth=3*s;for(let k=0;k<5;k++){c.beginPath();c.moveTo(x0,y-Hh+Hh*k/5);c.lineTo(x1,y-Hh+Hh*(k+1)/5);c.stroke()}continue}
+   const col=['#ff8a7a','#5cb2e6','#56c29a'][l];c.fillStyle=g.xLane.has(i)?'#c7c7c7':col;c.globalAlpha*=1;c.beginPath();c.roundRect?c.roundRect(x0,y-Hh,w,Hh,6*s):c.rect(x0,y-Hh,w,Hh);c.fill();
+   c.fillStyle='#ffffffdd';const lab=g.kind==='net'?'ABC'[i]:g.lanes[i].short||g.lanes[i].t;const big=g.kind==='net';
+   const f=fitText(lab,w*.86,Math.max(7,big?Hh*.4:Hh*.16));c.fillStyle='#fff';
+   if(!big&&cx.measureText(lab).width>w*.86&&lab.includes(' ')){const p=lab.split(' '),h1=p.slice(0,Math.ceil(p.length/2)).join(' '),h2=p.slice(Math.ceil(p.length/2)).join(' ');fitText(h1.length>h2.length?h1:h2,w*.86,f);c.fillText(h1,(x0+x1)/2,y-Hh*.6);c.fillText(h2,(x0+x1)/2,y-Hh*.4)}
+   else c.fillText(lab,(x0+x1)/2,y-Hh*.5);
+   if(g.xLane.has(i)){c.font=`900 ${Math.max(8,Hh*.3)}px system-ui`;c.fillStyle='#d9534f';c.fillText('✗',(x0+x1)/2,y-Hh*.2)}}}
+ c.restore()}
+/* Balance gates are walls with a pose-shaped opening. Balance it right and Fizz takes that pose to fit; arrive unbalanced and she is knocked off.
+   Hole and pose sizes are in "Fizz units" (u = Fizz's height at that depth). */
+const POSES={squeeze:{sx:.45,sy:1.2,rot:0,ty:0,say:'squeezes thin',hole:[[-.18,-1.38],[.18,-1.38],[.18,0],[-.18,0]]},
+ duck:{sx:1.3,sy:.52,rot:0,ty:0,say:'ducks low',hole:[[-.52,-.64],[.52,-.64],[.52,0],[-.52,0]]},
+ lean:{sx:.62,sy:1,rot:-.55,ty:0,say:'leans over',hole:null},
+ jump:{sx:.9,sy:.9,rot:0,ty:-.72,say:'jumps up',hole:[[-.44,-1.9],[.44,-1.9],[.44,-.6],[-.44,-.6]]}};
+(function(){const w=.27,hh=1.2,a=-.55,ca=Math.cos(a),sa=Math.sin(a);POSES.lean.hole=[[-w,-hh],[w,-hh],[w,0],[-w,0]].map(([x,y])=>[x*ca-y*sa,x*sa+y*ca])})();
+function runner(){const c=cx,x=px(S.laneX,0),y=YR(),h=CH*.26,t=S.bob*(S.speed>1?11:2),P=S.poseT,ps=POSES[S.pose]||POSES.duck,L=(a,b)=>a+(b-a)*P;
+ c.save();c.translate(x,y);
+ if(S.knock){const k=Math.min(1,S.knock.t/.9),d=S.knock.dir;c.translate(d*k*CW*.5,-Math.sin(k*Math.PI)*CH*.32+k*k*CH*.15);c.rotate(d*k*8);c.globalAlpha=1-k*.5}
+ /* shadow */
+ c.fillStyle='#0000001f';c.beginPath();c.ellipse(0,0,h*.32*L(1,ps.sx),h*.07,0,0,7);c.fill();
+ c.translate(0,L(0,ps.ty)*h);c.rotate(L(0,ps.rot));c.scale(L(1,ps.sx),L(1,ps.sy));
+ /* legs */
+ const sw=S.speed>1?Math.sin(t)*h*.08:0;c.strokeStyle='#3f94c9';c.lineWidth=h*.07;c.lineCap='round';
+ c.beginPath();c.moveTo(-h*.1,-h*.16);c.lineTo(-h*.12,-h*.02+sw*.4);c.stroke();c.beginPath();c.moveTo(h*.1,-h*.16);c.lineTo(h*.12,-h*.02-sw*.4);c.stroke();
+ const by=-Math.abs(Math.sin(t))*h*.04;c.translate(0,by);
+ /* flask body (seen from behind) */
+ c.fillStyle='#ffffffee';c.strokeStyle='#3f94c9';c.lineWidth=Math.max(2,h*.035);
+ const flask=()=>{c.beginPath();c.moveTo(-h*.09,-h*.98);c.lineTo(h*.09,-h*.98);c.lineTo(h*.09,-h*.66);c.lineTo(h*.3,-h*.22);c.quadraticCurveTo(h*.33,-h*.12,h*.22,-h*.12);c.lineTo(-h*.22,-h*.12);c.quadraticCurveTo(-h*.33,-h*.12,-h*.3,-h*.22);c.lineTo(-h*.09,-h*.66);c.closePath()};
+ flask();c.fill();
+ /* liquid with a wave */
+ c.save();c.clip();c.fillStyle='#56c29a';c.beginPath();const ly=-h*.4;c.moveTo(-h*.4,ly);for(let i=0;i<=8;i++){c.lineTo(-h*.4+i*h*.1,ly+Math.sin(t*.6+i)*h*.02)}c.lineTo(h*.4,0);c.lineTo(-h*.4,0);c.fill();c.restore();flask();c.stroke();
+ /* rim, goggle strap, little arms */
+ c.fillStyle='#3f94c9';c.fillRect(-h*.12,-h*1.02,h*.24,h*.06);c.fillStyle='#263840';c.fillRect(-h*.11,-h*.86,h*.22,h*.07);
+ c.strokeStyle='#3f94c9';c.lineWidth=h*.045;c.lineCap='round';c.beginPath();c.moveTo(-h*.2,-h*.42);c.lineTo(-h*.3,-h*.28+sw*.6);c.stroke();c.beginPath();c.moveTo(h*.2,-h*.42);c.lineTo(h*.3,-h*.28-sw*.6);c.stroke();
+ /* bubbles */
+ if(!RM&&S.speed>1){c.fillStyle='#ffffffcc';for(let i=0;i<3;i++){const k=((S.bob*1.4+i/3)%1);c.beginPath();c.arc(Math.sin(i*2+S.bob*4)*h*.05,-h*1.05-k*h*.35,h*.03*(1-k*.5),0,7);c.fill()}}
+ c.restore()}
+function frame(){const c=cx;c.clearRect(0,0,CW,CH);road();
+ const items=[];for(const o of S.objs){const z=o.z-S.dist;if(z>ZMAX||z<-1.5)continue;if(o.k==='atom'&&o.got)continue;items.push([z,o])}if(S.gate)items.push([S.gate.at-S.dist,'gate']);
+ items.sort((a,b)=>b[0]-a[0]);let runnerDrawn=false;
+ if(S.knock)runnerDrawn=true;for(const [z,o] of items){if(z<0&&!runnerDrawn){runner();runnerDrawn=true}if(o==='gate')gateSprite(S.gate);else if(o.k==='atom')atomSprite(o,z);else spillSprite(o,z)}
+ if(!runnerDrawn||S.knock)runner();
+ if(S.wall){if(S.wall.at-S.dist<-3)S.wall=null;else gateSprite(S.wall)}   /* the wall Fizz just slipped through stays in front of her for a moment */
+ for(const p of S.parts){c.globalAlpha=Math.max(0,p.life);c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,3,0,7);c.fill()}c.globalAlpha=1;
+ for(const f of S.floats){c.globalAlpha=Math.max(0,Math.min(1,f.life));c.font='900 18px system-ui,sans-serif';c.textAlign='center';c.fillStyle=f.col;c.fillText(f.t,f.x,f.y)}c.globalAlpha=1;
+ if(S.mode==='learn'&&S.gate&&!S.gate.solved&&S.phase==='run'&&S.speed<.5){c.font='800 13px system-ui,sans-serif';c.textAlign='center';c.fillStyle='#263840cc';const msg=S.gate.kind==='bal'?'Fizz waits: balance it below ↓':'Fizz waits: pick a lane, then Run through ▶';const w=c.measureText(msg).width+20;c.fillRect(CW/2-w/2,8,w,24);c.fillStyle='#fff';c.fillText(msg,CW/2,24)}}
+function tickFx(dt){const G=S.gate,want=(G&&G.kind==='bal'&&G.solved&&!G.passed&&G.at-S.dist<16)||S.poseHold>0?1:0;   /* take the pose as the wall gets close */S.poseHold-=dt;S.poseT+=(want-S.poseT)*Math.min(1,dt*(want?7:4));if(S.knock)S.knock.t+=dt;for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt;p.life-=dt}S.parts=S.parts.filter(p=>p.life>0);for(const f of S.floats){f.y-=40*dt;f.life-=dt}S.floats=S.floats.filter(f=>f.life>0)}
+let lastT=0,visible=true;
+new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe($('stage'));
+function loop(t){requestAnimationFrame(loop);if(document.hidden||!visible)return;const dt=Math.min(.05,(t-(lastT||t))/1000);lastT=t;
+ step(dt);tickFx(dt);frame()}
+requestAnimationFrame(loop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.phase==='run'&&!S.paused&&S.mode!=='learn')togglePause()});
+/* ================================ INPUT ================================ */
+{let sx=0,sy=0,st=0,id=null;const el=$('stage');
+ el.addEventListener('pointerdown',e=>{id=e.pointerId;sx=e.clientX;sy=e.clientY;st=performance.now();ac()});
+ el.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;if(S.phase!=='run'||S.paused)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy))setLane(S.lane+(dx>0?1:-1));
+  else if(Math.abs(dx)<12&&Math.abs(dy)<12){const r=el.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;if(fx<.4)setLane(S.lane-1);else if(fx>.6)setLane(S.lane+1)}});
+ el.addEventListener('pointercancel',()=>{id=null})}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+ const k=e.key,g=S.gate;
+ if(!$('ov').classList.contains('hidden')){if(k==='Enter'&&e.target===document.body||k===' '&&e.target===$('stage')){const b=$('ovBox').querySelector('.dd-btn');if(b){e.preventDefault();b.click()}}return}
+ if(k==='p'||k==='P'||k==='Escape'){togglePause();return}
+ if(S.phase==='crash'&&(k==='Enter'||k===' ')){e.preventDefault();keepRunning();return}
+ if(S.phase!=='run'||S.paused)return;
+ if(k==='ArrowLeft'||k==='a'||k==='A'){e.preventDefault();setLane(S.lane-1);return}
+ if(k==='ArrowRight'||k==='d'||k==='D'){e.preventDefault();setLane(S.lane+1);return}
+ if(!g)return;
+ if(g.kind==='bal'){if(/^[0-9]$/.test(k)){e.preventDefault();padKey(k);return}if(k==='Backspace'){e.preventDefault();padKey('back');return}
+  if(k==='Tab'||k===' '){if(t==='BUTTON'&&k===' '&&e.target.id!=='stage')return;e.preventDefault();padKey('next');return}if(k==='Enter'&&t!=='BUTTON'){e.preventDefault();lockBal();return}}
+ else{if(/^[1-3]$/.test(k)&&+k<=g.n){chooseLane(+k-1);return}if(k==='Enter'&&S.mode==='learn'&&t!=='BUTTON'){e.preventDefault();learnGo()}}});
+$('pauseBtn').onclick=togglePause;
+$('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound'};$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound';
+/* ================================ VIDEO + REFERENCE ================================ */
+function video(key){const v=VIDEO_FOR[key];const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:`https://www.youtube.com/embed/videoseries?list=${PLAYLIST}&rel=0`;
+ $('vidCard').innerHTML=v?`<small>🎯 Matched to this gate</small><b>${esc(LV[v[0]]||'')}</b>`:'<small>📺 Course playlist</small>';$('player').dataset.want=src;if($('videoPanel').open&&$('player').src!==src)$('player').src=src}
+function openVideo(){$('videoPanel').open=true;$('player').src=$('player').dataset.want;if(window.ddView)ddView.reveal($('videoPanel'),{block:'start'})}
+$('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src)$('player').src=$('player').dataset.want});
+function buildRef(){const card=(t,d)=>`<div class="refcard"><b>${t}</b><div>${d}</div></div>`;
+ $('refBody').innerHTML=card('Five reaction types',RR.TYPES.map(t=>`${RR.TNAME[t]}: ${RR.TRECIPE[t]}`).join('<br>')+'<br><small>Neutralization and gas evolution count as double displacement.</small>')
+  +card('Activity series (class list)',RR.SERIES.map(m=>m==='H'?'H₂':m).join(', ')+'<br><small>Higher pushes out lower. Halogens (1A): F₂ > Cl₂ > Br₂ > I₂.</small>')
+  +card('Green sheet in short','<b>AANA</b> always soluble: alkali metals, ammonium, nitrate, acetate.<br>Cl⁻, Br⁻, I⁻: soluble except Hg₂²⁺, Ag⁺, Pb²⁺.<br>SO₄²⁻: soluble except Ca²⁺, Sr²⁺, Ba²⁺, Pb²⁺, Ag⁺.<br>CO₃²⁻, PO₄³⁻, OH⁻, S²⁻: solids (with exceptions).')
+  +[['rxn.balance','⚖️ Balancing'],['rxn.predict','🔀 Types and products'],['rxn.solubility','💧 Solubility'],['rxn.netIonic','🧩 Net ionic'],['redox.activity','🪜 Activity series']].map(([id,t])=>M(id)?`<div class="refcard" style="border-left-color:#b49ddc"><b>${t}</b>${M(id)}</div>`:'').join('')}
+/* ================================ START ================================ */
+function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
+{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();buildLevels()}}
+if(!phone()){$('journey').open=true;$('refPanel').open=true}
+const qc=params.get('course'),qm=params.get('mode'),ql=+params.get('level');
+if(COURSES.includes(qc))S.course=qc;if(MODES.some(m=>m.id===qm))S.mode=qm;
+buildModes();buildCourses();renderJ();pickLevel(ql>0?ql-1:(ui.lv[S.mode]||0));video('balance');
+addEventListener('DOMContentLoaded',buildRef);
+if(window.ddTour)ddTour.init({id:'reactionrunner',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.gates&&!params.get('mode')});
+/* 📺 Present to class (present.js): ?present or Shift+P sends type, product and net ionic questions to the Class Game */
+function cgpMake(n){const out=[],seen=new Set();for(let k=0;k<n*20&&out.length<n;k++){const kind=['type','prod','net'][k%3];let q;
+ if(kind==='type'){const rx=RR.pick(RR.RX,Math.random),w=RR.shuffle(RR.TYPES.filter(t=>t!==rx.t),Math.random).slice(0,3);q={t:'Reaction types',q:'What type of reaction is this?<br><b>'+RR.eqTxt(rx,rx.coef)+'</b>',c:[RR.TNAME[rx.t],...w.map(t=>RR.TNAME[t])],x:['',...w.map(t=>RR.typeWhyNot(rx,t))],h:'Count the reactants and products; look for a free element or O₂.',w:RR.typeWhy(rx)}}
+ else if(kind==='prod'){const it=RR.pick(RR.PROD,Math.random),w=Object.entries(it.wrong);q={t:'Predicting products',q:'What goes in the ? box?<br><b>'+it.eq+'</b>',c:[it.right,...w.map(x=>x[0])],x:['',...w.map(x=>x[1])],h:'Label charges, then swap-drop. Diatomic elements stay diatomic.',w:it.full}}
+ else{const it=RR.pick(RR.NET,Math.random),ch=RR.netChoices(it),w=RR.shuffle(ch.wrong,Math.random).slice(0,3);q={t:'Net ionic equations',q:'Which is the net ionic equation?<br><b>'+RR.molecular(it)+'</b>',c:[ch.right.t,...w.map(x=>x.t)],x:['',...w.map(x=>x.why)],h:'Split (aq) compounds, keep the solid, cancel spectators.',w:ch.right.why}}
+ if(seen.has(q.q))continue;seen.add(q.q);out.push(q)}return out}
+addEventListener('DOMContentLoaded',()=>{if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return S.course},make:cgpMake,hostIn:'.opts'})});
+</script>
+</body></html>
