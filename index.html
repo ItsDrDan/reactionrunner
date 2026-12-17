@@ -109,6 +109,15 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6);padding:10px 12px}
 .fb.hint{border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);padding:10px 12px}
 .fb ul{margin:4px 0 0;padding-left:20px}.fb details{margin-top:6px}
+.play.quiz{grid-template-columns:1fr!important}.play.quiz .stage{display:none}.play.quiz .panel{min-height:0}
+.qintro{text-align:center}.qintro h3{margin:4px 0;font-size:21px}.qintro p{margin:6px 0;font-size:15px;text-align:left}.qintro .por{float:none;display:block;margin:0 auto}
+.qintro .stars{font-size:30px;letter-spacing:4px;color:#e4a400}.ovk{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0}
+.mnote{background:#f3eefc;border-left:5px solid #a68fd6;border-radius:12px;padding:8px 12px;font-size:14px!important}
+.qtag{font-size:11.5px;font-weight:800;background:#f3eefc;color:#6b51a8;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.qprog{height:6px;border-radius:9px;background:#eef2f6;margin:4px 0 6px;overflow:hidden}.qprog i{display:block;height:100%;background:#a68fd6;border-radius:9px}
+.qres{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}.qres li{background:#f2faf4;border-radius:12px;padding:7px 10px;font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
+.qres li.miss{background:#fdeeed}.qres .qt{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.more{background:#f2f8ff;border-radius:12px;padding:8px 12px;display:grid;gap:6px;justify-items:start;margin:8px 0}.choice:disabled{cursor:default}
 .linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
 .opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -151,7 +160,8 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 </section>
 <ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Swipe or ← → to change lanes</span></li><li><i>2</i><span>Answer before the gate</span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
 <div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
- <li>New here? <b>Runner School</b> first, then <b>Run Levels</b>, then the <b>Endless Run</b>.</li>
+ <li>New here? <b>Runner School</b> first, then <b>Run Levels</b>, then the <b>Endless Run</b> or the <b>📝 Skill Check</b>.</li>
+ <li><b>🔁 Mistakes come back:</b> a question you miss is saved on this device. Fix it in a Skill Check: right a day later and again 3 days later, and it is fixed.</li>
  <li><b>⚖️ Balance walls:</b> tap a box, then a number. Change coefficients only. <b>Lock it ✓</b> right and Fizz changes shape to fit the opening; not balanced in time and she gets knocked off.</li>
  <li><b>Lane gates:</b> tap an answer under the track (or swipe, or press 1 2 3) to run into its lane.</li>
  <li><b>💡 Hint</b> shows the atom counter or a clue, but that gate scores half.</li>
@@ -182,13 +192,14 @@ const GAME_ID='reactionrunner',GAME_NAME='Reaction Runner',GAME_ICON='🏃',GAME
 const COURSES=['3A','1A'];
 const MODES=[{id:'learn',title:'Runner School',short:'8 lessons · stops at every gate',icon:'🎓',mb:'#e7f6e9',ma:'#7caf86',group:'Learn'},
  {id:'run',title:'Run Levels',short:'15 levels · goals and 3 stars',icon:'🏃',mb:'#e6f2ff',ma:'#82afd2',group:'Practice'},
- {id:'endless',title:'Endless Run',short:'Speed rises · 3 hearts',icon:'⏱️',mb:'#fdeeed',ma:'#e0897f',group:'Test yourself'}];
+ {id:'endless',title:'Endless Run',short:'Speed rises · 3 hearts',icon:'⏱️',mb:'#fdeeed',ma:'#e0897f',group:'Test yourself'},
+ {id:'check',title:'Skill Check',short:'10 questions · no timer',icon:'📝',mb:'#f3eefc',ma:'#a68fd6',group:'Test yourself'}];
 const GROUPS=['Learn','Practice','Test yourself'];
 const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
 /* Dr. Dan's videos (Reaction Rumble's LESSONS list, through data.js) matched to each gate kind */
 const LV=Object.fromEntries(RR.D.LESSONS.map(l=>[l[0],l[1]]));
 const VIDEO_FOR={balance:['t65x7RaFeFY',0],types:['2MsgPQYwsjA',0],predict:['YqZjFTpnHjc',0],redox:['IsypcIC7XqA',0],solubility:['-PeAGG6s6nY',0],netionic:['RsPUbM1DivA',0]};
-const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Runner School, then Run Levels, then the Endless Run.'],
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Runner School, then Run Levels, then test yourself: the Endless Run, or the 📝 Skill Check (10 test-style questions, no timer). Questions you miss, in a run or a Skill Check, are saved and come back later to fix.'],
  ['#stage','Fizz runs here. Swipe, tap the left or right side, or press ← → to change lanes. A balance gate is a wall with a narrow opening: balance it right and Fizz changes shape to fit through. Wrong or too slow, and she gets knocked off.'],
  ['#panel','Each gate’s question shows here. Balance gates: tap a box, then a number, then Lock it ✓. Lane gates: tap an answer to run into its lane.'],
  ['#hud','Score, gates cleared, hearts and your streak.'],['#journey','Your XP and badges.']];
@@ -215,14 +226,15 @@ function sfx(k){if(!SND)return;try{if(k==='tap')tone(660,.06,'triangle',.04);els
  else if(k==='bad')tone(150,.22,'sawtooth',.03);else if(k==='crash'){tone(120,.35,'sawtooth',.04);tone(90,.4,'square',.025,.05)}else if(k==='spill')tone(220,.2,'sine',.05)
  else if(k==='win')[0,4,7,12,16,19].forEach((s,i)=>tone(523*Math.pow(2,s/12),.25,'triangle',.06,i*.09))}catch(e){}}
 /* ---------- journey (XP, badges) ---------- */
-const JK=GAME_KEY+'-journey',jBlank=()=>({v:1,xp:0,correct:0,gates:0,bal:0,type:0,prod:0,act:0,sol:0,net:0,learn:{},run:{},best:0,bestGates:0,streak:0,badges:{}});
+const JK=GAME_KEY+'-journey',jBlank=()=>({v:1,xp:0,correct:0,gates:0,bal:0,type:0,prod:0,act:0,sol:0,net:0,learn:{},run:{},best:0,bestGates:0,streak:0,badges:{},mist:[],fixed:0,check:0});
 let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
 const BADGES=[['first','🏁 First Gate','Clear a gate',j=>j.gates>=1],['ten','🔟 Ten Gates','10 right first try',j=>j.correct>=10],['fifty','🏅 Fifty Gates','50 right first try',j=>j.correct>=50],
  ['bal','⚖️ Balancer','20 balance gates first try',j=>j.bal>=20],['type','🔀 Type Spotter','20 type gates first try',j=>j.type>=20],['prod','🧪 Product Pro','15 product gates first try',j=>j.prod>=15],
  ['act','🪜 Ladder Climber','15 activity gates first try',j=>j.act>=15],['sol','💧 Green Sheet Guru','15 solubility gates first try',j=>j.sol>=15],['net','🧩 Spectator Spotter','10 net ionic gates first try',j=>j.net>=10],
  ['school','🎓 Graduate','Finish Runner School',j=>RR.LEARN.every(l=>j.learn[l.id])],['stars','⭐ Three Stars','3 stars on a level',j=>Object.values(j.run).some(s=>s>=3)],
  ['allrun','🏆 Track Star','Clear all '+RR.RUN.length+' levels',j=>RR.RUN.every(l=>j.run[l.id])],['streak','🔥 On Fire','10 gates in a row',j=>j.streak>=10],
- ['endless','⏱️ Marathon','25 gates in one Endless Run',j=>j.bestGates>=25],['score','💎 High Scorer','5000 in the Endless Run',j=>j.best>=5000]];
+ ['endless','⏱️ Marathon','25 gates in one Endless Run',j=>j.bestGates>=25],['score','💎 High Scorer','5000 in the Endless Run',j=>j.best>=5000],
+ ['check','📝 Test Ready','9 of 10 on a Skill Check',j=>j.check>=9],['fix','🔁 Comeback','Fix 10 old mistakes',j=>j.fixed>=10]];
 function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
 const ART=id=>`<img src="assets/${id}.webp" alt="" width="36" height="36" onerror="this.remove()">`;
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
@@ -230,15 +242,16 @@ function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textCont
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
 /* ---------- stats (track.js): one ddTrack per gate ---------- */
-function track(ok,slip){try{const g=S.gate;if(!g||g.logged)return;g.logged=1;if(window.ddTrack)ddTrack({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,topic:g.topic,correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-g.t0)/1000)})}catch(e){}}
+function track(ok,slip){try{const g=S.gate;if(!g||g.logged)return;g.logged=1;if(!ok&&S.mode!=='check')saveMistake(g,slip||'other');if(window.ddTrack)ddTrack({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,topic:g.topic,correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-g.t0)/1000)})}catch(e){}}
 
 /* ================================ LEVELS ================================ */
-const levelsOf=m=>m==='learn'?RR.LEARN:m==='run'?RR.RUN:[RR.ENDLESS];
+const CHECK={id:'check',t:'Skill Check'};
+const levelsOf=m=>m==='learn'?RR.LEARN:m==='run'?RR.RUN:m==='check'?[CHECK]:[RR.ENDLESS];
 function unlocked(i){return S.mode!=='run'||i===0||J.run[RR.RUN[i-1].id]||params.get('level')}
-const MODE_ART={learn:'mode-school',run:'mode-run',endless:'mode-endless'};
+const MODE_ART={learn:'mode-school',run:'mode-run',endless:'mode-endless',check:'mode-check'};
 /* Fizz portraits (assets/por-*.webp): coach, gate passed, knocked off */
 const POR=(id,cls)=>`<img class="por ${cls||''}" src="assets/${id}.webp" alt="" onerror="this.remove()">`;
-function buildModes(){const fresh=!J.xp&&!J.gates;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic${MODE_ART[m.id]?' pic':''}">${MODE_ART[m.id]?`<img src="assets/${MODE_ART[m.id]}.webp" alt="" onerror="this.parentNode.classList.remove('pic');this.replaceWith(${JSON.stringify(m.icon)})">`:m.icon}</span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.short}</small></button>`).join('')+'</div>').join('');
+function buildModes(){const fresh=!J.xp&&!J.gates;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic${MODE_ART[m.id]?' pic':''}">${MODE_ART[m.id]?`<img src="assets/${MODE_ART[m.id]}.webp" alt="" onerror="this.parentNode.classList.remove('pic');this.replaceWith(${JSON.stringify(m.icon)})">`:m.icon}</span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.id==='check'&&dueMist().length?`${m.short} · 🔁 ${dueMist().length} to fix`:m.short}</small></button>`).join('')+'</div>').join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();pickLevel(ui.lv[S.mode]||0);goTop()})}
 function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
  $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();pickLevel(S.lv)})}
@@ -246,7 +259,8 @@ function buildLevels(){const ls=levelsOf(S.mode);$('lvRow').classList.toggle('hi
  $('lvRow').innerHTML=ls.map((l,i)=>{const st=S.mode==='run'?(J.run[l.id]||0):0,done=S.mode==='learn'&&J.learn[l.id];return `<button type="button" class="lv ${i===S.lv?'on':''} ${unlocked(i)?'':'lock'}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}">${i+1}${S.mode==='run'?`<small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small>`:done?'<small>✓</small>':''}</button>`}).join('');
  $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!unlocked(i)){toast('Clear level '+i+' first.');return}pickLevel(i)})}
 function pickLevel(i){const ls=levelsOf(S.mode);S.lv=Math.max(0,Math.min(i,ls.length-1));if(!unlocked(S.lv))S.lv=0;ui.lv[S.mode]=S.lv;saveUI();S.level=ls[S.lv];
- $('modeTitle').innerHTML=`${MODES.find(m=>m.id===S.mode).title}<small>${S.mode==='endless'?'Every gate kind · the speed keeps rising':`${S.mode==='learn'?'Lesson':'Level'} ${S.lv+1}: ${esc(S.level.t)}`}</small>`;
+ const quiz=S.mode==='check';document.querySelector('.play').classList.toggle('quiz',quiz);$('hud').classList.toggle('hidden',quiz);$('pauseBtn').classList.toggle('hidden',quiz);
+ $('modeTitle').innerHTML=`${MODES.find(m=>m.id===S.mode).title}<small>${quiz?'10 test-style questions · no timer · first try counts':S.mode==='endless'?'Every gate kind · the speed keeps rising':`${S.mode==='learn'?'Lesson':'Level'} ${S.lv+1}: ${esc(S.level.t)}`}</small>`;
  buildLevels();reset();showStart()}
 /* ---------- run state ---------- */
 function reset(){Object.assign(S,{phase:'ready',score:0,gates:0,crashes:0,hearts:3,streak:0,dist:0,speed:0,lane:1,gate:null,objs:[],parts:[],floats:[],lastKind:'',paused:false,trip:0,dash:0,gateNo:0,cleanGates:0,wall:null,poseT:0,poseHold:0,knock:null,nextGateAt:18,nextAtom:8,nextSpill:30});
@@ -322,7 +336,7 @@ const ART2=id=>`<img class="scene" src="assets/${id}.webp" alt="" onerror="this.
 /* ---------- overlay ---------- */
 function ov(h){$('ovBox').innerHTML=h;$('ov').classList.remove('hidden');setTimeout(()=>$('ovBox').querySelector('.dd-btn')?.focus({preventScroll:true}),60)}
 function ovHide(){$('ov').classList.add('hidden')}
-function showStart(){const l=S.level,m=S.mode;
+function showStart(){const l=S.level,m=S.mode;if(m==='check'){ovHide();return quizIntro()}
  const goal=m==='learn'?`${l.n} gates. Fizz stops at each one, so take your time.`:m==='run'?`Clear <b>${l.n} gates</b> with 3 hearts. No crashes = 3 stars.`:`Gates of every kind, and the track keeps speeding up. 3 hearts. Best: <b>${J.best}</b>`;
  ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${POR('por-fizz','big')}${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button><p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or tap a side to change lanes · keyboard ← →</p>`);
  $('ovGo').onclick=startRun}
@@ -331,7 +345,7 @@ function setPause(p){S.paused=p;$('pauseBtn').setAttribute('aria-pressed',p);$('
 function togglePause(){if(S.phase!=='run')return;setPause(!S.paused);if(S.paused)ov('<h3 id="ovT">⏸ Paused</h3><button class="dd-btn" id="ovGo">Resume ▶</button>'),$('ovGo').onclick=togglePause;else ovHide()}
 /* ================================ PANEL ================================ */
 const P=()=>$('panel'),LC=['var(--lA)','var(--lB)','var(--lC)'],LN=['Left','Middle','Right'];
-function panelIdle(){if(S.phase==='ready'||S.phase==='idle'){P().innerHTML=`<div class="gprompt">Gates show up here: balance the equation, or tap an answer to run into its lane.</div>`;return}
+function panelIdle(){if(S.mode==='check')return;if(S.phase==='ready'||S.phase==='idle'){P().innerHTML=`<div class="gprompt">Gates show up here: balance the equation, or tap an answer to run into its lane.</div>`;return}
  P().innerHTML=`<div class="ghead"><span class="gn">🏃 Running…</span><span>${S.mode==='endless'?'':`Gate ${S.gates+1} of ${S.level.n}`}</span></div><div class="gprompt">Grab the glowing atoms. The next gate is coming.</div>`}
 function timerHTML(){return S.mode==='learn'?'':'<div class="timer" id="timer"><i></i></div>'}
 function updTimer(){const g=S.gate,t=$('timer');if(!t||!g)return;const left=Math.max(0,(g.at-S.dist)/Math.max(1,S.speed||baseSpeed())),f=Math.max(0,Math.min(1,left/g.T));t.firstChild.style.width=(f*100)+'%';t.classList.toggle('low',f<.3)}
@@ -355,12 +369,12 @@ function learnGo(){const g=S.gate;if(!g||g.solved)return;const li=g.laneOf.index
  if(!S.missed){S.missed=true;track(false,slipOf(g,'wrong',li))}g.xLane.add(li);markChoices();sfx('bad');S.streak=0;hud();
  fbG('bad','🔎 '+l.why+` Try another lane.`+methodLink(g))}
 /* ---------- balance gate ---------- */
-function drawEq(){const g=S.gate;if(!g||g.kind!=='bal'||!$('eq'))return;const rx=g.rx;let h='';
+function drawEq(){const g=S.gate;if(!g||g.kind!=='bal'||!$('eq'))return;const rx=g.rx,qz=S.phase==='quiz';let h='';
  rx.r.concat(rx.p).forEach((f,i)=>{if(i===rx.r.length)h+='<span class="op">→</span>';else if(i)h+='<span class="op">+</span>';
-  const v=g.c[i];h+=`<button type="button" class="slot ${i===g.sel?'sel':''} ${v?'':'empty'}" data-i="${i}" aria-label="Coefficient for ${esc(f)}: ${v||'empty'}">${v||'?'}</button><span class="f">${RR.sub(f)}</span>`});
+  const v=g.c[i];h+=`<button type="button" class="slot ${i===g.sel?'sel':''} ${v?'':'empty'}" data-i="${i}" aria-label="Coefficient for ${esc(f)}: ${v||(qz?'blank, counts as 1':'empty')}">${v||(qz?'':'?')}</button><span class="f">${RR.sub(f)}</span>`});
  $('eq').innerHTML=h;$('eq').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{g.sel=+b.dataset.i;g.fresh=true;sfx('tap');drawEq()});
- const show=g.hint;$('counter').innerHTML=show?RR.countSides(rx,g.c.map(v=>v||0)).map(x=>`<span class="${x.L===x.R?'ok':''}">${x.e} ${x.L} | ${x.R}</span>`).join(''):'';}
-function padKey(d){const g=S.gate;if(!g||g.kind!=='bal'||g.solved||S.phase!=='run')return;const n=g.c.length;
+ const show=g.hint;$('counter').innerHTML=show?RR.countSides(rx,g.c.map(v=>v||(qz?1:0))).map(x=>`<span class="${x.L===x.R?'ok':''}">${x.e} ${x.L} | ${x.R}</span>`).join(''):'';}
+function padKey(d){const g=S.gate;if(!g||g.kind!=='bal'||g.solved||!live())return;const n=g.c.length;
  if(d==='next'){g.sel=(g.sel+1)%n;g.fresh=true}else if(d==='back'){const v=String(g.c[g.sel]||'');g.c[g.sel]=v.length>1?+v.slice(0,-1):null;g.fresh=false}
  else{const k=+d,v=g.c[g.sel];if(g.fresh||!v||v*10+k>30){g.c[g.sel]=k||null}else g.c[g.sel]=v*10+k;g.fresh=false}
  sfx('tap');drawEq()}
@@ -368,9 +382,10 @@ function lockBal(){const g=S.gate;if(!g||g.kind!=='bal'||g.solved||S.phase!=='ru
  if(r.ok){g.solved=true;g.lockDist=S.dist;S.lane=1;sfx('lock');$('lockBtn').disabled=true;fbG('good',`✅ Balanced! ${RR.eqTxt(g.rx,g.rx.coef)}<br>Fizz ${POSES[g.pose].say} to fit through the opening.`);return}
  if(!S.missed){S.missed=true;track(false,r.slip)}S.streak=0;hud();sfx('bad');if(S.mode!=='learn')S.score=Math.max(0,S.score-15);
  fbG('bad',`🔎 ${r.lines.join('<br>')}${r.tip?`<br><small>${r.tip}</small>`:''}${g.hint?'':' <button type="button" class="linkbtn" onclick="hint()">💡 Show the atom counter</button>'}`)}
-function fbG(k,h){const e=$('gfb');if(!e)return;e.className='fb '+k;e.innerHTML=h;sr(h);if(window.ddView&&phone())try{ddView.reveal(e,{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
+function fbG(k,h){const e=$('gfb');if(!e)return;e.className='fb '+k;e.innerHTML=h;sr(h);if(window.ddView&&phone())try{ddView.reveal(e,S.phase==='quiz'?{block:'nearest',margin:20}:{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
+const live=()=>S.phase==='run'||S.phase==='quiz';
 function methodLink(g){const c=M(g.method);return c?`<details><summary class="linkbtn">How we solve it in class</summary>${c}</details>`:''}
-function hint(){const g=S.gate;if(!g||S.phase!=='run')return;S.hinted=true;
+function hint(){const g=S.gate;if(!g||!live())return;S.hinted=true;if(S.quiz&&S.phase==='quiz')S.quiz.qs[S.quiz.i].hinted=true;
  if(g.kind==='bal'){g.hint=true;drawEq();fbG('hint',`💡 Green chips match. ${esc(g.rx.hint)} <button type="button" class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan</button>`);return}
  fbG('hint','💡 '+g.hint+' <button type="button" class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan</button>')}
 /* ---------- after a gate ---------- */
@@ -503,6 +518,7 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
  const k=e.key,g=S.gate;
  if(!$('ov').classList.contains('hidden')){if(k==='Enter'&&e.target===document.body||k===' '&&e.target===$('stage')){const b=$('ovBox').querySelector('.dd-btn');if(b){e.preventDefault();b.click()}}return}
  if(k==='p'||k==='P'||k==='Escape'){togglePause();return}
+ if(S.phase==='quiz'){quizKey(e,k,t);return}
  if(S.phase==='crash'&&(k==='Enter'||k===' ')){e.preventDefault();keepRunning();return}
  if(S.phase!=='run'||S.paused)return;
  if(k==='ArrowLeft'||k==='a'||k==='A'){e.preventDefault();setLane(S.lane-1);return}
@@ -523,6 +539,84 @@ function buildRef(){const card=(t,d)=>`<div class="refcard"><b>${t}</b><div>${d}
   +card('Activity series (class list)',RR.SERIES.map(m=>m==='H'?'H₂':m).join(', ')+'<br><small>Higher pushes out lower. Halogens (1A): F₂ > Cl₂ > Br₂ > I₂.</small>')
   +card('Green sheet in short','<b>AANA</b> always soluble: alkali metals, ammonium, nitrate, acetate.<br>Cl⁻, Br⁻, I⁻: soluble except Hg₂²⁺, Ag⁺, Pb²⁺.<br>SO₄²⁻: soluble except Ca²⁺, Sr²⁺, Ba²⁺, Pb²⁺, Ag⁺.<br>CO₃²⁻, PO₄³⁻, OH⁻, S²⁻: solids (with exceptions).')
   +[['rxn.balance','⚖️ Balancing'],['rxn.predict','🔀 Types and products'],['rxn.solubility','💧 Solubility'],['rxn.netIonic','🧩 Net ionic'],['redox.activity','🪜 Activity series']].map(([id,t])=>M(id)?`<div class="refcard" style="border-left-color:#b49ddc"><b>${t}</b>${M(id)}</div>`:'').join('')}
+/* ================================ 📝 SKILL CHECK + 🔁 FIX-IT ================================
+   No track, no timer: 10 test-style questions (RR.skillSet). Only the first try counts.
+   Every miss (here or in a run) is saved on the device (J.mist) and comes back: once more at the end,
+   then in Fix-it rounds: right now, right a day later, right 3 days later (the 2nd and 3rd time as a new question with the same trap) = fixed. */
+const DAY=864e5,BOX_WAIT=[0,.75*DAY,3*DAY];
+const dueMist=()=>(J.mist||[]).filter(m=>m.due<=Date.now());
+function saveMistake(g,slip){try{const key=RR.keyOf(g);if(!key)return;const k=g.kind+':'+key,now=Date.now(),m=J.mist.find(x=>x.k===k);
+ if(m)Object.assign(m,{box:0,due:now,slip});else{J.mist.push({k,kind:g.kind,key,slip,box:0,due:now});if(J.mist.length>40)J.mist.shift()}saveJ()}catch(e){}}
+function mistResult(k,ok){const m=J.mist.find(x=>x.k===k);if(!m)return;if(ok){m.box++;if(m.box>=3){J.mist=J.mist.filter(x=>x!==m);J.fixed++}else m.due=Date.now()+BOX_WAIT[m.box]}else{m.box=0;m.due=Date.now()+10*60e3}saveJ()}
+/* the first time it comes back it is the same question; after that, a new one with the same trap */
+function backQ(m){const o={course:S.course},g=(m.box?RR.likeGate(m.kind,m.key,Math.random,o):null)||RR.fromKey(m.kind,m.key,Math.random,o);
+ if(!g){J.mist=J.mist.filter(x=>x!==m);saveJ();return null}return {g,mk:m.k}}
+const KIND_T={bal:'Balance it',type:'Reaction type',prod:'Predict the product',act:'Activity series',sol:'Solubility',net:'Net ionic'};
+const LESSON_FOR=g=>g.kind==='bal'?(g.rx.t==='cb'?2:RR.POLY.slice(0,11).some(u=>g.rx.r.some(f=>RR.unitsIn(f,u))&&g.rx.p.some(f=>RR.unitsIn(f,u)))?1:0):{type:3,prod:4,act:5,sol:6,net:7}[g.kind];
+function quizIntro(){S.quiz=null;S.gate=null;S.phase='idle';const due=dueMist().length,n=J.mist.length;
+ P().innerHTML=`<div class="qintro">${POR('por-fizz','big')}<h3>📝 Skill Check</h3>
+ <p>10 questions like Dr. Dan’s skill checks: <b>balance</b> 3 equations, name the <b>type</b>, <b>predict the product</b>, the <b>activity series</b>, <b>solubility</b> and one <b>net ionic</b> equation. No timer, no running.</p>
+ <p>Only your <b>first try</b> counts, and every slip shows its reason. Missed ones come back: one more like it at the end, then in 🔁 Fix-it rounds.</p>
+ ${n?`<p class="mnote">🔁 ${n} saved mistake${n>1?'s':''}${due?`: <b>${due} ready to fix</b>`:', none due yet'}. Misses in Runner School, Run Levels and the Endless Run are saved here too.</p>`:''}
+ <div class="acts"><button type="button" class="dd-btn" id="goBtn">Start skill check ▶</button>${due?`<button type="button" class="dd-btn-quiet" id="fixBtn">🔁 Fix my mistakes (${due})</button>`:''}</div>${J.check?`<p class="tip">Your best: ${J.check} of 10</p>`:''}</div>`;
+ $('goBtn').onclick=()=>quizStart(false);if($('fixBtn'))$('fixBtn').onclick=()=>quizStart(true)}
+function quizStart(fix){ac();const due=dueMist().sort((a,b)=>a.due-b.due);let qs;
+ if(fix)qs=due.slice(0,8).map(backQ).filter(Boolean);
+ else{qs=RR.skillSet(S.course,Math.random).map(g=>({g}));
+  due.slice(0,3).forEach(m=>{const b=backQ(m);if(!b||qs.some(q=>RR.keyOf(q.g)===RR.keyOf(b.g)))return;let j=qs.findIndex(q=>!q.mk&&q.g.kind===b.g.kind);if(j<0)j=qs.findIndex(q=>!q.mk);if(j>=0)qs[j]=b})}
+ if(!qs.length)return quizIntro();
+ S.quiz={qs,n:qs.length,i:0,right:0,fix,againDone:false};S.phase='quiz';quizAsk();goTop()}
+function quizAsk(){const Q=S.quiz,q=Q.qs[Q.i],g=q.g;S.gate=g;S.hinted=false;S.missed=false;g.t0=Date.now();g.logged=0;g.tries=0;g.solved=false;g.xLane=new Set();q.miss=false;q.done=false;
+ const head=`<div class="ghead"><span class="gn">${Q.fix?'🔁 Fix-it · ':'📝 '}${KIND_T[g.kind]}${q.mk&&!Q.fix?' <span class="qtag">🔁 back again</span>':''}</span><span>${q.again?'🔁 One more like it':`${Q.i+1} of ${Q.n}`}</span></div><div class="qprog"><i style="width:${Math.min(100,Q.i/Q.n*100)}%"></i></div>`;
+ if(g.kind==='bal'){g.c=g.rx.coef.map(()=>null);g.sel=0;g.fresh=true;g.hint=false;
+  P().innerHTML=head+`<div class="gprompt">Balance it. Tap a box, then a number. A blank box counts as 1, like on paper.</div><div class="eq" id="eq"></div><div class="counter" id="counter"></div>
+  <div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" data-d="${d}" aria-label="${d}">${d}</button>`).join('')}<button type="button" data-d="back" aria-label="Erase">⌫</button><button type="button" data-d="next" aria-label="Next box">⇥</button></div>
+  <div class="acts"><button type="button" class="dd-btn" id="lockBtn">Check ✓</button><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button></div><div class="fb" id="gfb"></div><div id="qnext"></div>`;
+  $('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>padKey(b.dataset.d));$('lockBtn').onclick=quizCheckBal;drawEq()}
+ else{g.n=g.lanes.length;
+  P().innerHTML=head+`<div class="gprompt">${g.prompt.replace(/ Run into (that|its) lane\./,'')}</div><div class="qline">${g.q}</div><div class="choices" id="choices" role="group" aria-label="Answers">${g.lanes.map((l,i)=>`<button type="button" class="choice" data-i="${i}" style="--lc:${LC[i]}"><span class="L">${'ABC'[i]}</span><span>${l.t}</span></button>`).join('')}</div>
+  <div class="acts"><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button></div><div class="fb" id="gfb"></div><div id="qnext"></div>`;
+  $('choices').querySelectorAll('.choice').forEach(b=>b.onclick=()=>quizPick(+b.dataset.i))}
+ $('hintBtn').onclick=hint;sr(`${KIND_T[g.kind]}. `+(g.kind==='bal'?RR.eqTxt(g.rx):g.prompt+' '+g.q))}
+function quizMiss(q,slip){S.streak=0;sfx('bad');if(q.miss)return;q.miss=true;q.slip=slip;S.missed=true;track(false,slip);
+ if(q.mk)mistResult(q.mk,false);else if(!q.again)saveMistake(q.g,slip)}
+function quizRight(q,msg){const Q=S.quiz;q.done=true;q.g.solved=true;sfx(q.miss?'tap':'lock');
+ if(!q.miss){if(!q.again)Q.right++;track(true);xp(q.hinted?4:8)}else xp(2);if(q.mk)mistResult(q.mk,!q.miss);saveJ();renderJ();
+ fbG('good',(q.miss?'✅ Got it. ':'✅ Right! ')+msg+methodLink(q.g));
+ const last=Q.i>=Q.qs.length-1&&(Q.againDone||!Q.qs.some(x=>x.miss&&!x.again));
+ $('qnext').innerHTML=`<div class="acts"><button type="button" class="dd-btn" id="nextBtn">${last?'See my score →':'Next question →'}</button></div>`;$('nextBtn').onclick=quizNext;
+ if($('hintBtn'))$('hintBtn').disabled=true;if($('lockBtn'))$('lockBtn').disabled=true;
+ if(window.ddView&&phone())try{ddView.reveal($('nextBtn'),{block:'nearest',margin:20})}catch(x){}setTimeout(()=>$('nextBtn')&&$('nextBtn').focus({preventScroll:true}),60)}
+function quizCheckBal(){const q=S.quiz.qs[S.quiz.i],g=q.g;if(q.done)return;const r=RR.gradeBal(g.rx,g.c.map(v=>v||1));g.tries++;
+ if(r.ok){$('pad').querySelectorAll('button').forEach(b=>b.disabled=true);return quizRight(q,'Balanced: '+RR.eqTxt(g.rx,g.rx.coef))}
+ quizMiss(q,r.slip);fbG('bad',`🔎 ${r.lines.join('<br>')}${r.tip?`<br><small>${r.tip}</small>`:''}<br>Fix it and check again.${g.hint?'':' <button type="button" class="linkbtn" onclick="hint()">💡 Show the atom counter</button>'}`)}
+function quizPick(i){const q=S.quiz.qs[S.quiz.i],g=q.g,l=g.lanes[i];if(q.done||g.xLane.has(i))return;g.tries++;
+ const btns=$('choices').querySelectorAll('.choice');
+ if(l.ok){btns[i].classList.add('on');btns.forEach((b,j)=>{if(j!==i)b.disabled=true});return quizRight(q,g.why)}
+ g.xLane.add(i);btns[i].classList.add('x');btns[i].disabled=true;quizMiss(q,slipOf(g,'wrong',i));fbG('bad','🔎 '+l.why+' Try another answer.')}
+function quizNext(){const Q=S.quiz;Q.i++;
+ if(Q.i>=Q.qs.length&&!Q.againDone){Q.againDone=true;Q.qs.filter(x=>x.miss&&!x.again).slice(0,3).forEach(x=>{const g=RR.likeGate(x.g.kind,RR.keyOf(x.g),Math.random,{course:S.course});if(g)Q.qs.push({g,again:true})})}
+ if(Q.i>=Q.qs.length)return quizEnd();quizAsk();if(window.ddView&&phone())try{ddView.toQuestion(P(),{behavior:'auto'})}catch(x){}}
+const qText=g=>g.kind==='bal'?RR.eqTxt(g.rx,g.rx.coef):`${g.q}<br>${g.kind==='prod'?'? = ':'➜ '}<b>${g.lanes.find(l=>l.ok).t}</b>`;
+function quizEnd(){const Q=S.quiz,N=Q.n,sc=Q.right,stars=Q.fix?0:sc>=9?3:sc>=7?2:sc>=5?1:0;S.phase='idle';S.gate=null;
+ if(!Q.fix)J.check=Math.max(J.check||0,sc);xp(Q.fix?5:5+stars*5);badgeCheck();buildModes();
+ if(stars>=2||Q.fix&&sc===N){sfx('win');if(window.ddParty&&!RM)try{ddParty.big()}catch(e){}confetti()}
+ const due=dueMist().length,main=Q.qs.filter(q=>!q.again),missed=main.filter(q=>q.miss);
+ const rows=main.map(q=>`<li class="${q.miss?'miss':''}">${q.miss?'❌':'✅'} ${qText(q.g)}<span class="qt">${KIND_T[q.g.kind]}${q.hinted?' · 💡':''}</span></li>`).join('');
+ const seen=new Set(),more=missed.map(q=>LESSON_FOR(q.g)).filter(i=>!seen.has(i)&&seen.add(i)).slice(0,3);
+ P().innerHTML=`<div class="qintro">${POR(stars>=2||Q.fix&&sc===N?'por-fizz-cheer':'por-fizz','big')}<p class="ovk">${Q.fix?'🔁 Fix-it round':'📝 Skill Check'}</p><h3>${sc} of ${N} right first try</h3>${Q.fix?'':`<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>`}
+ ${Q.fix?'<p>Each one you got right comes back once more in a day, then in 3 days, as a new question with the same trap. Right all 3 times and it is fixed.</p>':missed.length?'<p>Your misses are saved. They come back in 🔁 Fix-it rounds.</p>':'<p>Every one right on the first try!</p>'}</div>
+ <ul class="qres">${rows}</ul>${more.length?`<div class="more"><b>📚 Practice more</b>${more.map(i=>`<button type="button" class="linkbtn" data-l="${i}">🎓 Runner School: ${esc(RR.LEARN[i].t)}</button>`).join('')}</div>`:''}
+ <div class="acts"><button type="button" class="dd-btn" id="agBtn">${Q.fix?'Take a skill check 📝':'New skill check ↻'}</button>${due?`<button type="button" class="dd-btn-quiet" id="fixBtn">🔁 Fix my mistakes (${due})</button>`:''}</div>`;
+ $('agBtn').onclick=()=>quizStart(false);if($('fixBtn'))$('fixBtn').onclick=()=>quizStart(true);
+ P().querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.mode='learn';ui.mode='learn';saveUI();buildModes();pickLevel(+b.dataset.l);goTop()});
+ sr(`${sc} of ${N} right first try.`);goTop();setTimeout(()=>$('agBtn').focus({preventScroll:true}),60)}
+function quizKey(e,k,t){const Q=S.quiz;if(!Q)return;const q=Q.qs[Q.i],g=q&&q.g;if(!g)return;
+ if(q.done){if(k==='Enter'&&t!=='BUTTON'&&$('nextBtn')){e.preventDefault();quizNext()}return}
+ if(g.kind==='bal'){if(/^[0-9]$/.test(k)){e.preventDefault();padKey(k)}else if(k==='Backspace'){e.preventDefault();padKey('back')}
+  else if(k==='ArrowRight'||k==='ArrowLeft'){e.preventDefault();g.sel=(g.sel+(k==='ArrowRight'?1:g.c.length-1))%g.c.length;g.fresh=true;drawEq()}else if(k==='Enter'&&t!=='BUTTON'){e.preventDefault();quizCheckBal()}}
+ else if(/^[1-3]$/.test(k)&&+k<=g.lanes.length)quizPick(+k-1)}
+
 /* ================================ START ================================ */
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();buildLevels()}}

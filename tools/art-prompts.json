@@ -183,5 +183,20 @@
   "id": "ach-score",
   "shape": "square",
   "prompt": "Make an image. A round badge, square image, with a gold rim, plain transparent or white background outside the circle. Inside the badge on a soft pale-blue background: a gold star bursting out of a flask with bubbles. One simple object, big enough to read at 48 pixels. Style: Flat cartoon style: thick dark-navy outlines, bright flat colors with simple shading, small white four-point sparkles. The setting is a bright, friendly chemistry lab turned into a running track: a long cream-and-tan checkerboard lab bench running into the distance, glassware on the sides, sky-blue windows. Accent colors: coral, sky blue, mint, gold, lavender. No words, letters, numbers or chemical formulas anywhere in the picture. Friendly and full of energy, never scary. Keep the main subject centered with a little empty space around it."
+ },
+ {
+  "id": "ach-check",
+  "shape": "square",
+  "prompt": "Make an image. A round badge, square image, with a gold rim, plain transparent or white background outside the circle. Inside the badge on a soft pale-blue background: a clipboard with a test paper on it, a big check mark and a small pencil. One simple object, big enough to read at 48 pixels. Style: Flat cartoon style: thick dark-navy outlines, bright flat colors with simple shading, small white four-point sparkles. The setting is a bright, friendly chemistry lab turned into a running track: a long cream-and-tan checkerboard lab bench running into the distance, glassware on the sides, sky-blue windows. Accent colors: coral, sky blue, mint, gold, lavender. No words, letters, numbers or chemical formulas anywhere in the picture. Friendly and full of energy, never scary. Keep the main subject centered with a little empty space around it."
+ },
+ {
+  "id": "ach-fix",
+  "shape": "square",
+  "prompt": "Make an image. A round badge, square image, with a silver rim, plain transparent or white background outside the circle. Inside the badge on a soft pale-blue background: two curved arrows chasing each other in a circle around a small glowing check mark. One simple object, big enough to read at 48 pixels. Style: Flat cartoon style: thick dark-navy outlines, bright flat colors with simple shading, small white four-point sparkles. The setting is a bright, friendly chemistry lab turned into a running track: a long cream-and-tan checkerboard lab bench running into the distance, glassware on the sides, sky-blue windows. Accent colors: coral, sky blue, mint, gold, lavender. No words, letters, numbers or chemical formulas anywhere in the picture. Friendly and full of energy, never scary. Keep the main subject centered with a little empty space around it."
+ },
+ {
+  "id": "mode-check",
+  "shape": "square",
+  "prompt": "Make an image. A round badge, square image, with a gold rim, plain transparent or white background outside the circle. Inside: Fizz at a small school desk with a pencil and a test paper, looking focused and confident. Fizz: a clear glass Erlenmeyer flask with a thick sky-blue outline, about half full of bubbly mint-green liquid, with a dark navy band around her neck like a sweatband. Big friendly eyes and a determined grin on the glass just above the liquid, short sky-blue arms and two short sky-blue legs with little white running shoes. Small bubbles rise out of her open top when she runs. Style: Flat cartoon style: thick dark-navy outlines, bright flat colors with simple shading, small white four-point sparkles. The setting is a bright, friendly chemistry lab turned into a running track: a long cream-and-tan checkerboard lab bench running into the distance, glassware on the sides, sky-blue windows. Accent colors: coral, sky blue, mint, gold, lavender. No words, letters, numbers or chemical formulas anywhere in the picture. Friendly and full of energy, never scary. Keep the main subject centered with a little empty space around it."
  }
 ]

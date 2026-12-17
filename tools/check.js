@@ -191,5 +191,35 @@ for (const course of ['3A', '1A']) for (const [t, l] of lv) {
 for (const l of RR.RUN) { if (!(l.n > 0) || !(l.spd > 0)) bad(`Run ${l.t}: n/spd missing`); }
 if (RR.starsFor(0) !== 3 || RR.starsFor(1) !== 2 || RR.starsFor(2) !== 1) bad('stars');
 
+/* ---------- 10. Skill Check + saved mistakes ---------- */
+console.log('10. Skill Check + mistakes');
+for (const course of ['3A', '1A']) {
+  const R = RR.rng(777);
+  for (let i = 0; i < 150; i++) {
+    const set = RR.skillSet(course, R), keys = set.map(RR.keyOf);
+    if (set.length !== 10) bad(`${course} skill set has ${set.length} questions`);
+    if (new Set(keys).size !== keys.length) bad(`${course} skill set repeats a question: ${keys.join(' / ')}`);
+    if (set.map(g => g.kind).join() !== RR.SKILL_SET.map(x => x[0]).join()) bad(`${course} skill set out of order`);
+    for (const g of set) {
+      if (course === '3A' && g.kind === 'bal' && g.rx.max > 8) bad(`3A skill check balance with coefficient ${g.rx.max}`);
+      if (course === '3A' && g.kind === 'act' && g.it.c !== '3A') bad('CHEM 1A activity item in a 3A skill check');
+    }
+  }
+  /* every item of every kind can be saved and rebuilt, and has a "same trap" partner */
+  const lists = { bal: RR.balPool('any', course), type: RR.RX, prod: RR.PROD, act: RR.ACT.filter(a => course === '1A' || a.c === '3A'), sol: RR.SOL, net: RR.NET };
+  for (const [kind, list] of Object.entries(lists)) for (const item of list) {
+    const g = RR.makeGate(kind, R, { course, item }), key = RR.keyOf(g);
+    if (!key) { bad(`${kind} item without a key`); continue; }
+    const back = RR.fromKey(kind, key, R, { course }); if (!back || RR.keyOf(back) !== key) bad(`${kind} ${key}: does not rebuild`);
+    const like = RR.likeGate(kind, key, R, { course });
+    if (!like || like.kind !== kind || RR.keyOf(like) === key) bad(`${kind} ${key}: no new question like it`);
+    else if (kind === 'bal' && course === '3A' && like.rx.max > 8) bad(`3A: like-question for ${key} has coefficient ${like.rx.max}`);
+  }
+}
+/* the page wires it up */
+{ const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  for (const s of ["id:'check'", 'function quizStart(', 'function saveMistake(', 'function mistResult(', "['check',", "['fix',", 'Skill Check (10 test-style questions'])
+    if (!html.includes(s)) bad('index.html is missing ' + s); }
+
 console.log(fails ? `\n✗ ${fails} problem(s), ${warns} warning(s)` : `\n✓ All checks passed (${warns} warning(s))`);
 process.exit(fails ? 1 : 0);

@@ -233,36 +233,36 @@ const GATE_NAME = { bal: '⚖️ Balance gate', type: '🔀 Type gate', prod: '�
 function base(kind) { return { kind, topic: TOPIC[kind], method: METHOD[kind], video: VIDEO[kind], name: GATE_NAME[kind] }; }
 
 function makeBal(R, opt) {
-  const pool = balPool(opt.pool || 'any', opt.course); const rx = pick(pool.length ? pool : balPool('any', opt.course), R);
+  const pool = balPool(opt.pool || 'any', opt.course); const rx = opt.item || pick(pool.length ? pool : balPool('any', opt.course), R);
   return Object.assign(base('bal'), { rx, prompt: 'Balance it before the gate.', hint: rx.hint, why: 'Balanced: ' + eqTxt(rx, rx.coef) });
 }
 /* a choice gate has lanes: [{t, short, ok, why}] (2 or 3), plus prompt, q (the equation or compound), hint, why */
 function lanesFrom(right, wrongs, R, n) { const w = shuffle(wrongs, R).slice(0, n - 1); return shuffle([Object.assign({ ok: true }, right)].concat(w.map(x => Object.assign({ ok: false }, x))), R); }
 function makeType(R, opt) {
-  const pool = RX.filter(rx => !opt.types || opt.types.includes(rx.t)), rx = pick(pool, R);
+  const pool = RX.filter(rx => !opt.types || opt.types.includes(rx.t)), rx = opt.item || pick(pool, R);
   const wrongTypes = TYPES.filter(t => t !== rx.t && !(t === 'cb' && rx.r.includes('O2')));
   const lanes = lanesFrom({ t: TNAME[rx.t], short: TSHORT[rx.t], why: typeWhy(rx), type: rx.t }, wrongTypes.map(t => ({ t: TNAME[t], short: TSHORT[t], why: typeWhyNot(rx, t), type: t })), R, 3);
   return Object.assign(base('type'), { rx, q: eqTxt(rx, rx.coef), prompt: 'Which type is it? Run into that lane.', lanes, hint: 'Look at the shape: how many reactants, how many products, and is there a free element or O₂?', why: typeWhy(rx) });
 }
 function makeProd(R, opt) {
-  const it = pick(PROD.filter(p => !opt.types || opt.types.includes(p.t)), R);
+  const it = opt.item || pick(PROD.filter(p => !opt.types || opt.types.includes(p.t)), R);
   const lanes = lanesFrom({ t: it.right, short: it.right, why: `${it.full}` + (it.note ? ' ' + it.note : '') }, Object.entries(it.wrong).map(([t, why]) => ({ t, short: t, why })), R, 3);
   return Object.assign(base('prod'), { it, q: it.eq, prompt: 'What goes in the ? box? Run into that lane.', lanes,
     hint: { comb: 'Combination: label the charges, then swap-drop. Free elements that are diatomic stay diatomic.', dec: 'Decomposition: count what is left over. Free oxygen, hydrogen, nitrogen and the halogens are diatomic.', sd: 'Single displacement: the free element trades places with its look-alike in the compound.', dd: 'Double displacement: swap partners, then swap-drop the charges. H₂CO₃ breaks into H₂O + CO₂; NH₄OH into H₂O + NH₃.', cb: 'Combustion: a carbon fuel always makes CO₂ and H₂O. Count the atoms.' }[it.t],
     why: it.full + (it.note ? ' ' + it.note : '') });
 }
 function makeAct(R, opt) {
-  const it = pick(ACT.filter(a => opt.course === '1A' || a.c === '3A'), R);
+  const it = opt.item || pick(ACT.filter(a => opt.course === '1A' || a.c === '3A'), R);
   const lanes = [{ t: 'Reacts', short: 'Reacts ✓', ok: it.yes, why: it.why }, { t: 'No reaction', short: 'No reaction ✗', ok: !it.yes, why: it.why }];
   return Object.assign(base('act'), { it, q: it.q + ' → ?', prompt: 'Does it react? Run into that lane.', lanes, hint: it.ion === 'H2O' ? 'Only the very active metals at the top of the series (Li, K, Ca, Na) react with cold water.' : HAL.includes(it.m) ? 'Halogens: F₂ > Cl₂ > Br₂ > I₂. A more active halogen pushes out a less active one.' : 'Find both on the activity series. The free metal reacts only if it is higher than the ion it would push out.', why: it.why });
 }
 function makeSol(R, opt) {
-  const it = pick(SOL, R);
+  const it = opt.item || pick(SOL, R);
   const lanes = [{ t: 'Dissolves (aq)', short: 'Dissolves (aq)', ok: it.sol, why: SOLWHY[it.r] }, { t: 'Precipitate (s)', short: 'Solid (s)', ok: !it.sol, why: SOLWHY[it.r] }];
   return Object.assign(base('sol'), { it, q: sub(it.f) + ' in water', prompt: 'Soluble or a solid? Run into that lane.', lanes, hint: 'Check the green sheet. Start with AANA: alkali metals, ammonium, nitrate, acetate are always soluble.', why: `${sub(it.f)}: <b>${it.sol ? 'soluble (aq)' : 'insoluble, a precipitate (s)'}</b>. ${SOLWHY[it.r]}` });
 }
 function makeNet(R, opt) {
-  const it = pick(NET, R), ch = netChoices(it);
+  const it = opt.item || pick(NET, R), ch = netChoices(it);
   const lanes = lanesFrom({ t: ch.right.t, short: '', why: ch.right.why }, ch.wrong, R, 3).map((l, i) => Object.assign(l, { short: 'ABC'[i] }));
   return Object.assign(base('net'), { it, q: molecular(it), prompt: 'Pick the net ionic equation. Run into its lane.', lanes, hint: 'Split the (aq) compounds into ions, keep the solid together, then cancel the ions that appear on both sides.', why: ch.right.why });
 }
@@ -310,8 +310,43 @@ function nextKind(level, R, last) {
 /* stars: 3 = no crash, 2 = one, 1 = two (three crashes end the run) */
 const starsFor = crashes => crashes === 0 ? 3 : crashes === 1 ? 2 : crashes === 2 ? 1 : 0;
 
+
+/* ---------- 📝 Skill Check + 🔁 saved mistakes ----------
+   keyOf(gate) names the question's item so a miss can be saved on the device and rebuilt later:
+   fromKey() rebuilds the same question; likeGate() makes a new one of the same kind with the same trap */
+const ITEMS = { bal: () => RX, type: () => RX, prod: () => PROD, act: () => ACT, sol: () => SOL, net: () => NET };
+const ITEM = g => g.kind === 'bal' || g.kind === 'type' ? g.rx : g.it;
+const rxKey = rx => rx.r.join('+') + '>' + rx.p.join('+');
+const KEYOF = { bal: rxKey, type: rxKey, prod: it => 'p' + it.id, act: it => it.q, sol: it => it.f, net: it => molecular(it) };
+const keyOf = g => g && KEYOF[g.kind] ? KEYOF[g.kind](ITEM(g)) : '';
+const findItem = (kind, key) => ITEMS[kind] ? ITEMS[kind]().find(x => KEYOF[kind](x) === key) || null : null;
+/* "the same trap": what a second question has to share with the one that was missed */
+const LIKE = {
+  bal: (a, b) => a.t === b.t && Math.abs(a.max - b.max) <= 2 && b.max > 1 && b.max <= 9,
+  type: (a, b) => a.t === b.t, prod: (a, b) => a.t === b.t, act: (a, b) => a.yes === b.yes && (a.ion === 'H2O') === (b.ion === 'H2O'),
+  sol: (a, b) => a.r === b.r || a.sol === b.sol, net: () => true };
+const fitsCourse = (kind, x, course) => kind === 'bal' ? !(course === '3A' && x.max > 8) : kind === 'act' ? course === '1A' || x.c === '3A' : true;
+function fromKey(kind, key, R, opt) { const item = findItem(kind, key); return item ? makeGate(kind, R, Object.assign({}, opt, { item })) : null; }
+function likeGate(kind, key, R, opt) {
+  opt = opt || {}; const a = findItem(kind, key); if (!a) return null;
+  let pool = ITEMS[kind]().filter(b => KEYOF[kind](b) !== key && fitsCourse(kind, b, opt.course) && LIKE[kind](a, b));
+  if (!pool.length) pool = ITEMS[kind]().filter(b => KEYOF[kind](b) !== key && fitsCourse(kind, b, opt.course) && (kind !== 'bal' || b.max > 1));
+  return pool.length ? makeGate(kind, R, Object.assign({}, opt, { item: pick(pool, R) })) : null;
+}
+/* 10 test-style questions in test order: 3 balance (simple, polyatomic, combustion), 2 type, 2 product, activity, solubility, net ionic */
+const SKILL_SET = [['bal', 'easy'], ['bal', 'poly'], ['bal', 'burn'], ['type'], ['type'], ['prod'], ['prod'], ['act'], ['sol'], ['net']];
+function skillSet(course, R) {
+  const out = [], seen = new Set();
+  for (const [kind, pool] of SKILL_SET) {
+    let g = null; for (let t = 0; t < 40; t++) { g = makeGate(kind, R, { course, pool }); if (!seen.has(keyOf(g))) break; }
+    seen.add(keyOf(g)); out.push(g);
+  }
+  return out;
+}
+
 root.RR = { D, atoms, solve, gcd, sub, ionTxt, RX, classify, eqTxt, countSides, gradeBal, unitsIn, POLY, TYPES, TNAME, TSHORT, TRECIPE, typeWhy, typeWhyNot,
   PROD, SERIES, ACT, SOL, SOLWHY, solOf, solInfo, IONS, chargeOf, NET, netRight, netEq, completeIonic, molecular, netChoices, rng, pick, shuffle, POOLS, balPool,
-  makeGate, MAKERS, METHOD, TOPIC, VIDEO, GATE_NAME, LEARN, RUN, ENDLESS, nextKind, starsFor, isEl, DIATOMIC };
+  makeGate, MAKERS, METHOD, TOPIC, VIDEO, GATE_NAME, LEARN, RUN, ENDLESS, nextKind, starsFor, isEl, DIATOMIC,
+  keyOf, findItem, fromKey, likeGate, skillSet, SKILL_SET };
 if (typeof module !== 'undefined') module.exports = root.RR;
 })(typeof window !== 'undefined' ? window : globalThis);

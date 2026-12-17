@@ -45,6 +45,9 @@ const P=[
  ['ach-allrun','square',false,BADGE('gold','a gold trophy cup shaped like an Erlenmeyer flask.')],
  ['ach-endless','square',false,BADGE('gold','a running track looping into an infinity shape.')],
  ['ach-score','square',false,BADGE('gold','a gold star bursting out of a flask with bubbles.')],
+ ['ach-check','square',false,BADGE('gold','a clipboard with a test paper on it, a big check mark and a small pencil.')],
+ ['ach-fix','square',false,BADGE('silver','two curved arrows chasing each other in a circle around a small glowing check mark.')],
+ ['mode-check','square',true,MODE('Fizz at a small school desk with a pencil and a test paper, looking focused and confident.')],
 ];
 const prompt=([id,shape,fizz,body])=>`Make an image. ${body}${fizz?' '+FIZZ:''}${/wall/i.test(body)&&!/^A round badge/.test(body)?' '+WALL:''} Style: ${STYLE}`;
 const out=P.map(p=>({id:p[0],shape:p[1],prompt:prompt(p)}));

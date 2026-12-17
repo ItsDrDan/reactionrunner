@@ -1,6 +1,6 @@
 # Reaction Runner! art brief
 
-**Status (2026-12-16): 30 of 37 pictures made in ChatGPT and wired in (v1.1).** Still to make: 7 gold/silver badges (`ach-school`, `ach-stars`, `ach-fifty`, `ach-streak`, `ach-allrun`, `ach-endless`, `ach-score`); ChatGPT's daily image limit ran out. Until they exist those badges show their emoji. The prompts are in ART-PROMPTS.md (numbers 31–37). Source PNGs stay out of git (art-src/ is ignored).
+**Status (2026-12-16): 30 of 40 pictures made in ChatGPT and wired in (v1.1).** Still to make: 9 badges (`ach-school`, `ach-stars`, `ach-fifty`, `ach-streak`, `ach-allrun`, `ach-endless`, `ach-score`, and v1.2's `ach-check`, `ach-fix`) and v1.2's `mode-check` tile; ChatGPT's daily image limit ran out. Until they exist those badges show their emoji. The prompts are in ART-PROMPTS.md (numbers 31–37). Source PNGs stay out of git (art-src/ is ignored).
 
 **37 pictures in all:**
 - A. Logo and share picture: 2
@@ -62,6 +62,7 @@ Each one is a round badge, 512 × 512, with a gold rim and transparent outside t
 - `mode-school.png`, **Runner School**: Fizz stopped at a gold wall with a small graduation cap on, pointing at the opening like a coach.
 - `mode-run.png`, **Run Levels**: the track with a checkered finish banner far ahead and three gold stars above it.
 - `mode-endless.png`, **Endless Run**: Fizz sprinting with long speed lines, a sand-timer shape in the corner.
+- `mode-check.png`, **Skill Check** (v1.2): Fizz at a small school desk with a pencil and a test paper, focused and confident.
 
 ## D. Scenes (10 pictures)
 
@@ -99,6 +100,8 @@ Each one is a round badge, 512 × 512, transparent outside the circle. Use bronz
 | 13 | `ach-allrun.png` | Track Star | a gold trophy cup shaped like an Erlenmeyer flask |
 | 14 | `ach-endless.png` | Marathon | a track looping into an infinity shape |
 | 15 | `ach-score.png` | High Scorer | a gold star bursting out of a flask with bubbles |
+| 16 | `ach-check.png` | Test Ready (v1.2) | a clipboard with a test paper, a big check mark and a pencil |
+| 17 | `ach-fix.png` | Comeback (v1.2) | two curved arrows chasing each other around a check mark (silver rim) |
 
 ## F. Backdrop (1 picture)
 
