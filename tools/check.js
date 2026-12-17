@@ -238,6 +238,8 @@ for (const f of RR.BUILD) { try { RR.atoms(f); } catch (e) { bad('atom gate targ
   if (!html.includes("performance.now()-(S.crashT||0)<900")) bad('crash explanation lost its 0.9 s guard against a Lock tap');
   if (/px system-ui,sans-serif`/.test(html.split('<script>').slice(1).join(''))) bad('canvas words should use FF (the page font); system-ui stays only for emoji/symbol glyphs');
   if (!html.includes('BALLC.get(key)') || !html.includes('function w100(')) bad('atom sprite cache or text-width cache is missing');
+  if (!/function planObstacles\(/.test(html) || !html.includes("S.objs=S.objs.filter(o=>!((o.k==='ob'||o.k==='coin')&&o.z>S.dist-1&&o.z<g.at+8))")) bad('obstacle stretch must be cleared in front of every gate');
+  if (!/S\.mode==='learn'\|\|S\.mode==='check'/.test(html)) bad('Runner School and the Skill Check must stay obstacle-free');
   ['runSummary()','renderMastery()','renderToday()','id="bigBtn"'].forEach(k => { if (!html.includes(k)) bad('missing ' + k); });
   /* zones and flame-test colors point at real levels and badges */
   { const zm = html.match(/const ZONE=(\{[^}]*\})/), th = html.match(/const TH=\{([\s\S]*?)\};/);
