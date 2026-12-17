@@ -180,6 +180,8 @@ for (const course of ['3A', '1A']) for (const [t, l] of lv) {
   const R = RR.rng(12345); let last = '';
   for (let i = 0; i < 300; i++) { const k = RR.nextKind(l, R, last); last = k; let g; try { g = RR.makeGate(k, R, { course, pool: l.pool, types: l.types }); } catch (e) { bad(`${course} ${t}: ${k} throws ${e.message}`); break; }
     if (!g.hint || !g.why || !g.method || !g.topic) bad(`${course} ${t}: ${k} gate missing hint/why/method`);
+    if (k === 'atoms') { const tot = Object.values(g.need).reduce((x, y) => x + y, 0); if (tot < 3 || tot > 10 || Object.keys(g.need).includes(g.decoy)) bad(`${t}: atom gate ${g.label} needs ${JSON.stringify(g.need)}, decoy ${g.decoy}`);
+      const back = {}; for (const [e, n] of Object.entries(RR.atoms(g.f))) back[e] = n * g.n; if (JSON.stringify(back) !== JSON.stringify(g.need)) bad(`${t}: atom gate count wrong for ${g.label}`); continue; }
     if (k === 'bal') { if (course === '3A' && g.rx.max > 8) bad(`${course} ${t}: coefficient ${g.rx.max} in CHEM 3A`); if (g.rx.n > 5) bad(`${t}: ${g.rx.n} species`); continue; }
     if (g.lanes.filter(x => x.ok).length !== 1) bad(`${course} ${t}: ${k} gate has ${g.lanes.filter(x => x.ok).length} right lanes`);
     if (g.lanes.some(x => !x.why)) bad(`${course} ${t}: ${k} lane without a reason`);
@@ -216,6 +218,14 @@ for (const course of ['3A', '1A']) {
     else if (kind === 'bal' && course === '3A' && like.rx.max > 8) bad(`3A: like-question for ${key} has coefficient ${like.rx.max}`);
   }
 }
+/* boss walls: one reaction, 3 steps that agree with each other */
+for (const course of ['3A', '1A']) { const R = RR.rng(99); for (let i = 0; i < 200; i++) { const [g1, g2, g3] = RR.bossChain(R, { course });
+  if (g1.kind !== 'bal' || g2.kind !== 'sol' || g3.kind !== 'net') bad('boss chain kinds');
+  if (g1.rx.max < 2 || (course === '3A' && g1.rx.max > 8)) bad(`boss balance ${RR.eqTxt(g1.rx)} has max ${g1.rx.max}`);
+  if (g2.lanes.filter(l => l.ok).length !== 1 || g2.lanes.find(l => l.ok).t !== RR.sub(g3.it.solid)) bad('boss solid lane does not match the net ionic solid');
+  if (g3.it.rx !== g1.rx) bad('boss steps use different reactions'); } }
+/* every target an atom gate can ask for parses */
+for (const f of RR.BUILD) { try { RR.atoms(f); } catch (e) { bad('atom gate target does not parse: ' + f); } }
 /* the page wires it up */
 { const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   for (const s of ["id:'check'", 'function quizStart(', 'function saveMistake(', 'function mistResult(', "['check',", "['fix',", 'Skill Check (10 test-style questions'])

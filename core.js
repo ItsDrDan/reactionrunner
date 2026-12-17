@@ -269,6 +269,44 @@ function makeNet(R, opt) {
 const MAKERS = { bal: makeBal, type: makeType, prod: makeProd, act: makeAct, sol: makeSol, net: makeNet };
 function makeGate(kind, R, opt) { return MAKERS[kind](R, opt || {}); }
 
+
+/* ---------- ⚛️ Atom gates: conservation of mass you run through ----------
+   A sign shows a target like 2 H₂O. Grab exactly the atoms it takes (4 H, 2 O) from the lanes before the wall.
+   Too few: knocked off. Extras: through, but Fizz is heavy (atoms can't vanish). */
+const BUILD = ['H2O', 'CO2', 'NH3', 'CH4', 'NaCl', 'HCl', 'O2', 'H2', 'N2', 'MgO', 'CaO', 'KBr', 'H2O2', 'SO2', 'NO2', 'CH2O', 'C2H6', 'H2S', 'LiF', 'Al2O3', 'Fe2O3', 'CaCl2', 'NaOH', 'HNO3', 'C3H8'];
+const DECOY = ['H', 'O', 'C', 'N', 'Cl', 'Na', 'S'];
+function makeAtoms(R, opt) {
+  let f, n, need, tot;
+  for (let t = 0; t < 60; t++) {
+    f = pick(BUILD, R); n = 1 + Math.floor(R() * 3); const a = atoms(f); need = {}; tot = 0;
+    for (const [e, k] of Object.entries(a)) { need[e] = k * n; tot += k * n; }
+    if (tot >= 3 && tot <= 10 && Object.values(need).every(v => v <= 6)) break;
+  }
+  const label = (n > 1 ? n + ' ' : '') + sub(f), els = Object.keys(need);
+  const list = els.map(e => `${need[e]} ${e}`).join(' and ');
+  const each = els.map(e => `${n > 1 ? n + ' × ' : ''}${atoms(f)[e]} ${e}`).join(', ');
+  const decoy = pick(DECOY.filter(e => !els.includes(e)), R);
+  return Object.assign(base('atoms'), { f, n, need, label, decoy, q: label,
+    prompt: `Build <b>${label}</b>: grab exactly <b>${list}</b>, then run through the wall.`,
+    hint: `The big number counts whole molecules: ${label} is ${each} atoms. Subscripts count atoms inside one molecule.`,
+    why: `${label} = ${list}. Mass is conserved: the atoms you bring are the atoms you get.` });
+}
+MAKERS.atoms = makeAtoms; METHOD.atoms = 'rxn.balance'; TOPIC.atoms = 'Balancing equations'; VIDEO.atoms = 'balance'; GATE_NAME.atoms = '⚛️ Atom gate';
+
+/* ---------- 👑 Boss wall: one precipitation reaction in 3 steps: balance → which product is the solid → net ionic ---------- */
+function bossChain(R, opt) {
+  opt = opt || {}; const pool = NET.filter(it => it.rx.max > 1 && it.rx.max <= (opt.course === '3A' ? 8 : 9)); const it = pick(pool.length ? pool : NET, R);
+  const g1 = makeBal(R, Object.assign({}, opt, { item: it.rx }));
+  const eq = eqTxt(it.rx, it.rx.coef);
+  const lanes = shuffle([{ t: sub(it.solid), short: sub(it.solid), ok: true, why: `${sub(it.solid)} is the solid. ${SOLWHY[it.rule]}` },
+    { t: sub(it.other), short: sub(it.other), ok: false, why: `${sub(it.other)} stays dissolved. ${SOLWHY[it.otherRule]}` }], R);
+  const g2 = Object.assign(base('sol'), { it: { f: it.solid, sol: false, r: it.rule }, q: eq, prompt: 'Which product is the precipitate (s)? Run into its lane.', lanes,
+    hint: 'Check each product on the green sheet. Start with AANA: alkali metals, ammonium, nitrate, acetate are always soluble.', why: `${sub(it.solid)} is the precipitate. ${SOLWHY[it.rule]}` });
+  const g3 = makeNet(R, Object.assign({}, opt, { item: it }));
+  [g1, g2, g3].forEach((g, i) => { g.boss = i + 1; g.name = `👑 Boss ${i + 1}/3 · ${['Balance', 'Solid', 'Net ionic'][i]}`; });
+  return [g1, g2, g3];
+}
+
 /* ---------- Runner School (Learn): one gate kind per lesson; the runner stops at every gate ---------- */
 const LEARN = [
   { id: 'count', t: 'Count the atoms', kinds: { bal: 1 }, pool: 'easy', n: 4, coach: 'A balanced equation has the <b>same number of each atom</b> on both sides. Tap a box, then a number. The atom counter turns green when an element matches. Change <b>coefficients only</b>, never the small subscripts.' },
@@ -286,22 +324,22 @@ const LEARN = [
 const RUN = [
   { id: 'sprint', t: 'Bench Sprint', kinds: { bal: 1 }, pool: 'easy', n: 5, spd: 1 },
   { id: 'tunnel', t: 'Type Tunnel', kinds: { type: 1 }, n: 7, spd: 1 },
-  { id: 'mixup', t: 'Mix-Up Lane', kinds: { bal: 1, type: 1 }, pool: 'easy', n: 7, spd: 1.05 },
+  { id: 'mixup', t: 'Mix-Up Lane', kinds: { bal: 1, type: 1, atoms: 1 }, pool: 'easy', n: 7, spd: 1.05 },
   { id: 'poly', t: 'Polyatomic Path', kinds: { bal: 1 }, pool: 'poly', n: 5, spd: 1.05 },
   { id: 'fire', t: 'Fire Lane', kinds: { bal: 2, type: 1 }, pool: 'burn', types: ['cb', 'comb', 'dec'], n: 6, spd: 1.05 },
   { id: 'missing', t: 'Missing Piece', kinds: { prod: 1 }, n: 7, spd: 1.1 },
   { id: 'ladder', t: 'Activity Ladder', kinds: { act: 1 }, n: 8, spd: 1.1 },
   { id: 'swap', t: 'Swap Street', kinds: { prod: 1, type: 1 }, types: ['sd', 'dd'], n: 8, spd: 1.1, spill: 1 },
   { id: 'crystal', t: 'Crystal Crossing', kinds: { sol: 1 }, n: 8, spd: 1.15, spill: 1 },
-  { id: 'spill', t: 'Spill Zone', kinds: { bal: 1, act: 1 }, pool: 'mid', n: 7, spd: 1.15, spill: 2 },
+  { id: 'spill', t: 'Spill Zone', kinds: { bal: 1, act: 1, atoms: 1 }, pool: 'mid', n: 7, spd: 1.15, spill: 2 },
   { id: 'bridge', t: 'Net Ionic Bridge', kinds: { net: 2, sol: 1 }, n: 7, spd: 1.1 },
-  { id: 'practical', t: 'Lab Practical Run', kinds: { bal: 1, type: 1, prod: 1, act: 1, sol: 1 }, pool: 'mid', n: 10, spd: 1.2, spill: 1 },
+  { id: 'practical', t: 'Lab Practical Run', kinds: { bal: 1, type: 1, prod: 1, act: 1, sol: 1, atoms: 1 }, pool: 'mid', n: 10, spd: 1.2, spill: 1 },
   { id: 'big', t: 'Big Coefficients', kinds: { bal: 1 }, pool: 'hard', n: 5, spd: 1.1 },
   { id: 'speed', t: 'Speed Bench', kinds: { type: 2, act: 1, sol: 1, prod: 1 }, n: 12, spd: 1.4, spill: 2 },
-  { id: 'final', t: 'Final Dash', kinds: { bal: 1, type: 1, prod: 1, act: 1, sol: 1, net: 1 }, pool: 'any', n: 14, spd: 1.35, spill: 2 }
+  { id: 'final', t: 'Final Dash', kinds: { bal: 1, type: 1, prod: 1, act: 1, sol: 1, net: 1, atoms: 1 }, pool: 'any', n: 14, spd: 1.35, spill: 2 }
 ];
 /* Endless Run (Test): every kind, speed rises */
-const ENDLESS = { id: 'endless', t: 'Endless Run', kinds: { bal: 2, type: 2, prod: 2, act: 1, sol: 1, net: 1 }, pool: 'mid', spd: 1.2, spill: 2 };
+const ENDLESS = { id: 'endless', t: 'Endless Run', kinds: { bal: 2, type: 2, prod: 2, act: 1, sol: 1, net: 1, atoms: 1 }, pool: 'mid', spd: 1.2, spill: 2 };
 function nextKind(level, R, last) {
   const ks = Object.entries(level.kinds), tot = ks.reduce((t, [, w]) => t + w, 0);
   for (let tries = 0; tries < 4; tries++) { let x = R() * tot, k = ks[0][0]; for (const [kk, w] of ks) { x -= w; if (x < 0) { k = kk; break; } } if (k !== last || ks.length === 1) return k; }
@@ -346,7 +384,7 @@ function skillSet(course, R) {
 
 root.RR = { D, atoms, solve, gcd, sub, ionTxt, RX, classify, eqTxt, countSides, gradeBal, unitsIn, POLY, TYPES, TNAME, TSHORT, TRECIPE, typeWhy, typeWhyNot,
   PROD, SERIES, ACT, SOL, SOLWHY, solOf, solInfo, IONS, chargeOf, NET, netRight, netEq, completeIonic, molecular, netChoices, rng, pick, shuffle, POOLS, balPool,
-  makeGate, MAKERS, METHOD, TOPIC, VIDEO, GATE_NAME, LEARN, RUN, ENDLESS, nextKind, starsFor, isEl, DIATOMIC,
+  makeGate, MAKERS, METHOD, TOPIC, VIDEO, GATE_NAME, LEARN, RUN, ENDLESS, nextKind, starsFor, isEl, DIATOMIC, makeAtoms, bossChain, BUILD,
   keyOf, findItem, fromKey, likeGate, skillSet, SKILL_SET };
 if (typeof module !== 'undefined') module.exports = root.RR;
 })(typeof window !== 'undefined' ? window : globalThis);

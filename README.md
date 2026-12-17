@@ -2,7 +2,7 @@
 
 Endless-runner arcade game for CHEM 3A (Ch 10) and CHEM 1A (OpenStax 4.1–4.2). Live at https://itsdrdan.github.io/reactionrunner/
 
-Current version: 1.2
+Current version: 1.3
 
 Fizz the flask runs down a lab bench in 3 lanes, and every gate is a question. ⚖️ Balance gates are walls with a narrow opening: balance it right (lowest whole numbers) and Fizz changes shape to fit through (squeeze, duck, lean, jump); wrong or too slow and she is knocked off, and the panel shows what didn't match. Lane gates: run into the right answer's lane for reaction type, predicting products, the activity series, Green Sheet solubility and net ionic equations. Runner School (8 lessons, stops at every gate) → Run Levels (15, 3 hearts, 3 stars) → Endless Run (speed rises) or 📝 Skill Check (10 test-style questions, no timer). Missed questions are saved on the device and come back in 🔁 Fix-it rounds.
 
@@ -12,6 +12,7 @@ Fizz the flask runs down a lab bench in 3 lanes, and every gate is a question. �
 - Art: ART-BRIEF.md (what each picture is) and ART-PROMPTS.md (ChatGPT prompts). 30 of 40 pictures are in assets/; every picture falls back to the drawn look or an emoji.
 
 ## Versions
+- v1.3 (2026-12-16): strategy + fun. ⚛️ Atom gates (grab exactly the atoms a target like 2 H₂O takes; too few knocks you off, extras make Fizz heavy; first one pauses with an explainer). ⚛ Power-ups bought with atoms (+2 for every first-try gate): ⏳ Catalyst (next gate at half speed), 🥽 Goggles (block one knock-off), 🧲 Magnet (8 s); keys C, G, M. 👑 Boss walls: one precipitation reaction in 3 steps (balance → the solid → net ionic), at the end of Run Levels 3–15 and every 10 gates in the Endless Run; all 3 first try = +500. 📅 Daily Run on the Endless Run card: seeded by date + class, so everyone gets the same gates; first run each day keeps a streak. 🐢 Chill speed: 1.5× time at every gate. Faster balancing: tap a formula +1, hold −1 (also in the Skill Check). Adaptive runs: gate kinds you miss come more often, and due saved mistakes come back in runs (30%) and count toward fixing them. check.js checks atom gates and boss chains.
 - v1.2 (2026-12-16): 📝 Skill Check mode (10 test-style questions, no running, first try counts, 3 stars, Practice more links to the right Runner School lesson) and 🔁 saved mistakes: every miss in any mode is saved on the device and comes back, one more like it at the end of a Skill Check, then in Fix-it rounds (same question now, a new one with the same trap a day later and 3 days later; right 3 times = fixed). 2 new badges (📝 Test Ready, 🔁 Comeback). tools/check.js part 10 checks every question can be saved, rebuilt and has a same-trap partner.
 - v1.1 (2026-12-16): painted art made with ChatGPT (30 pictures): logo, link preview share.jpg, mode tiles, 8 badges, Fizz portraits (lesson coach, gate passed, knocked off), the pose pictures in Reference, 10 scenes on the start and finish cards, lab backdrop behind the title. 7 badges still to come.
 - v1.0 (2026-12-16): first release.

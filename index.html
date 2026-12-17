@@ -109,6 +109,14 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6);padding:10px 12px}
 .fb.hint{border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);padding:10px 12px}
 .fb ul{margin:4px 0 0;padding-left:20px}.fb details{margin-top:6px}
+.pups{display:flex;gap:6px;align-items:center;margin:0 0 8px}.pups .bank{font-weight:900;font-size:15px;color:#4b3591;background:#f3eefc;border-radius:999px;padding:6px 10px;white-space:nowrap}
+.pup{flex:1;min-height:42px;border-radius:12px;border:2px solid #d9ccf5;background:#faf8ff;font-weight:800;font-size:13.5px;cursor:pointer;padding:2px 6px;line-height:1.15}.pup small{color:#6b51a8;font-weight:900}
+.pup:disabled{opacity:.45;cursor:default}.pup.on{background:#6b51a8;color:#fff;border-color:#6b51a8}.pup.on small{color:#e7defd}
+.build{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.build span{font-size:16px;font-weight:900;padding:5px 12px;border-radius:999px;background:#f3eefc;color:#4b3591;border:1.5px solid #d9ccf5}
+.build span.ok{background:#e5f6ea;color:#2f7a48;border-color:#bfe3c9}.build span.over{background:#fdeeed;color:#a2443b;border-color:#f3c6c0}
+.eq .f{border:0;background:none;font:inherit;font-weight:800;color:inherit;cursor:pointer;padding:2px 3px;border-radius:8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.eq .f:active,.eq .f:hover{background:#eaf4ff}
+.dnote{background:#fff5d2;border-radius:12px;padding:8px 10px;font-size:14px!important}
+@media(max-width:1000px){.pup{font-size:12px;min-height:40px}.pups .bank{font-size:13px;padding:5px 8px}}
 .play.quiz{grid-template-columns:1fr!important}.play.quiz .stage{display:none}.play.quiz .panel{min-height:0}
 .qintro{text-align:center}.qintro h3{margin:4px 0;font-size:21px}.qintro p{margin:6px 0;font-size:15px;text-align:left}.qintro .por{float:none;display:block;margin:0 auto}
 .qintro .stars{font-size:30px;letter-spacing:4px;color:#e4a400}.ovk{font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:2px 0}
@@ -162,22 +170,27 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 <div class="dd-help"><span id="tourSlot"></span><details class="dd-tips"><summary>More tips</summary><ul>
  <li>New here? <b>Runner School</b> first, then <b>Run Levels</b>, then the <b>Endless Run</b> or the <b>📝 Skill Check</b>.</li>
  <li><b>🔁 Mistakes come back:</b> a question you miss is saved on this device. Fix it in a Skill Check: right a day later and again 3 days later, and it is fixed.</li>
- <li><b>⚖️ Balance walls:</b> tap a box, then a number. Change coefficients only. <b>Lock it ✓</b> right and Fizz changes shape to fit the opening; not balanced in time and she gets knocked off.</li>
+ <li><b>⚖️ Balance walls:</b> tap a formula to add 1, hold it to take 1 away (or tap a box, then a number). Change coefficients only. <b>Lock it ✓</b> right and Fizz changes shape to fit the opening; not balanced in time and she gets knocked off.</li>
  <li><b>Lane gates:</b> tap an answer under the track (or swipe, or press 1 2 3) to run into its lane.</li>
  <li><b>💡 Hint</b> shows the atom counter or a clue, but that gate scores half.</li>
- <li>Grab the glowing atoms for points. Dodge the green spills.</li></ul></details></div>
+ <li>Grab the glowing atoms for points. Dodge the green spills.</li>
+ <li><b>⚛️ Atom gates:</b> the sign says what to build (2 H₂O = 4 H + 2 O). Grab exactly those purple atoms: too few and you're knocked off, extras make Fizz heavy.</li>
+ <li><b>⚛ Power-ups:</b> spend atoms on ⏳ Catalyst (next gate at half speed), 🥽 Goggles (blocks one knock-off) or 🧲 Magnet. Keys C, G, M.</li>
+ <li><b>👑 Boss walls:</b> one reaction in 3 steps: balance it, pick the solid, pick the net ionic equation. All 3 first try = +500.</li>
+ <li><b>📅 Daily Run</b> (on the Endless Run card): the same gates for everyone today. Come back each day for a streak. <b>🐢 Chill speed</b> (under the game) gives 1.5× the time.</li></ul></details></div>
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
  <div class="toprow"><h2 id="modeTitle">Runner School</h2><button type="button" class="dd-btn-quiet" id="pauseBtn" aria-pressed="false">⏸ Pause</button></div>
  <div class="lvrow" id="lvRow" role="group" aria-label="Levels"></div>
  <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hGates">0</b><small id="hGatesL">🚪 Gates</small></span><span class="stat s4"><b id="hHearts">❤️❤️❤️</b><small>Hearts</small></span><span class="stat s3"><b id="hStreak">0</b><small>🔥 Streak</small></span></div>
+ <div class="pups hidden" id="pups" role="group" aria-label="Power-ups"></div>
  <div class="play">
   <div class="stage" id="stage" tabindex="0" aria-label="Running track. Swipe, tap a side, or use the left and right arrow keys to change lanes."><canvas id="cv"></canvas></div>
   <div class="panel" id="panel" aria-live="polite"></div>
   <div class="ov hidden" id="ov" role="dialog" aria-modal="false" aria-labelledby="ovT"><div class="box" id="ovBox"></div></div>
  </div>
- <div class="opts"><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button></div>
+ <div class="opts"><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button><button type="button" class="dd-btn-quiet" id="chillBtn" aria-pressed="false" title="Every gate gives you 1.5 times as long">🐢 Chill speed</button></div>
  <div class="sr" id="sr" role="status" aria-live="polite"></div>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
@@ -199,9 +212,11 @@ const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
 /* Dr. Dan's videos (Reaction Rumble's LESSONS list, through data.js) matched to each gate kind */
 const LV=Object.fromEntries(RR.D.LESSONS.map(l=>[l[0],l[1]]));
 const VIDEO_FOR={balance:['t65x7RaFeFY',0],types:['2MsgPQYwsjA',0],predict:['YqZjFTpnHjc',0],redox:['IsypcIC7XqA',0],solubility:['-PeAGG6s6nY',0],netionic:['RsPUbM1DivA',0]};
-const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Runner School, then Run Levels, then test yourself: the Endless Run, or the 📝 Skill Check (10 test-style questions, no timer). Questions you miss, in a run or a Skill Check, are saved and come back later to fix.'],
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Runner School, then Run Levels, then test yourself: the Endless Run (with a 📅 Daily Run: the same gates for everyone today), or the 📝 Skill Check (10 test-style questions, no timer). Questions you miss are saved: they come back in your runs and in Fix-it rounds.'],
  ['#stage','Fizz runs here. Swipe, tap the left or right side, or press ← → to change lanes. A balance gate is a wall with a narrow opening: balance it right and Fizz changes shape to fit through. Wrong or too slow, and she gets knocked off.'],
- ['#panel','Each gate’s question shows here. Balance gates: tap a box, then a number, then Lock it ✓. Lane gates: tap an answer to run into its lane.'],
+ ['#panel','Each gate’s question shows here. Balance gates: tap a formula to add 1 (hold it to take 1 away), then Lock it ✓. Lane gates: tap an answer to run into its lane. ⚛️ Atom gates: run over exactly the purple atoms the sign needs. In Run Levels (from level 3) and every 10 gates in the Endless Run, a 👑 boss wall asks 3 steps on one reaction.'],
+ ['#pups','Plain atoms you grab (and +2 for every gate right on the first try) buy power-ups: ⏳ Catalyst slows the next gate, 🥽 Goggles block one knock-off, 🧲 Magnet pulls in atoms. Keys C, G, M.'],
+ ['#chillBtn','🐢 Chill speed gives you 1.5 times as long at every gate.'],
  ['#hud','Score, gates cleared, hearts and your streak.'],['#journey','Your XP and badges.']];
 
 /* ================================ ENGINE ================================ */
@@ -242,7 +257,7 @@ function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textCont
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}});saveJ();renderJ()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
 /* ---------- stats (track.js): one ddTrack per gate ---------- */
-function track(ok,slip){try{const g=S.gate;if(!g||g.logged)return;g.logged=1;if(!ok&&S.mode!=='check')saveMistake(g,slip||'other');if(window.ddTrack)ddTrack({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,topic:g.topic,correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-g.t0)/1000)})}catch(e){}}
+function track(ok,slip){try{const g=S.gate;if(!g||g.logged)return;g.logged=1;if(!ok&&S.mode!=='check'){if(g.mk)mistResult(g.mk,false);else saveMistake(g,slip||'other')}if(window.ddTrack)ddTrack({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,topic:g.topic,correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-g.t0)/1000)})}catch(e){}}
 
 /* ================================ LEVELS ================================ */
 const CHECK={id:'check',t:'Skill Check'};
@@ -259,29 +274,39 @@ function buildLevels(){const ls=levelsOf(S.mode);$('lvRow').classList.toggle('hi
  $('lvRow').innerHTML=ls.map((l,i)=>{const st=S.mode==='run'?(J.run[l.id]||0):0,done=S.mode==='learn'&&J.learn[l.id];return `<button type="button" class="lv ${i===S.lv?'on':''} ${unlocked(i)?'':'lock'}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}">${i+1}${S.mode==='run'?`<small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small>`:done?'<small>✓</small>':''}</button>`}).join('');
  $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!unlocked(i)){toast('Clear level '+i+' first.');return}pickLevel(i)})}
 function pickLevel(i){const ls=levelsOf(S.mode);S.lv=Math.max(0,Math.min(i,ls.length-1));if(!unlocked(S.lv))S.lv=0;ui.lv[S.mode]=S.lv;saveUI();S.level=ls[S.lv];
- const quiz=S.mode==='check';document.querySelector('.play').classList.toggle('quiz',quiz);$('hud').classList.toggle('hidden',quiz);$('pauseBtn').classList.toggle('hidden',quiz);
+ const quiz=S.mode==='check';$('pups').classList.toggle('hidden',S.mode!=='run'&&S.mode!=='endless');buildPups();document.querySelector('.play').classList.toggle('quiz',quiz);$('hud').classList.toggle('hidden',quiz);$('pauseBtn').classList.toggle('hidden',quiz);
  $('modeTitle').innerHTML=`${MODES.find(m=>m.id===S.mode).title}<small>${quiz?'10 test-style questions · no timer · first try counts':S.mode==='endless'?'Every gate kind · the speed keeps rising':`${S.mode==='learn'?'Lesson':'Level'} ${S.lv+1}: ${esc(S.level.t)}`}</small>`;
  buildLevels();reset();showStart()}
 /* ---------- run state ---------- */
-function reset(){Object.assign(S,{phase:'ready',score:0,gates:0,crashes:0,hearts:3,streak:0,dist:0,speed:0,lane:1,gate:null,objs:[],parts:[],floats:[],lastKind:'',paused:false,trip:0,dash:0,gateNo:0,cleanGates:0,wall:null,poseT:0,poseHold:0,knock:null,nextGateAt:18,nextAtom:8,nextSpill:30});
+function reset(){Object.assign(S,{phase:'ready',score:0,gates:0,crashes:0,hearts:3,streak:0,dist:0,speed:0,lane:1,gate:null,objs:[],parts:[],floats:[],lastKind:'',paused:false,trip:0,dash:0,gateNo:0,cleanGates:0,wall:null,poseT:0,poseHold:0,knock:null,nextGateAt:18,nextAtom:8,nextSpill:30,
+  bank:0,cat:null,goggles:false,magnet:0,build:null,bossQ:[],bossOn:false,bossDone:false,bossShield:0,saved:false,daily:null,RG:null});
  setPause(false);hud();panelIdle()}
 const SPD0=13;   /* world units per second at speed factor 1 */
 function baseSpeed(){const l=S.level;let v=SPD0*(l.spd||1);if(S.mode==='endless')v*=Math.min(2.1,1+.045*S.gates);if(S.mode==='learn')v*=.9;if(S.course==='1A'&&S.mode!=='learn')v*=1.05;return v}
 /* think time (seconds before the gate arrives) */
-function thinkTime(g){if(S.mode==='learn')return 7;const n=g.kind==='bal'?g.rx.n:0;let t=g.kind==='bal'?15+2.5*Math.max(0,n-3)+(g.rx.max>6?4:0):g.kind==='net'?11:8;
- if(S.mode==='endless')t*=Math.max(.5,Math.pow(.97,S.gates));return t}
-function spawnGate(){const l=S.level,k=RR.nextKind(l,S.R,S.lastKind);S.lastKind=k;const g=RR.makeGate(k,S.R,{course:S.course,pool:l.pool,types:l.types});
+function thinkTime(g){const ch=S.chill?1.5:1;if(S.mode==='learn')return 7;if(g.kind==='atoms')return 13*ch;const n=g.kind==='bal'?g.rx.n:0;let t=g.kind==='bal'?15+2.5*Math.max(0,n-3)+(g.rx.max>6?4:0):g.kind==='net'?11:8;
+ if(S.mode==='endless')t*=Math.max(.5,Math.pow(.97,S.gates));return t*ch}
+/* which gate comes next: a queued boss step, a saved mistake that is due (30%), or a new one weighted toward the kinds this student misses */
+const adaptKinds=l=>{if(S.mode==='learn'||S.daily)return l;const kinds={};for(const [k,w] of Object.entries(l.kinds)){const n=(J.mist||[]).filter(m=>m.kind===k).length;kinds[k]=w*(1+Math.min(1,n/3))}return {kinds}};
+function pickGate(){const l=S.level,RG=S.RG||S.R;
+ if(S.mode==='endless'&&S.gateNo>0&&S.gateNo%10===0&&!S.bossQ.length&&!S.bossOn)startBoss();
+ if(S.bossQ.length)return S.bossQ.shift();
+ if(S.mode!=='learn'&&!S.daily&&Math.random()<.3){const ks=Object.keys(l.kinds),m=dueMist().find(x=>ks.includes(x.kind));if(m){const b=backQ(m);if(b){b.g.mk=b.mk;return b.g}}}
+ return RR.makeGate(RR.nextKind(adaptKinds(l),RG,S.lastKind),RG,{course:S.course,pool:l.pool,types:l.types})}
+function spawnGate(){const g=pickGate(),k=g.kind;S.lastKind=k;
  g.t0=Date.now();g.no=++S.gateNo;g.tries=0;g.hint=S.mode==='learn';g.solved=false;g.open=0;g.xLane=new Set();
  const v=baseSpeed();g.T=thinkTime(g);g.at=S.dist+Math.max(30,v*g.T);
  if(k==='bal'){g.c=g.rx.coef.map(()=>1);g.sel=0;g.fresh=true;g.pose=RR.pick(Object.keys(POSES),S.R);S.pose=g.pose}
+ else if(k==='atoms'){g.laneOf=[];setupAtoms(g)}
  else{g.n=g.lanes.length;g.laneOf=g.n===2?[0,2]:[0,1,2];g.pick=null}
- S.gate=g;S.hinted=false;S.missed=false;renderGate();video(g.video);
+ S.gate=g;S.hinted=false;S.missed=false;renderGate();video(g.video);hudBank();
+ if(k==='atoms'&&!ui.seenAtoms){ui.seenAtoms=1;saveUI();S.paused=true;ov(`<h3 id="ovT">⚛️ New: atom gates</h3><p>The sign shows what to build, like <b>2 H₂O</b>. Run over the <b>glowing purple atoms</b> to grab exactly what it takes: 2 H₂O = <b>4 H and 2 O</b> (the big number multiplies every atom).</p><p>Too few and Fizz is knocked off. Extras make her heavy. One element on the track isn’t in it at all: skip it.</p><button class="dd-btn" id="ovGo">Got it ▶</button>`);$('ovGo').onclick=()=>{ovHide();S.paused=false;$('stage').focus({preventScroll:true})}}
  if(window.ddView&&phone())try{ddView.reveal(P().querySelector('.acts')||P(),{block:'nearest',keep:$('stage'),margin:70})}catch(x){}
  sr(g.name+'. '+(g.kind==='bal'?'Balance: '+RR.eqTxt(g.rx):g.prompt+' '+g.q))}
 /* ---------- the world ---------- */
 const ZK=16,ZMAX=150;   /* perspective constant, far draw distance */
 function addObjs(){
- while(S.nextAtom<S.dist+ZMAX){const z=S.nextAtom;if(!S.gate||Math.abs(z-S.gate.at)>10)S.objs.push({k:'atom',z,lane:Math.floor(S.R()*3),got:0});S.nextAtom+=6+S.R()*7}
+ while(S.nextAtom<S.dist+ZMAX){const z=S.nextAtom;if(!S.gate||(S.gate.kind==='atoms'?z>S.gate.at+4:Math.abs(z-S.gate.at)>10))S.objs.push({k:'atom',z,lane:Math.floor(S.R()*3),got:0});S.nextAtom+=6+S.R()*7}
  const sp=S.level.spill||0;if(sp&&S.mode!=='learn')while(S.nextSpill<S.dist+ZMAX){const z=S.nextSpill;if(!S.gate||Math.abs(z-S.gate.at)>14)S.objs.push({k:'spill',z,lane:Math.floor(S.R()*3),hit:0});S.nextSpill+=(60-12*sp)+S.R()*40}}
 function step(dt){if(S.phase!=='run'||S.paused)return;S.bob+=dt;
  const g=S.gate;let v=baseSpeed();
@@ -290,35 +315,41 @@ function step(dt){if(S.phase!=='run'||S.paused)return;S.bob+=dt;
  if(G&&!G.passed){const left=G.at-S.dist;
   /* Runner School stops in front of every gate until it is answered */
   if(S.mode==='learn'&&!G.solved){const stopD=7;if(left<=stopD+.01){v=0;S.dist=G.at-stopD}else v=Math.min(v,Math.max(2,(left-stopD)*1.6))}
+  if(S.cat===G)v*=.5;   /* ⏳ catalyst: this gate comes at half speed */
   if(G.solved&&G.kind==='bal'&&left>4)v*=2.4;   /* locked early: dash through */
   if(left<=0){passGate();return}}
  if(S.trip>0){S.trip-=dt;v*=.45}
+ if(S.magnet>0){S.magnet-=dt;if(S.magnet<=0)hudBank()}
  S.speed+=(v-S.speed)*Math.min(1,dt*6);S.dist+=S.speed*dt;S.score+=S.speed*dt*.1;
  S.laneX+=(S.lane-S.laneX)*Math.min(1,dt*14);
  addObjs();
- for(const o of S.objs){const z=o.z-S.dist;if(z<1.2&&z>-1&&Math.abs(S.laneX-o.lane)<.45){
-  if(o.k==='atom'&&!o.got){o.got=1;S.score+=10;sfx('atom');burst(o.lane,0,'#7fd6ff',6)}
+ for(const o of S.objs){const z=o.z-S.dist,mag=S.magnet>0&&o.k==='atom'&&!o.el;if(z<1.2&&z>-1&&Math.abs(S.laneX-o.lane)<(mag?2.6:.45)){
+  if(o.k==='atom'&&!o.got){o.got=1;if(o.el)collectEl(o);else{S.score+=10;S.bank++;hudBank()}sfx('atom');burst(o.lane,0,o.el?'#b79cf0':'#7fd6ff',6)}
   if(o.k==='spill'&&!o.hit){o.hit=1;S.trip=.9;S.score=Math.max(0,S.score-30);sfx('spill');burst(o.lane,0,'#8fe36b',10);floatTxt('Spill! −30',o.lane,'#3e8f2e')}}}
  S.objs=S.objs.filter(o=>o.z-S.dist>-3);
- if(!S.gate&&S.gates>=(S.level.n||1e9)&&S.mode!=='endless'){levelDone();return}
+ if(!S.gate&&S.gates>=(S.level.n||1e9)&&S.mode!=='endless'&&!S.bossQ.length&&!S.bossOn){if(S.mode==='run'&&S.lv>=2&&!S.bossDone){startBoss();S.nextGateAt=S.dist+16}else{levelDone();return}}
  if(S.gate&&!S.gate.passed&&S.mode!=='learn')updTimer();
  hudScore()}
 function passGate(){const g=S.gate;g.passed=1;
  if(g.kind==='bal'){if(g.solved)return gateOk();return crash('timeout')}
+ if(g.kind==='atoms'){const b=S.build;if(Object.entries(b.need).some(([e,n])=>(b.have[e]||0)<n))return crash('atoms');
+  if(b.extra){S.missed=true;track(false,'extra-atoms');g.note=`🪨 Heavy! You carried ${b.extra} extra atom${b.extra>1?'s':''}. Atoms can’t vanish: grab exactly what the formula takes.`}return gateOk()}
  const li=g.laneOf.indexOf(S.lane);if(li<0)return crash('middle');
  const lane=g.lanes[li];if(lane.ok)return gateOk();return crash('wrong',li)}
 function gateOk(){const g=S.gate,first=!S.missed;if(g.kind==='bal'){S.poseHold=.45;S.wall=g}sfx('pass');burst(S.lane,0,'#ffe27a',16);
  const left=g.kind==='bal'&&g.lockDist!=null?Math.max(0,(g.at-g.lockDist)/Math.max(1,baseSpeed())):0;
- let pts=100+Math.round(Math.min(g.T,left)*10);if(S.hinted)pts=Math.round(pts/2);pts=Math.round(pts*(1+Math.min(S.streak,10)*.1));
+ let pts=100+Math.round(Math.min(g.T,left)*10);if(g.kind==='atoms'){if(S.build.extra){pts=50;S.trip=1.2;floatTxt('Heavy!',S.lane,'#c0392b')}else pts+=60}if(S.hinted)pts=Math.round(pts/2);pts=Math.round(pts*(1+Math.min(S.streak,10)*.1));
  S.score+=pts;S.gates++;if(first){S.streak++;S.cleanGates++;J.correct++;J[g.kind]=(J[g.kind]||0)+1}else S.streak=0;S.bestStreak=Math.max(S.bestStreak,S.streak);J.streak=Math.max(J.streak,S.streak);J.gates++;
- xp(first&&!S.hinted?10:4);track(first);floatTxt('+'+pts,S.lane,'#b8860b');
+ xp(first&&!S.hinted?10:4);track(first);floatTxt('+'+pts,S.lane,'#b8860b');if(first){S.bank+=2;hudBank()}if(g.mk&&first)mistResult(g.mk,true);
+ if(g.boss){if(first)S.bossShield--;if(g.boss===3)bossEnd()}
  if(S.mode!=='learn'&&first)panelGood(g);else panelNext(g);
  S.gate=null;S.nextGateAt=S.dist+Math.max(14,baseSpeed()*2.4);badgeCheck();hud()}
 function crash(why,li){const g=S.gate;sfx('crash');burst(S.lane,0,'#ff8a7a',22);S.streak=0;S.crashes++;S.missed=true;track(false,slipOf(g,why,li));
- if(S.mode!=='learn'){S.hearts--;}
+ S.saved=false;if(S.mode!=='learn'){if(S.goggles){S.goggles=false;S.saved=true;hudBank()}else S.hearts--;}
+ if(g.boss===3)bossEnd();
  S.knock={t:0,dir:S.lane===0?-1:S.lane===2?1:(Math.random()<.5?-1:1)};S.phase='crash';S.speed=0;hud();panelCrash(g,why,li)}
-function slipOf(g,why,li){if(why==='timeout')return g.tries?'count':'timeout';if(why==='middle')return 'middle';const l=g.lanes[li];return g.kind==='type'?'type-'+l.type:g.kind==='net'?l.k||'wrong':g.kind==='act'?(l.t==='Reacts'?'said-reacts':'said-no-reaction'):g.kind==='sol'?(l.t.startsWith('Diss')?'said-soluble':'said-solid'):'wrong'}
-function keepRunning(){if(S.phase!=='crash')return;if(S.hearts<=0){return runOver()}S.knock=null;S.poseT=0;S.laneX=S.lane;S.gate=null;S.phase='run';S.nextGateAt=S.dist+Math.max(12,baseSpeed()*2);panelIdle();if(S.mode!=='learn'&&S.gates>=(S.level.n||1e9))levelDone();$('stage').focus({preventScroll:true})}
+function slipOf(g,why,li){if(why==='atoms')return 'too-few-atoms';if(why==='timeout')return g.tries?'count':'timeout';if(why==='middle')return 'middle';const l=g.lanes[li];return g.kind==='type'?'type-'+l.type:g.kind==='net'?l.k||'wrong':g.kind==='act'?(l.t==='Reacts'?'said-reacts':'said-no-reaction'):g.kind==='sol'?(l.t.startsWith('Diss')?'said-soluble':'said-solid'):'wrong'}
+function keepRunning(){if(S.phase!=='crash')return;if(S.hearts<=0){return runOver()}S.knock=null;S.poseT=0;S.laneX=S.lane;S.gate=null;S.phase='run';S.nextGateAt=S.dist+Math.max(12,baseSpeed()*2);panelIdle();$('stage').focus({preventScroll:true})}
 /* ---------- level end ---------- */
 function levelDone(){S.phase='done';sfx('win');const l=S.level;
  if(S.mode==='learn'){J.learn[l.id]=1;xp(20);badgeCheck();if(window.ddParty)ddParty.big();confetti();
@@ -330,17 +361,19 @@ function levelDone(){S.phase='done';sfx('win');const l=S.level;
  $('ovGo').onclick=()=>{if(nx)pickLevel(S.lv+1);else{S.mode='endless';ui.mode='endless';saveUI();buildModes();pickLevel(0)}};$('ovAgain').onclick=()=>pickLevel(S.lv);buildLevels()}
 function runOver(){S.phase='done';const sc=Math.round(S.score);
  if(S.mode==='endless'){const nb=sc>J.best;J.best=Math.max(J.best,sc);J.bestGates=Math.max(J.bestGates,S.gates);xp(Math.min(40,S.gates*2));badgeCheck();if(nb&&sc>0){if(window.ddParty)ddParty.big();confetti()}
-  ov(`${ART2('scene-endless')}<h3 id="ovT">⏱️ Run over</h3><p>Score <b>${sc}</b>${nb&&sc>0?' · 🎉 new best!':` · best ${J.best}`}</p><p>${S.gates} gates · best streak ${S.bestStreak}</p><button class="dd-btn" id="ovGo">Run again ▶</button>`);$('ovGo').onclick=()=>{reset();startRun()};return}
- ov(`<h3 id="ovT">💔 Out of hearts</h3><p>${S.gates} of ${S.level.n} gates cleared. Every miss above explained why; you've got this.</p><button class="dd-btn" id="ovGo">Try again ▶</button>`);$('ovGo').onclick=()=>{reset();startRun()}}
+  const dl=S.daily?dailyDone(sc):'';
+  ov(`${ART2('scene-endless')}<h3 id="ovT">${S.daily?'📅 Daily Run over':'⏱️ Run over'}</h3><p>Score <b>${sc}</b>${nb&&sc>0?' · 🎉 new best!':` · best ${J.best}`}</p><p>${S.gates} gates · best streak ${S.bestStreak}</p>${dl}<button class="dd-btn" id="ovGo">Run again ▶</button>${S.daily?'':dailyBtn()}`);
+  $('ovGo').onclick=()=>startRun(false);if($('ovDaily'))$('ovDaily').onclick=()=>startRun(true);return}
+ ov(`<h3 id="ovT">💔 Out of hearts</h3><p>${S.gates} of ${S.level.n} gates cleared. Every miss above explained why; you've got this.</p><button class="dd-btn" id="ovGo">Try again ▶</button>`);$('ovGo').onclick=()=>startRun(false)}
 const ART2=id=>`<img class="scene" src="assets/${id}.webp" alt="" onerror="this.remove()">`;
 /* ---------- overlay ---------- */
 function ov(h){$('ovBox').innerHTML=h;$('ov').classList.remove('hidden');setTimeout(()=>$('ovBox').querySelector('.dd-btn')?.focus({preventScroll:true}),60)}
 function ovHide(){$('ov').classList.add('hidden')}
 function showStart(){const l=S.level,m=S.mode;if(m==='check'){ovHide();return quizIntro()}
  const goal=m==='learn'?`${l.n} gates. Fizz stops at each one, so take your time.`:m==='run'?`Clear <b>${l.n} gates</b> with 3 hearts. No crashes = 3 stars.`:`Gates of every kind, and the track keeps speeding up. 3 hearts. Best: <b>${J.best}</b>`;
- ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${POR('por-fizz','big')}${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button><p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or tap a side to change lanes · keyboard ← →</p>`);
- $('ovGo').onclick=startRun}
-function startRun(){ovHide();ac();reset();S.phase='run';S.R=Math.random;S.nextGateAt=S.mode==='learn'?10:16;$('stage').focus({preventScroll:true});goTop();panelIdle()}
+ ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${POR('por-fizz','big')}${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button>${m==='endless'?dailyBtn():''}<p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or tap a side to change lanes · keyboard ← →${m==='learn'?'':' · ⚛ atoms buy ⏳🥽🧲 power-ups'}</p>`);
+ $('ovGo').onclick=()=>startRun(false);if($('ovDaily'))$('ovDaily').onclick=()=>startRun(true)}
+function startRun(daily){ovHide();ac();reset();if(daily===true){S.daily=dayKey();S.RG=RR.rng(hashStr(S.daily+S.course))}S.phase='run';S.R=Math.random;buildPups();S.nextGateAt=S.mode==='learn'?10:16;$('stage').focus({preventScroll:true});goTop();panelIdle()}
 function setPause(p){S.paused=p;$('pauseBtn').setAttribute('aria-pressed',p);$('pauseBtn').textContent=p?'▶ Resume':'⏸ Pause'}
 function togglePause(){if(S.phase!=='run')return;setPause(!S.paused);if(S.paused)ov('<h3 id="ovT">⏸ Paused</h3><button class="dd-btn" id="ovGo">Resume ▶</button>'),$('ovGo').onclick=togglePause;else ovHide()}
 /* ================================ PANEL ================================ */
@@ -349,11 +382,12 @@ function panelIdle(){if(S.mode==='check')return;if(S.phase==='ready'||S.phase===
  P().innerHTML=`<div class="ghead"><span class="gn">🏃 Running…</span><span>${S.mode==='endless'?'':`Gate ${S.gates+1} of ${S.level.n}`}</span></div><div class="gprompt">Grab the glowing atoms. The next gate is coming.</div>`}
 function timerHTML(){return S.mode==='learn'?'':'<div class="timer" id="timer"><i></i></div>'}
 function updTimer(){const g=S.gate,t=$('timer');if(!t||!g)return;const left=Math.max(0,(g.at-S.dist)/Math.max(1,S.speed||baseSpeed())),f=Math.max(0,Math.min(1,left/g.T));t.firstChild.style.width=(f*100)+'%';t.classList.toggle('low',f<.3)}
-function renderGate(){const g=S.gate;if(!g)return;const head=`<div class="ghead"><span class="gn">${g.name}</span><span>${S.mode==='endless'?'#'+g.no:`${S.gates+1} / ${S.level.n}`}</span></div>${timerHTML()}`;
- if(g.kind==='bal'){P().innerHTML=head+`<div class="gprompt">${S.mode==='learn'?'Balance it so Fizz can '+POSES[g.pose].say.replace(/s( |$)/,'$1')+' through the opening. Tap a box, then a number.':'Balance it before the wall reaches Fizz, or she gets knocked off!'}</div><div class="eq" id="eq"></div><div class="counter" id="counter"></div>
+function renderGate(){const g=S.gate;if(!g)return;const head=`<div class="ghead"><span class="gn">${g.name}${g.mk?' <span class="qtag">🔁 back again</span>':''}</span><span>${g.boss?'👑 '+g.boss+' / 3':S.mode==='endless'?'#'+g.no:`${S.gates+1} / ${S.level.n}`}</span></div>${timerHTML()}`;
+ if(g.kind==='bal'){P().innerHTML=head+`<div class="gprompt">${S.mode==='learn'?'Balance it so Fizz can '+POSES[g.pose].say.replace(/s( |$)/,'$1')+' through the opening. Tap a formula to add 1 (hold it to take 1 away), or tap a box, then a number.':'Balance it before the wall reaches Fizz! Tap a formula: +1, hold: −1.'}</div><div class="eq" id="eq"></div><div class="counter" id="counter"></div>
   <div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" data-d="${d}" aria-label="${d}">${d}</button>`).join('')}<button type="button" data-d="back" aria-label="Erase">⌫</button><button type="button" data-d="next" aria-label="Next box">⇥</button></div>
   <div class="acts"><button type="button" class="dd-btn" id="lockBtn">Lock it ✓</button><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button></div><div class="fb" id="gfb"></div>`;
   $('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>padKey(b.dataset.d));$('lockBtn').onclick=lockBal;$('hintBtn').onclick=hint;drawEq()}
+ else if(g.kind==='atoms'){P().innerHTML=head+`<div class="gprompt">${g.prompt} Glowing purple atoms only.</div><div class="build" id="build"></div><div class="acts"><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button></div><div class="fb" id="gfb"></div>`;$('hintBtn').onclick=hint;renderBuild()}
  else{P().innerHTML=head+`<div class="gprompt">${g.prompt}</div><div class="qline">${g.q}</div><div class="choices" id="choices" role="group" aria-label="Answers">${g.lanes.map((l,i)=>{const ln=g.laneOf[i];return `<button type="button" class="choice" data-i="${i}" style="--lc:${LC[ln]}" aria-pressed="false"><span class="L">${g.n===2?(i?'→':'←'):'ABC'[i]}</span><span>${l.t}</span></button>`}).join('')}</div>
   <div class="acts">${S.mode==='learn'?'<button type="button" class="dd-btn" id="goBtn">Run through ▶</button>':''}<button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button></div><div class="fb" id="gfb"></div>`;
   $('choices').querySelectorAll('.choice').forEach(b=>b.onclick=()=>chooseLane(+b.dataset.i));$('hintBtn').onclick=hint;if($('goBtn'))$('goBtn').onclick=learnGo;markChoices()}
@@ -371,9 +405,13 @@ function learnGo(){const g=S.gate;if(!g||g.solved)return;const li=g.laneOf.index
 /* ---------- balance gate ---------- */
 function drawEq(){const g=S.gate;if(!g||g.kind!=='bal'||!$('eq'))return;const rx=g.rx,qz=S.phase==='quiz';let h='';
  rx.r.concat(rx.p).forEach((f,i)=>{if(i===rx.r.length)h+='<span class="op">→</span>';else if(i)h+='<span class="op">+</span>';
-  const v=g.c[i];h+=`<button type="button" class="slot ${i===g.sel?'sel':''} ${v?'':'empty'}" data-i="${i}" aria-label="Coefficient for ${esc(f)}: ${v||(qz?'blank, counts as 1':'empty')}">${v||(qz?'':'?')}</button><span class="f">${RR.sub(f)}</span>`});
+  const v=g.c[i];h+=`<button type="button" class="slot ${i===g.sel?'sel':''} ${v?'':'empty'}" data-i="${i}" aria-label="Coefficient for ${esc(f)}: ${v||(qz?'blank, counts as 1':'empty')}">${v||(qz?'':'?')}</button><button type="button" class="f" data-i="${i}" aria-label="${esc(f)}: tap to add 1, hold to take 1 away">${RR.sub(f)}</button>`});
  $('eq').innerHTML=h;$('eq').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{g.sel=+b.dataset.i;g.fresh=true;sfx('tap');drawEq()});
+ $('eq').querySelectorAll('.f').forEach(b=>{let t=0,held=0;const i=+b.dataset.i;b.onpointerdown=()=>{held=0;clearTimeout(t);t=setTimeout(()=>{held=1;stepCoef(i,-1)},450)};
+  b.onpointerup=b.onpointercancel=b.onpointerleave=()=>clearTimeout(t);b.oncontextmenu=e=>e.preventDefault();b.onclick=()=>{if(held){held=0;return}stepCoef(i,1)}});
  const show=g.hint;$('counter').innerHTML=show?RR.countSides(rx,g.c.map(v=>v||(qz?1:0))).map(x=>`<span class="${x.L===x.R?'ok':''}">${x.e} ${x.L} | ${x.R}</span>`).join(''):'';}
+/* tap a formula: +1; hold it: −1 (in a Skill Check, 1 shows as a blank box) */
+function stepCoef(i,d){const g=S.gate;if(!g||g.kind!=='bal'||g.solved||!live())return;const v=Math.max(1,Math.min(30,(g.c[i]||1)+d));g.c[i]=S.phase==='quiz'&&v===1?null:v;g.sel=i;g.fresh=true;sfx('tap');drawEq()}
 function padKey(d){const g=S.gate;if(!g||g.kind!=='bal'||g.solved||!live())return;const n=g.c.length;
  if(d==='next'){g.sel=(g.sel+1)%n;g.fresh=true}else if(d==='back'){const v=String(g.c[g.sel]||'');g.c[g.sel]=v.length>1?+v.slice(0,-1):null;g.fresh=false}
  else{const k=+d,v=g.c[g.sel];if(g.fresh||!v||v*10+k>30){g.c[g.sel]=k||null}else g.c[g.sel]=v*10+k;g.fresh=false}
@@ -389,20 +427,21 @@ function hint(){const g=S.gate;if(!g||!live())return;S.hinted=true;if(S.quiz&&S.
  if(g.kind==='bal'){g.hint=true;drawEq();fbG('hint',`💡 Green chips match. ${esc(g.rx.hint)} <button type="button" class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan</button>`);return}
  fbG('hint','💡 '+g.hint+' <button type="button" class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan</button>')}
 /* ---------- after a gate ---------- */
-function panelGood(g){P().innerHTML=`<div class="ghead"><span class="gn">✅ ${g.name.replace(/^\S+ /,'')} cleared!</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}</div>`}
-function panelNext(g){P().innerHTML=`<div class="ghead"><span class="gn">${POR('por-fizz-cheer')}✅ Through the gate</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}</div>`}
+function panelGood(g){P().innerHTML=`<div class="ghead"><span class="gn">✅ ${g.name.replace(/^\S+ /,'')} cleared!</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}${g.note?'<br>'+g.note:''}</div>`}
+function panelNext(g){P().innerHTML=`<div class="ghead"><span class="gn">${POR('por-fizz-cheer')}✅ Through the gate</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}${g.note?'<br>'+g.note:''}</div>`}
 function panelCrash(g,why,li){let h='';
  if(g.kind==='bal'){const r=RR.gradeBal(g.rx,g.c.map(v=>v||0));h=`<b>${why==='timeout'&&!g.tries?'Knocked off! Time ran out before you locked it in.':'Knocked off! The equation was not balanced when Fizz reached the wall.'}</b>${r.ok?'':'<br>'+r.lines.join('<br>')}<br>Balanced: <b>${RR.eqTxt(g.rx,g.rx.coef)}</b>${r.tip?`<br><small>${r.tip}</small>`:''}`}
+ else if(g.kind==='atoms'){const b=S.build;h=`<b>Knocked off! Not enough atoms to build ${g.label}.</b><br>${Object.entries(b.need).map(([e,n])=>`${e}: needed ${n}, you had ${b.have[e]||0}`).join('<br>')}<br><small>${g.hint}</small>`}
  else if(why==='middle')h=`<b>That middle lane is a wall: pick a side.</b><br>Right answer: <b>${g.lanes.find(l=>l.ok).t}</b>. ${g.why}`;
  else{const l=g.lanes[li];h=`<b>${l.t}</b>: ${l.why}<br>Right answer: <b>${g.lanes.find(x=>x.ok).t}</b>. ${g.why}`}
  const out=S.hearts<=0;
- P().innerHTML=`<div class="ghead"><span class="gn">${POR('por-fizz-oops')}💥 ${g.kind==='bal'?'Knocked off!':'Crash!'} ${S.mode==='learn'?'':out?'No hearts left':'−1 ❤️'}</span></div><div class="fb bad">${h}${methodLink(g)} <button type="button" class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></div>
+ P().innerHTML=`<div class="ghead"><span class="gn">${POR('por-fizz-oops')}💥 ${g.kind==='bal'||g.kind==='atoms'?'Knocked off!':'Crash!'} ${S.mode==='learn'?'':S.saved?'🥽 Goggles saved your heart':out?'No hearts left':'−1 ❤️'}</span></div><div class="fb bad">${h}${methodLink(g)} <button type="button" class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></div>
   <div class="acts"><button type="button" class="dd-btn" id="keepBtn">${out?'See results →':'Keep running ▶'}</button></div>`;$('keepBtn').onclick=keepRunning;$('keepBtn').focus({preventScroll:true});
  sr('Crash. '+h);if(window.ddView&&phone())try{ddView.reveal($('keepBtn'),{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
 /* ================================ HUD ================================ */
 function setStat(id,v){const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}}
 let lastSc=-1;function hudScore(){const s=Math.round(S.score);if(s!==lastSc){lastSc=s;$('hScore').textContent=s}}
-function hud(){hudScore();setStat('hGates',S.mode==='endless'?S.gates:`${S.gates}/${S.level?S.level.n:0}`);setStat('hStreak',S.streak);
+function hud(){hudScore();setStat('hGates',S.bossOn?`👑 ${3-S.bossQ.length}/3`:S.mode==='endless'?S.gates:`${Math.min(S.gates,S.level?S.level.n:0)}/${S.level?S.level.n:0}`);setStat('hStreak',S.streak);
  $('hHearts').textContent=S.mode==='learn'?'∞':'❤️'.repeat(Math.max(0,S.hearts))+'🤍'.repeat(Math.max(0,3-Math.max(0,S.hearts)))}
 /* ================================ CANVAS ================================ */
 const cv=$('cv'),cx=cv.getContext('2d');let CW=300,CH=200,DPR=1;
@@ -436,7 +475,10 @@ function glass(x,y,s,kind){const c=cx,h=CH*.16*s;if(h<2)return;c.save();c.transl
  else if(kind===1){c.fillStyle='#ffffffcc';c.fillRect(-h*.28,-h*.75,h*.56,h*.75);c.strokeRect(-h*.28,-h*.75,h*.56,h*.75);c.fillStyle='#7fd6ff';c.fillRect(-h*.28,-h*.35,h*.56,h*.35)}
  else{c.fillStyle='#ffffffcc';c.beginPath();c.arc(0,-h*.3,h*.3,0,7);c.fill();c.stroke();c.fillRect(-h*.07,-h*1.05,h*.14,h*.5);c.strokeRect(-h*.07,-h*1.05,h*.14,h*.5);c.fillStyle='#b9a3e6';c.beginPath();c.arc(0,-h*.25,h*.22,0,Math.PI);c.fill()}
  c.restore()}
-function atomSprite(o,z){const s=sc(z),x=px(o.lane,z),y=py(z)-CH*.05*s,r=Math.max(2,CH*.03*s);const c=cx;c.save();c.globalAlpha=Math.min(1,(ZMAX-z)/20);
+function atomSprite(o,z){const s=sc(z),x=px(o.lane,z),y=py(z)-CH*.05*s,r=Math.max(2,CH*.03*s);const c=cx;
+ if(o.el){const R2=r*1.6;c.save();c.globalAlpha=Math.min(1,(ZMAX-z)/20);c.fillStyle='#b79cf0';c.beginPath();c.arc(x,y-R2*.3,R2,0,7);c.fill();c.lineWidth=Math.max(1,2*s);c.strokeStyle='#5b3fa6';c.stroke();
+  if(R2>5){c.fillStyle='#fff';c.font=`900 ${Math.max(7,R2*1.05)}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(o.el,x,y-R2*.3)}c.restore();return}
+ c.save();c.globalAlpha=Math.min(1,(ZMAX-z)/20);
  c.fillStyle='#7fd6ff';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#2f8fd0';c.lineWidth=Math.max(1,1.5*s);
  const t=S.bob*3;c.beginPath();c.ellipse(x,y,r*1.9,r*.7,t,0,7);c.stroke();c.beginPath();c.ellipse(x,y,r*1.9,r*.7,t+1.6,0,7);c.stroke();c.restore()}
 function spillSprite(o,z){const s=sc(z),x=px(o.lane,z),y=py(z),w=laneW()*s*.38;cx.fillStyle=o.hit?'#8fe36b66':'#8fe36b';cx.beginPath();cx.ellipse(x,y,w,w*.28,0,0,7);cx.fill();cx.fillStyle='#ffffff99';cx.beginPath();cx.ellipse(x-w*.3,y-w*.05,w*.18,w*.06,0,0,7);cx.fill()}
@@ -445,7 +487,7 @@ function gateSprite(g){const z=g.at-S.dist;if(z>ZMAX||z<-3)return;const s=sc(z),
  const xl=px(-.5,z),xr=px(2.5,z);
  /* posts and beam */
  c.fillStyle='#4a5f6c';c.fillRect(xl-6*s,y-Hh*1.12,8*s,Hh*1.12);c.fillRect(xr-2*s,y-Hh*1.12,8*s,Hh*1.12);
- c.fillStyle='#263840';c.fillRect(xl-6*s,y-Hh*1.22,xr-xl+12*s,Hh*.16);
+ c.fillStyle=g.boss?'#5b3fa6':'#263840';c.fillRect(xl-6*s,y-Hh*1.22,xr-xl+12*s,Hh*.16);
  const title=g.name.replace(/^\S+ /,'').toUpperCase();const fs=fitText(title,(xr-xl)*.9,Math.max(7,Hh*.11));c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(title,CW/2,y-Hh*1.14);
  if(g.kind==='bal'){const u=CH*.26*s,top=y-Hh,hx=px(1,z),hole=POSES[g.pose].hole.map(([a,b])=>[hx+a*u,y+b*u]);
   c.beginPath();c.rect(xl,top,xr-xl,Hh);c.moveTo(hole[0][0],hole[0][1]);hole.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();
@@ -453,6 +495,8 @@ function gateSprite(g){const z=g.at-S.dist;if(z>ZMAX||z<-3)return;const s=sc(z),
   c.save();c.clip('evenodd');c.strokeStyle=g.solved?'#7cc79a':'#c99a1e';c.lineWidth=2*s;for(let i=1;i<6;i++){c.beginPath();c.moveTo(xl,top+Hh*i/6);c.lineTo(xr,top+Hh*i/6);c.stroke()}c.restore();
   c.beginPath();c.moveTo(hole[0][0],hole[0][1]);hole.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();c.lineWidth=Math.max(1.5,3*s);c.strokeStyle=g.solved?'#2f9e5a':'#fff';c.setLineDash(g.solved?[]:[6*s,4*s]);c.stroke();c.setLineDash([]);
   const f2=Math.max(7,Hh*.13);c.font=`900 ${f2}px system-ui,sans-serif`;c.fillStyle=g.solved?'#2f7a48':'#5a4208';c.fillText(g.solved?'✓':'⚖️🔒',px(.05,z),top+Hh*.3);c.fillText(g.solved?'✓':'⚖️🔒',px(1.95,z),top+Hh*.3)}
+ else if(g.kind==='atoms'){const top=y-Hh,ok=buildOk();c.globalAlpha*=.88;c.fillStyle=ok?'#bfe8cf':'#d9ccf5';c.fillRect(xl,top,xr-xl,Hh);c.lineWidth=Math.max(1.5,3*s);c.strokeStyle=ok?'#2f9e5a':'#8a6fd1';c.strokeRect(xl,top,xr-xl,Hh);
+  fitText(g.label,(xr-xl)*.6,Math.max(8,Hh*.34));c.fillStyle=ok?'#2f7a48':'#4b3591';c.fillText(g.label,CW/2,top+Hh*.45);fitText(ok?'✓ ready':'⚛️ build it',(xr-xl)*.5,Math.max(6,Hh*.12));c.fillText(ok?'✓ ready':'⚛️ build it',CW/2,top+Hh*.8)}
  else{for(let l=0;l<3;l++){const i=g.laneOf.indexOf(l),x0=px(l-.46,z),x1=px(l+.46,z),w=x1-x0;
    if(i<0){c.fillStyle='#8a99a3';c.fillRect(x0,y-Hh,w,Hh);c.strokeStyle='#6b7a84';c.lineWidth=3*s;for(let k=0;k<5;k++){c.beginPath();c.moveTo(x0,y-Hh+Hh*k/5);c.lineTo(x1,y-Hh+Hh*(k+1)/5);c.stroke()}continue}
    const col=['#ff8a7a','#5cb2e6','#56c29a'][l];c.fillStyle=g.xLane.has(i)?'#c7c7c7':col;c.globalAlpha*=1;c.beginPath();c.roundRect?c.roundRect(x0,y-Hh,w,Hh,6*s):c.rect(x0,y-Hh,w,Hh);c.fill();
@@ -522,12 +566,14 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
  if(S.phase==='crash'&&(k==='Enter'||k===' ')){e.preventDefault();keepRunning();return}
  if(S.phase!=='run'||S.paused)return;
  if(k==='ArrowLeft'||k==='a'||k==='A'){e.preventDefault();setLane(S.lane-1);return}
+ if(S.mode!=='learn'&&/^[cgm]$/i.test(k)){usePup({c:'cat',g:'gog',m:'mag'}[k.toLowerCase()]);return}
  if(k==='ArrowRight'||k==='d'||k==='D'){e.preventDefault();setLane(S.lane+1);return}
  if(!g)return;
  if(g.kind==='bal'){if(/^[0-9]$/.test(k)){e.preventDefault();padKey(k);return}if(k==='Backspace'){e.preventDefault();padKey('back');return}
   if(k==='Tab'||k===' '){if(t==='BUTTON'&&k===' '&&e.target.id!=='stage')return;e.preventDefault();padKey('next');return}if(k==='Enter'&&t!=='BUTTON'){e.preventDefault();lockBal();return}}
  else{if(/^[1-3]$/.test(k)&&+k<=g.n){chooseLane(+k-1);return}if(k==='Enter'&&S.mode==='learn'&&t!=='BUTTON'){e.preventDefault();learnGo()}}});
 $('pauseBtn').onclick=togglePause;
+S.chill=!!ui.chill;{const cb=$('chillBtn'),set=()=>{cb.setAttribute('aria-pressed',S.chill);cb.textContent=S.chill?'🐢 Chill speed: on':'🐢 Chill speed'};set();cb.onclick=()=>{S.chill=!S.chill;ui.chill=S.chill;saveUI();set();toast(S.chill?'Chill speed on: 1.5× the time at every gate (from the next gate).':'Chill speed off.')}}
 $('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound'};$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound';
 /* ================================ VIDEO + REFERENCE ================================ */
 function video(key){const v=VIDEO_FOR[key];const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:`https://www.youtube.com/embed/videoseries?list=${PLAYLIST}&rel=0`;
@@ -539,6 +585,40 @@ function buildRef(){const card=(t,d)=>`<div class="refcard"><b>${t}</b><div>${d}
   +card('Activity series (class list)',RR.SERIES.map(m=>m==='H'?'H₂':m).join(', ')+'<br><small>Higher pushes out lower. Halogens (1A): F₂ > Cl₂ > Br₂ > I₂.</small>')
   +card('Green sheet in short','<b>AANA</b> always soluble: alkali metals, ammonium, nitrate, acetate.<br>Cl⁻, Br⁻, I⁻: soluble except Hg₂²⁺, Ag⁺, Pb²⁺.<br>SO₄²⁻: soluble except Ca²⁺, Sr²⁺, Ba²⁺, Pb²⁺, Ag⁺.<br>CO₃²⁻, PO₄³⁻, OH⁻, S²⁻: solids (with exceptions).')
   +[['rxn.balance','⚖️ Balancing'],['rxn.predict','🔀 Types and products'],['rxn.solubility','💧 Solubility'],['rxn.netIonic','🧩 Net ionic'],['redox.activity','🪜 Activity series']].map(([id,t])=>M(id)?`<div class="refcard" style="border-left-color:#b49ddc"><b>${t}</b>${M(id)}</div>`:'').join('')}
+/* ================================ ⚛️ ATOM GATES · ⏳🥽🧲 POWER-UPS · 👑 BOSS WALLS · 📅 DAILY RUN ================================ */
+/* Atom gate: the element atoms for the target (plus 1–2 spare of each, plus a decoy element) are laid out before the wall */
+function setupAtoms(g){S.build={need:g.need,have:{},extra:0,decoy:g.decoy};const from=S.dist+12,to=g.at-6;
+ S.objs=S.objs.filter(o=>o.k!=='atom'||o.z<from||o.z>g.at+4);
+ const bag=[];for(const [e,n] of Object.entries(g.need))for(let i=0,m=n+1+Math.floor(S.R()*2);i<m;i++)bag.push(e);bag.push(g.decoy,g.decoy);
+ const order=RR.shuffle(bag,S.R),step=(to-from)/order.length;let last=-1;
+ order.forEach((e,i)=>{let lane=Math.floor(S.R()*3);if(lane===last&&S.R()<.6)lane=(lane+1+Math.floor(S.R()*2))%3;last=lane;S.objs.push({k:'atom',el:e,z:from+(i+.5)*step,lane,got:0})})}
+const buildOk=()=>{const b=S.build;return !!b&&Object.entries(b.need).every(([e,n])=>(b.have[e]||0)>=n)};
+function collectEl(o){const b=S.build;if(!b||!S.gate||S.gate.kind!=='atoms')return;b.have[o.el]=(b.have[o.el]||0)+1;const need=b.need[o.el]||0;
+ if(b.have[o.el]>need){b.extra++;floatTxt('extra '+o.el,o.lane,'#c0392b')}else floatTxt('+'+o.el,o.lane,'#5b3fa6');renderBuild()}
+function renderBuild(){const b=S.build,e=$('build');if(!b||!e)return;
+ e.innerHTML=Object.entries(b.need).map(([el,n])=>{const h=b.have[el]||0;return `<span class="${h===n?'ok':h>n?'over':''}">${el} ${h} / ${n}</span>`}).join('')+(b.have[b.decoy]?`<span class="over">${b.decoy} ×${b.have[b.decoy]}: not in it</span>`:'')}
+/* power-ups, bought with ⚛ atoms (plain atoms on the track, +2 for every gate right on the first try) */
+const PUPS=[['cat','⏳','Catalyst',6,'The next gate comes at half speed. A catalyst speeds a reaction up; here it buys you time.'],['gog','🥽','Goggles',8,'Blocks one knock-off: no heart lost.'],['mag','🧲','Magnet',5,'Pulls in plain atoms from every lane for 8 seconds.']];
+function buildPups(){const e=$('pups');if(!e)return;e.innerHTML=`<span class="bank" id="bank" title="Atoms to spend">⚛ 0</span>`+PUPS.map(([id,ic,t,cost,d])=>`<button type="button" class="pup" data-p="${id}" title="${esc(d)}" aria-label="${t}, ${cost} atoms. ${esc(d)}">${ic} ${t} <small>${cost}⚛</small></button>`).join('');
+ e.querySelectorAll('.pup').forEach(b=>b.onclick=()=>usePup(b.dataset.p));hudBank()}
+function hudBank(){const e=$('bank');if(!e)return;e.textContent='⚛ '+(S.bank||0);$('pups').querySelectorAll('.pup').forEach(b=>{const p=PUPS.find(x=>x[0]===b.dataset.p),on=p[0]==='cat'?!!S.cat&&S.cat===S.gate:p[0]==='gog'?S.goggles:S.magnet>0;
+ b.classList.toggle('on',on);b.disabled=!on&&(S.bank||0)<p[3];b.setAttribute('aria-pressed',on)})}
+function usePup(id){if(S.phase!=='run'||S.paused||S.mode==='learn')return;const p=PUPS.find(x=>x[0]===id);if(!p)return;if(S.bank<p[3]){toast(`${p[2]} needs ${p[3]} ⚛. Grab atoms, or clear gates on the first try.`);return}
+ if(id==='cat'){const g=S.gate;if(!g||g.passed){toast('Save the catalyst for when a gate is coming.');return}if(S.cat===g)return;S.cat=g}
+ if(id==='gog'){if(S.goggles){toast('Goggles are already on.');return}S.goggles=true}
+ if(id==='mag'){if(S.magnet>0)return;S.magnet=8}
+ S.bank-=p[3];sfx('lock');floatTxt(p[1]+' '+p[2],S.lane,'#5b3fa6');sr(p[2]+' on.');hudBank()}
+/* boss wall: 3 steps on one reaction; break all 3 shields on the first try for +500 */
+function startBoss(){S.bossQ=RR.bossChain(S.RG||S.R,{course:S.course});S.bossOn=true;S.bossDone=true;S.bossShield=3;toast('👑 Boss wall ahead: one reaction, 3 steps!');sfx('lock');hud()}
+function bossEnd(){S.bossOn=false;const won=S.bossShield<=0,pts=won?500:100;S.score+=pts;floatTxt(won?'👑 Boss down! +500':'👑 Boss passed +100',1,'#5b3fa6');
+ if(won){J.bosses=(J.bosses||0)+1;sfx('win');confetti();badgeCheck()}hudScore()}
+/* Daily Run: the same gates for everyone today (seeded by the date and class); your first run each day keeps your streak going */
+const dayKey=(d=new Date())=>d.toLocaleDateString('en-CA');
+const hashStr=t=>{let h=2166136261;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function dailyBtn(){const d=J.daily||{},done=d.last===dayKey();return `<button type="button" class="dd-btn-quiet" id="ovDaily" style="margin-top:8px;width:100%">📅 Today’s Daily Run${done?` · best ${d.score}`:''}${d.streak&&(done||d.last===dayKey(new Date(Date.now()-864e5)))?` · 🔥 ${d.streak}-day streak`:''}</button>`}
+function dailyDone(sc){const d=J.daily||{},t=S.daily,yest=dayKey(new Date(Date.now()-864e5));if(d.last!==t){d.streak=d.last===yest?(d.streak||0)+1:1;d.last=t;d.score=0}d.score=Math.max(d.score||0,sc);J.daily=d;saveJ();badgeCheck();
+ return `<p class="dnote">📅 Daily Run for ${t} (CHEM ${S.course}): everyone gets the same gates today. Today’s best <b>${d.score}</b> · 🔥 ${d.streak}-day streak</p>`}
+
 /* ================================ 📝 SKILL CHECK + 🔁 FIX-IT ================================
    No track, no timer: 10 test-style questions (RR.skillSet). Only the first try counts.
    Every miss (here or in a run) is saved on the device (J.mist) and comes back: once more at the end,
@@ -569,7 +649,7 @@ function quizStart(fix){ac();const due=dueMist().sort((a,b)=>a.due-b.due);let qs
 function quizAsk(){const Q=S.quiz,q=Q.qs[Q.i],g=q.g;S.gate=g;S.hinted=false;S.missed=false;g.t0=Date.now();g.logged=0;g.tries=0;g.solved=false;g.xLane=new Set();q.miss=false;q.done=false;
  const head=`<div class="ghead"><span class="gn">${Q.fix?'🔁 Fix-it · ':'📝 '}${KIND_T[g.kind]}${q.mk&&!Q.fix?' <span class="qtag">🔁 back again</span>':''}</span><span>${q.again?'🔁 One more like it':`${Q.i+1} of ${Q.n}`}</span></div><div class="qprog"><i style="width:${Math.min(100,Q.i/Q.n*100)}%"></i></div>`;
  if(g.kind==='bal'){g.c=g.rx.coef.map(()=>null);g.sel=0;g.fresh=true;g.hint=false;
-  P().innerHTML=head+`<div class="gprompt">Balance it. Tap a box, then a number. A blank box counts as 1, like on paper.</div><div class="eq" id="eq"></div><div class="counter" id="counter"></div>
+  P().innerHTML=head+`<div class="gprompt">Balance it. Tap a formula to add 1 (hold to take 1 away), or tap a box, then a number. A blank box counts as 1, like on paper.</div><div class="eq" id="eq"></div><div class="counter" id="counter"></div>
   <div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button type="button" data-d="${d}" aria-label="${d}">${d}</button>`).join('')}<button type="button" data-d="back" aria-label="Erase">⌫</button><button type="button" data-d="next" aria-label="Next box">⇥</button></div>
   <div class="acts"><button type="button" class="dd-btn" id="lockBtn">Check ✓</button><button type="button" class="dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button></div><div class="fb" id="gfb"></div><div id="qnext"></div>`;
   $('pad').querySelectorAll('button').forEach(b=>b.onclick=()=>padKey(b.dataset.d));$('lockBtn').onclick=quizCheckBal;drawEq()}
