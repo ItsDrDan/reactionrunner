@@ -232,6 +232,13 @@ for (const f of RR.BUILD) { try { RR.atoms(f); } catch (e) { bad('atom gate targ
     if (!html.includes(s)) bad('index.html is missing ' + s);
   /* lane-gate hint text must survive spawnGate (v1.0–1.3 showed "💡 false") */
   if (!html.includes("if(typeof g.hint==='string')g.clue=g.hint;") || !html.includes("'💡 '+(g.clue||g.hint)")) bad('lane-gate hint text is not kept in g.clue');
+  /* zones and flame-test colors point at real levels and badges */
+  { const zm = html.match(/const ZONE=(\{[^}]*\})/), th = html.match(/const TH=\{([\s\S]*?)\};/);
+    const zones = th ? [...th[1].matchAll(/^ (\w+):\{name/gm)].map(m => m[1]) : [];
+    if (!zm || zones.length < 7) bad('zone themes missing');
+    else { const ZONE = Function('return ' + zm[1])(); for (const [lv, z] of Object.entries(ZONE)) { if (!RR.RUN.some(l => l.id === lv)) bad('zone for unknown level ' + lv); if (!zones.includes(z)) bad('unknown zone ' + z); } }
+    const badges = [...html.matchAll(/\['(\w+)','[^']+','[^']+',j=>/g)].map(m => m[1]);
+    for (const m of html.matchAll(/\['\w+','[A-Z][a-z]+','(\w+)',\['#/g)) if (!badges.includes(m[1])) bad('flame-test color unlocked by unknown badge ' + m[1]); }
   /* every atom-gate target has a tray model with the right atoms */
   const i = html.indexOf('const MOL='), j = html.indexOf('};', i) + 2;
   if (i < 0) bad('index.html has no MOL tray models');

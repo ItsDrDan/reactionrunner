@@ -24,6 +24,7 @@ const SCENES = {
   'lane-gate': `pick('run',1);force('type');adv(g=>g.at-S.dist<26);const g=S.gate;setLane(g.laneOf[g.lanes.findIndex(l=>l.ok)]);adv(g=>g.at-S.dist<14,g);`,
   'boss-wall': `pick('run',2);S.gates=S.level.n;startBoss();S.nextGateAt=S.dist;adv(()=>S.gate&&S.gate.boss===1&&S.gate.at-S.dist<30);`,
   'knocked-off': `pick('run',0);force('bal');adv(()=>S.phase==='crash',null,2000);for(let i=0;i<14;i++)tickFx(1/60);`,
+  ...Object.fromEntries(['lab','fire','ice','spill','tunnel','bridge','neon'].map((z,i)=>[`zone-${z}`,`pick('endless',0);S.gates=${i*8};S.zoneNow='${z}';force('type');adv(g=>g.at-S.dist<70);`])),
   'power-ups': `pick('endless',0);S.bank=30;force('type');usePup('cat');usePup('gog');usePup('mag');adv(g=>g.at-S.dist<40);`
 };
 const PRE = `
