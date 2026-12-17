@@ -100,8 +100,8 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .pad button:active{background:#dcefff}
 .choices{display:grid;gap:6px;margin:6px 0}
 .choice{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid var(--lc);border-left-width:8px;border-radius:14px;padding:8px 12px;min-height:50px;font-size:16px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
-.choice .L{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--lc);color:#fff;font-size:13px;font-weight:900}
-.choice.on{background:color-mix(in srgb,var(--lc) 14%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--lc) 35%,transparent)}
+.choice .L{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--lc);color:#263840;font-size:13px;font-weight:900}
+.f.held{background:#ffe9e6!important;box-shadow:0 0 0 3px #e0897f66}.choice.on{background:#eef6ff;box-shadow:0 0 0 3px #2f8fd055}.choice.on{background:color-mix(in srgb,var(--lc) 14%,#fff);box-shadow:0 0 0 3px color-mix(in srgb,var(--lc) 35%,transparent)}
 .choice.x{opacity:.45;text-decoration:line-through}
 .acts{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-top:8px}.acts>:only-child{grid-column:1/-1}
 .fb{margin-top:8px;border-radius:14px;line-height:1.45;font-size:15px}
@@ -111,7 +111,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .fb ul{margin:4px 0 0;padding-left:20px}.fb details{margin-top:6px}
 .pups{display:flex;gap:6px;align-items:center;margin:0 0 8px}.pups .bank{font-weight:900;font-size:15px;color:#4b3591;background:#f3eefc;border-radius:999px;padding:6px 10px;white-space:nowrap}
 .pup{flex:1;min-height:42px;border-radius:12px;border:2px solid #d9ccf5;background:#faf8ff;font-weight:800;font-size:13.5px;cursor:pointer;padding:2px 6px;line-height:1.15}.pup small{color:#6b51a8;font-weight:900}
-.pup:disabled{opacity:.45;cursor:default}.pup.on{background:#6b51a8;color:#fff;border-color:#6b51a8}.pup.on small{color:#e7defd}
+.pup:disabled{opacity:.62;cursor:default}.pup.on{background:#6b51a8;color:#fff;border-color:#6b51a8}.pup.on small{color:#e7defd}
 .build{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.build span{font-size:16px;font-weight:900;padding:5px 12px;border-radius:999px;background:#f3eefc;color:#4b3591;border:1.5px solid #d9ccf5}
 .build span.ok{background:#e5f6ea;color:#2f7a48;border-color:#bfe3c9}.build span.over{background:#fdeeed;color:#a2443b;border-color:#f3c6c0}
 .eq .f{border:0;background:none;font:inherit;font-weight:800;color:inherit;cursor:pointer;padding:2px 3px;border-radius:8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.eq .f:active,.eq .f:hover{background:#eaf4ff}
@@ -149,6 +149,26 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
 @media(max-width:700px){.app{padding:8px}.hero{padding:10px 14px}.subtitle{display:none}.logo{width:60px;flex-basis:60px}.toprow h2{font-size:20px}
  #practice{padding:10px;border-radius:18px}.stage{height:clamp(190px,30vh,300px)}.panel{padding:8px 10px}.pad{gap:5px;margin:4px 0}.pad button{min-height:40px}.slot{min-width:36px;height:40px}.gprompt{font-size:13px}.acts{margin-top:6px}.stat{min-width:52px;padding:3px 6px}.stat b{font-size:17px}.eq{font-size:18px}.qline{font-size:17px}.choice{font-size:15px;min-height:46px}}
+/* v1.6 review: run summary, Today row, mastery meters */
+.rsum{margin:8px 0;padding:8px 10px;border-radius:12px;background:#f6f9fb;border:1px solid #dde6ec;text-align:left}.rsum .ovk{margin:0 0 4px}
+.rk{display:flex;flex-wrap:wrap;gap:5px}.rk span{font-size:13px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid #e2c9c5;font-weight:700}.rk span.ok{border-color:#9fd6b4;background:#f0fbf4}.rk b{font-weight:900}
+.rnote{font-size:13.5px!important;margin:6px 0 4px!important}.rsum .dd-btn-quiet{width:100%;margin-top:4px}
+.today{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:8px 10px;border-radius:16px;background:#fff;border:2px solid #f0cf86}.today .tlab{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8a6a10}
+.tday{font:inherit;font-size:14px;font-weight:800;padding:8px 12px;min-height:40px;border-radius:12px;border:2px solid #e8dfc6;background:#fffaf0;color:inherit;cursor:pointer}.tday.weak{cursor:default;background:#fff;border-style:dashed}
+@media(max-width:700px),(max-height:500px){.ov .box:has(.rsum) .scene{display:none}.ov .box:has(.rsum){padding:12px 14px}}
+.mast{display:grid;gap:5px;margin-bottom:6px}.mrow{display:grid;grid-template-columns:118px 1fr 38px;gap:6px;align-items:center;font-size:12.5px;font-weight:700}.mbar{height:10px;border-radius:6px;background:#e7ecef;overflow:hidden}.mbar i{display:block;height:100%;border-radius:6px}.mrow b{text-align:right}
+/* big displays: wide track + panel side by side, bigger type for the back row */
+@media(min-width:1400px){.app{max-width:min(1800px,96vw)}.main{grid-template-columns:minmax(0,1fr) 300px}
+ .play{grid-template-columns:minmax(0,1.55fr) minmax(400px,1fr);gap:16px}.stage{height:clamp(480px,calc(100vh - 320px),860px)}
+ .eq{font-size:26px}.qline{font-size:23px}.choice{font-size:19px;min-height:60px}.pad button{min-height:54px;font-size:22px}.gprompt{font-size:16px}.fb{font-size:17px}}
+body.big .hero,body.big .dd-steps,body.big .dd-help,body.big .today,body.big #modes,body.big .side,body.big .lvrow{display:none}
+body.big .app{max-width:none}body.big .main{grid-template-columns:1fr}body.big .stage{height:calc(100vh - 200px)}
+body.big .play{grid-template-columns:minmax(0,1.6fr) minmax(380px,1fr)}
+/* phones while running: less chrome above the track, steady panel height */
+@media(max-width:700px){#practice.running .lvrow,#practice.running .toprow h2 small{display:none}#practice.running .panel{min-height:300px}}
+/* landscape phones: track and question side by side */
+@media(orientation:landscape) and (max-height:500px){.play{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
+ .stage{height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:340px;position:sticky;top:8px}#practice.running .lvrow,.toprow h2 small{display:none}.pad button{min-height:36px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
@@ -179,6 +199,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
  <li><b>⚛ Power-ups:</b> spend atoms on ⏳ Catalyst (next gate at half speed), 🥽 Goggles (blocks one knock-off) or 🧲 Magnet. Keys C, G, M.</li>
  <li><b>👑 Boss walls:</b> one reaction in 3 steps: balance it, pick the solid, pick the net ionic equation. All 3 first try = +500.</li>
  <li><b>📅 Daily Run</b> (on the Endless Run card): the same gates for everyone today. Come back each day for a streak. <b>🐢 Chill speed</b> (under the game) gives 1.5× the time.</li></ul></details></div>
+<div class="today hidden" id="today" role="group" aria-label="Today"></div>
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
@@ -188,16 +209,16 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
  <div class="pups hidden" id="pups" role="group" aria-label="Power-ups"></div>
  <div class="play">
   <div class="stage" id="stage" tabindex="0" aria-label="Running track. Swipe, tap a side, or use the left and right arrow keys to change lanes."><canvas id="cv"></canvas></div>
-  <div class="panel" id="panel" aria-live="polite"></div>
+  <div class="panel" id="panel"></div>
   <div class="ov hidden" id="ov" role="dialog" aria-modal="false" aria-labelledby="ovT"><div class="box" id="ovBox"></div></div>
  </div>
- <div class="opts"><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button><button type="button" class="dd-btn-quiet" id="chillBtn" aria-pressed="false" title="Every gate gives you 1.5 times as long">🐢 Chill speed</button></div>
+ <div class="opts"><button type="button" class="dd-btn-quiet" id="sndBtn" aria-pressed="true">🔊 Sound</button><button type="button" class="dd-btn-quiet" id="chillBtn" aria-pressed="false" title="Every gate gives you 1.5 times as long">🐢 Chill speed</button><button type="button" class="dd-btn-quiet" id="bigBtn" aria-pressed="false" title="Fill the screen with the track and question (for a projector)">⛶ Big screen</button></div>
  <div class="sr" id="sr" role="status" aria-live="polite"></div>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
 <details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
  <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
- <h4 class="skinh">🔥 Fizz’s flame-test colors</h4><div class="skins" id="skins" role="group" aria-label="Fizz’s color"></div><div class="badges" id="badges"></div><button class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
+ <h4 class="skinh">📈 Mastery (first try, last 20 of each)</h4><div class="mast" id="mast"></div><h4 class="skinh">🔥 Fizz’s flame-test colors</h4><div class="skins" id="skins" role="group" aria-label="Fizz’s color"></div><div class="badges" id="badges"></div><button class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
 <details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
 </div></div>
 <script>
@@ -217,8 +238,8 @@ const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in orde
  ['#stage','Fizz runs here. Swipe, tap the left or right side, or press ← → to change lanes. A balance gate is a wall with a narrow opening: balance it right and Fizz changes shape to fit through. Wrong or too slow, and she gets knocked off.'],
  ['#panel','Each gate’s question shows here. Balance gates: tap a formula to add 1 (hold it to take 1 away), then Lock it ✓. Lane gates: tap an answer to run into its lane. ⚛️ Atom gates: run over exactly the atom balls the sign needs (they fly into the build tray at the top). In Run Levels (from level 3) and every 10 gates in the Endless Run, a 👑 boss wall asks 3 steps on one reaction.'],
  ['#pups','Plain atoms you grab (and +2 for every gate right on the first try) buy power-ups: ⏳ Catalyst slows the next gate, 🥽 Goggles block one knock-off, 🧲 Magnet pulls in atoms. Keys C, G, M.'],
- ['#chillBtn','🐢 Chill speed gives you 1.5 times as long at every gate.'],
- ['#hud','Score, gates cleared, hearts and your streak.'],['#journey','Your XP and badges. Badges unlock flame-test colors for Fizz: lithium red, sodium yellow, potassium lilac, calcium orange, copper blue-green.']];
+ ['#chillBtn','🐢 Chill speed gives you 1.5 times as long at every gate. ⛶ Big screen fills a projector with the track and the question.'],
+ ['#hud','Score, gates cleared, hearts and your streak.'],['#journey','Your XP, badges and 📈 mastery for each gate kind (first try, your last 20). Badges unlock flame-test colors for Fizz: lithium red, sodium yellow, potassium lilac, calcium orange, copper blue-green, and barium green for a 3-day Daily Run streak. After you play, a 📅 Today row at the top shows your Daily Run, mistakes ready to fix and what to work on.']];
 
 /* ================================ ENGINE ================================ */
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -247,30 +268,44 @@ let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)|
 const BADGES=[['first','🏁 First Gate','Clear a gate',j=>j.gates>=1],['ten','🔟 Ten Gates','10 right first try',j=>j.correct>=10],['fifty','🏅 Fifty Gates','50 right first try',j=>j.correct>=50],
  ['bal','⚖️ Balancer','20 balance gates first try',j=>j.bal>=20],['type','🔀 Type Spotter','20 type gates first try',j=>j.type>=20],['prod','🧪 Product Pro','15 product gates first try',j=>j.prod>=15],
  ['act','🪜 Ladder Climber','15 activity gates first try',j=>j.act>=15],['sol','💧 Green Sheet Guru','15 solubility gates first try',j=>j.sol>=15],['net','🧩 Spectator Spotter','10 net ionic gates first try',j=>j.net>=10],
+ ['daily3','📅 Three-Day Streak','Daily Run 3 days in a row',j=>(j.daily&&j.daily.streak||0)>=3],['daily7','📅 Week Streak','Daily Run 7 days in a row',j=>(j.daily&&j.daily.streak||0)>=7],
  ['school','🎓 Graduate','Finish Runner School',j=>RR.LEARN.every(l=>j.learn[l.id])],['stars','⭐ Three Stars','3 stars on a level',j=>Object.values(j.run).some(s=>s>=3)],
  ['allrun','🏆 Track Star','Clear all '+RR.RUN.length+' levels',j=>RR.RUN.every(l=>j.run[l.id])],['streak','🔥 On Fire','10 gates in a row',j=>j.streak>=10],
  ['endless','⏱️ Marathon','25 gates in one Endless Run',j=>j.bestGates>=25],['score','💎 High Scorer','5000 in the Endless Run',j=>j.best>=5000],
  ['check','📝 Test Ready','9 of 10 on a Skill Check',j=>j.check>=9],['fix','🔁 Comeback','Fix 10 old mistakes',j=>j.fixed>=10]];
 function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
-const ART=id=>`<img src="assets/${id}.webp" alt="" width="36" height="36" onerror="this.remove()">`;
+const NOART=new Set();   /* pictures that failed once are not asked for again on the next rebuild */
+const ART=id=>NOART.has(id)?'':`<img src="assets/${id}.webp" alt="" width="36" height="36" onerror="NOART.add('${id}');this.remove()">`;
+function renderMastery(){const e=$('mast');if(!e)return;const ks=J.ks||{};e.innerHTML=Object.keys(KIND_T).map(k=>{const w=ks[k]||'',n=w.length,ok=(w.match(/1/g)||[]).length,pc=n?Math.round(100*ok/n):0;return `<div class="mrow"><span>${KIND_T[k]}</span><div class="mbar" role="img" aria-label="${KIND_T[k]}: ${n?pc+' percent of the last '+n:'not tried yet'}"><i style="width:${pc}%;background:${pc>=80?'#2e9d5b':pc>=50?'#e0a100':'#d4554b'}"></i></div><b>${n?pc+'%':'–'}</b></div>`}).join('')}
+/* 📅 Today row: why come back today */
+function renderToday(){const e=$('today');if(!e)return;const d=J.daily||{},tk=dayKey(),yk=dayKey(new Date(Date.now()-864e5)),done=d.last===tk,live=d.streak&&(done||d.last===yk),due=dueMist().length,ks=J.ks||{};
+ const weak=Object.keys(KIND_T).filter(k=>(ks[k]||'').length>=5).sort((a,b)=>(ks[a].match(/1/g)||[]).length/ks[a].length-(ks[b].match(/1/g)||[]).length/ks[b].length)[0];
+ const it=[`<button type="button" class="tday" data-t="daily">📅 ${done?`Daily Run done · best ${d.score}`:'Today’s Daily Run'}${live?` · 🔥 ${d.streak}-day streak`:''}</button>`];
+ if(due)it.push(`<button type="button" class="tday" data-t="fix">🔁 ${due} mistake${due===1?'':'s'} ready to fix</button>`);
+ if(weak){const w=ks[weak],pc=Math.round(100*(w.match(/1/g)||[]).length/w.length);if(pc<80)it.push(`<span class="tday weak">🎯 Work on: ${KIND_T[weak]} (${pc}%)</span>`)}
+ e.innerHTML='<b class="tlab">Today</b>'+it.join('');e.classList.toggle('hidden',!J.gates);
+ e.querySelectorAll('button.tday').forEach(b=>b.onclick=()=>{if(!leaveOk())return;const m=b.dataset.t==='daily'?'endless':'check';S.mode=m;ui.mode=m;saveUI();buildModes();pickLevel(0);if(m==='endless')startRun(true);else goTop()})}
+let J_SIG='';
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
- renderSkins();$('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${ART('ach-'+id)}<div><b>${t}</b>${d}</div></div>`).join('')}
+ renderMastery();const sig=Object.keys(J.badges).join()+'|'+(ui.skin||'');if(sig===J_SIG)return;J_SIG=sig;renderSkins();$('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${ART('ach-'+id)}<div><b>${t}</b>${d}</div></div>`).join('')}
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;const sk=SKINS.find(x=>x[2]===id);toast('Badge earned: '+t+(sk?` · 🔥 New Fizz color: ${sk[1]}`:''))}});saveJ();renderJ()}
 function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
 /* ---------- stats (track.js): one ddTrack per gate ---------- */
-function track(ok,slip){try{const g=S.gate;if(!g||g.logged)return;g.logged=1;if(!ok&&S.mode!=='check'){if(g.mk)mistResult(g.mk,false);else saveMistake(g,slip||'other')}if(window.ddTrack)ddTrack({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,topic:g.topic,correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-g.t0)/1000)})}catch(e){}}
+function track(ok,slip){try{const g=S.gate;if(!g||g.logged)return;g.logged=1;if(S.log&&S.mode!=='check')S.log.push({kind:g.kind,ok:!!ok,g});if(KIND_T[g.kind]&&S.mode!=='learn'){const w=(J.ks=J.ks||{})[g.kind]=(J.ks[g.kind]||'')+(ok?'1':'0');J.ks[g.kind]=w.slice(-20)}if(!ok&&S.mode!=='check'){if(g.mk)mistResult(g.mk,false);else saveMistake(g,slip||'other')}if(window.ddTrack)ddTrack({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,topic:g.topic,correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-g.t0)/1000)})}catch(e){}}
 
 /* ================================ LEVELS ================================ */
 const CHECK={id:'check',t:'Skill Check'};
 const levelsOf=m=>m==='learn'?RR.LEARN:m==='run'?RR.RUN:m==='check'?[CHECK]:[RR.ENDLESS];
-function unlocked(i){return S.mode!=='run'||i===0||J.run[RR.RUN[i-1].id]||params.get('level')}
+/* leaving a run in progress asks first (a second tap within 3 s goes ahead) */
+let LEAVE_T=0;function leaveOk(){if(!(S.phase==='run'||S.phase==='crash')||!S.gates||performance.now()-LEAVE_T<3000)return true;LEAVE_T=performance.now();toast('A run is going. Tap again to leave it.');return false}
+function unlocked(i){return S.mode!=='run'||i===0||J.run[RR.RUN[i-1].id]||i<=(+params.get('level')||0)-1}
 const MODE_ART={learn:'mode-school',run:'mode-run',endless:'mode-endless',check:'mode-check'};
 /* Fizz portraits (assets/por-*.webp): coach, gate passed, knocked off */
 const POR=(id,cls)=>`<img class="por ${cls||''}" src="assets/${id}.webp" alt="" onerror="this.remove()">`;
-function buildModes(){const fresh=!J.xp&&!J.gates;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic${MODE_ART[m.id]?' pic':''}">${MODE_ART[m.id]?`<img src="assets/${MODE_ART[m.id]}.webp" alt="" onerror="this.parentNode.classList.remove('pic');this.replaceWith(${JSON.stringify(m.icon)})">`:m.icon}</span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.id==='check'&&dueMist().length?`${m.short} · 🔁 ${dueMist().length} to fix`:m.short}</small></button>`).join('')+'</div>').join('');
- $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();pickLevel(ui.lv[S.mode]||0);goTop()})}
+function buildModes(){renderToday();const fresh=!J.xp&&!J.gates;$('modes').innerHTML=GROUPS.map(g=>[g,MODES.filter(m=>m.group===g)]).filter(([,ms])=>ms.length).map(([g,ms],gi)=>`<div class="dd-mgroup" style="--n:${ms.length}"><h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ms.map(m=>`<button type="button" class="mode ${m.id===S.mode?'on':''}" aria-pressed="${m.id===S.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic${MODE_ART[m.id]?' pic':''}">${MODE_ART[m.id]?`<img src="assets/${MODE_ART[m.id]}.webp" alt="" onerror="this.parentNode.classList.remove('pic');this.replaceWith('${m.icon}')">`:m.icon}</span><b>${m.title}${fresh&&m===MODES[0]?'<span class="dd-start">Start here</span>':''}</b><small>${m.id==='check'&&dueMist().length?`${m.short} · 🔁 ${dueMist().length} to fix`:m.short}</small></button>`).join('')+'</div>').join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{if(!leaveOk())return;S.mode=b.dataset.m;ui.mode=S.mode;saveUI();buildModes();pickLevel(ui.lv[S.mode]||0);goTop()})}
 function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="button" class="${c===S.course?'on':''}" aria-pressed="${c===S.course}" data-c="${c}">CHEM ${c}</button>`).join('');
- $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();pickLevel(S.lv)})}
+ $('coursePick').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!leaveOk())return;S.course=b.dataset.c;ui.course=S.course;saveUI();buildCourses();pickLevel(S.lv)})}
 function buildLevels(){const ls=levelsOf(S.mode);$('lvRow').classList.toggle('hidden',ls.length<2);
  $('lvRow').innerHTML=ls.map((l,i)=>{const st=S.mode==='run'?(J.run[l.id]||0):0,done=S.mode==='learn'&&J.learn[l.id];return `<button type="button" class="lv ${i===S.lv?'on':''} ${unlocked(i)?'':'lock'}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}">${i+1}${S.mode==='run'?`<small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small>`:done?'<small>✓</small>':''}</button>`}).join('');
  $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!unlocked(i)){toast('Clear level '+i+' first.');return}pickLevel(i)})}
@@ -279,14 +314,14 @@ function pickLevel(i){const ls=levelsOf(S.mode);S.lv=Math.max(0,Math.min(i,ls.le
  $('modeTitle').innerHTML=`${MODES.find(m=>m.id===S.mode).title}<small>${quiz?'10 test-style questions · no timer · first try counts':S.mode==='endless'?'Every gate kind · the speed keeps rising':`${S.mode==='learn'?'Lesson':'Level'} ${S.lv+1}: ${esc(S.level.t)}`}</small>`;
  buildLevels();reset();showStart()}
 /* ---------- run state ---------- */
-function reset(){Object.assign(S,{phase:'ready',zoneNow:'',flyers:[],shake:0,flash:null,slow:0,happy:0,puddle:null,trayDone:0,trayG:null,trayPops:{},traySlots:{},sl:0,sv:0,emo:'',emoT:0,score:0,gates:0,crashes:0,hearts:3,streak:0,dist:0,speed:0,lane:1,gate:null,objs:[],parts:[],floats:[],lastKind:'',paused:false,trip:0,dash:0,gateNo:0,cleanGates:0,wall:null,poseT:0,poseHold:0,knock:null,nextGateAt:18,nextAtom:8,nextSpill:30,
+function reset(){$('practice').classList.remove('running');Object.assign(S,{phase:'ready',bestStreak:0,laneX:1,log:[],fixedRun:0,savedRun:0,waitNext:false,crashT:0,warned:null,zoneNow:'',flyers:[],shake:0,flash:null,slow:0,happy:0,puddle:null,trayDone:0,trayG:null,trayPops:{},traySlots:{},sl:0,sv:0,emo:'',emoT:0,score:0,gates:0,crashes:0,hearts:3,streak:0,dist:0,speed:0,lane:1,gate:null,objs:[],parts:[],floats:[],lastKind:'',paused:false,trip:0,dash:0,gateNo:0,cleanGates:0,wall:null,poseT:0,poseHold:0,knock:null,nextGateAt:18,nextAtom:8,nextSpill:30,
   bank:0,cat:null,goggles:false,magnet:0,build:null,bossQ:[],bossOn:false,bossDone:false,bossShield:0,saved:false,daily:null,RG:null});
  setPause(false);hud();panelIdle()}
 const SPD0=13;   /* world units per second at speed factor 1 */
 function baseSpeed(){const l=S.level;let v=SPD0*(l.spd||1);if(S.mode==='endless')v*=Math.min(2.1,1+.045*S.gates);if(S.mode==='learn')v*=.9;if(S.course==='1A'&&S.mode!=='learn')v*=1.05;return v}
 /* think time (seconds before the gate arrives) */
 function thinkTime(g){const ch=S.chill?1.5:1;if(S.mode==='learn')return 7;if(g.kind==='atoms')return 13*ch;const n=g.kind==='bal'?g.rx.n:0;let t=g.kind==='bal'?15+2.5*Math.max(0,n-3)+(g.rx.max>6?4:0):g.kind==='net'?11:8;
- if(S.mode==='endless')t*=Math.max(.5,Math.pow(.97,S.gates));return t*ch}
+ if(S.mode==='endless')t*=Math.max(g.kind==='net'?.7:g.kind==='bal'?.65:.55,Math.pow(.97,S.gates));   /* reading-heavy gates keep more time */return t*ch}
 /* which gate comes next: a queued boss step, a saved mistake that is due (30%), or a new one weighted toward the kinds this student misses */
 const adaptKinds=l=>{if(S.mode==='learn'||S.daily)return l;const kinds={};for(const [k,w] of Object.entries(l.kinds)){const n=(J.mist||[]).filter(m=>m.kind===k).length;kinds[k]=w*(1+Math.min(1,n/3))}return {kinds}};
 function pickGate(){const l=S.level,RG=S.RG||S.R;
@@ -300,9 +335,10 @@ function spawnGate(){const g=pickGate(),k=g.kind;S.lastKind=k;
  if(k==='bal'){g.c=g.rx.coef.map(()=>1);g.sel=0;g.fresh=true;g.pose=RR.pick(Object.keys(POSES),S.R);S.pose=g.pose}
  else if(k==='atoms'){g.laneOf=[];setupAtoms(g)}
  else{g.n=g.lanes.length;g.laneOf=g.n===2?[0,2]:[0,1,2];g.pick=null}
+ if(k!=='atoms'&&S.build){S.build.extra=0;S.build.extraEls=[]}   /* no heavy sack after a later spill */
  S.gate=g;S.hinted=false;S.missed=false;renderGate();video(g.video);hudBank();
- if(k==='atoms'&&!ui.seenAtoms){ui.seenAtoms=1;saveUI();S.paused=true;ov(`<h3 id="ovT">⚛️ New: atom gates</h3><p>The sign shows what to build, like <b>2 H₂O</b>. Run over the <b>glowing atom balls</b> (model-kit colors: H white, O red, C black, N blue) to grab exactly what it takes: 2 H₂O = <b>4 H and 2 O</b> (the big number multiplies every atom).</p><p>Too few and Fizz is knocked off. Extras make her heavy. One element on the track isn’t in it at all: skip it.</p><button class="dd-btn" id="ovGo">Got it ▶</button>`);$('ovGo').onclick=()=>{ovHide();S.paused=false;$('stage').focus({preventScroll:true})}}
- if(window.ddView&&phone())try{ddView.reveal(P().querySelector('.acts')||P(),{block:'nearest',keep:$('stage'),margin:70})}catch(x){}
+ if(k==='atoms'&&!ui.seenAtoms){ui.seenAtoms=1;saveUI();setPause(true);ov(`<h3 id="ovT">⚛️ New: atom gates</h3><p>The sign shows what to build, like <b>2 H₂O</b>. Run over the <b>glowing atom balls</b> (model-kit colors: H white, O red, C black, N blue) to grab exactly what it takes: 2 H₂O = <b>4 H and 2 O</b> (the big number multiplies every atom).</p><p>Too few and Fizz is knocked off. Extras make her heavy. One element on the track isn’t in it at all: skip it.</p><button class="dd-btn" id="ovGo">Got it ▶</button>`);$('ovGo').onclick=()=>{ovHide();setPause(false);$('stage').focus({preventScroll:true})}}
+ if(window.ddView&&phone())try{ddView.reveal(P().querySelector('.acts')||P(),{block:'nearest',keep:$('stage'),margin:12})}catch(x){}
  sr(g.name+'. '+(g.kind==='bal'?'Balance: '+RR.eqTxt(g.rx):g.prompt+' '+g.q))}
 /* ---------- the world ---------- */
 const ZK=16,ZMAX=150;   /* perspective constant, far draw distance */
@@ -311,7 +347,7 @@ function addObjs(){
  const sp=S.level.spill||0;if(sp&&S.mode!=='learn')while(S.nextSpill<S.dist+ZMAX){const z=S.nextSpill;if(!S.gate||Math.abs(z-S.gate.at)>14)S.objs.push({k:'spill',z,lane:Math.floor(S.R()*3),hit:0});S.nextSpill+=(60-12*sp)+S.R()*40}}
 function step(dt){if(S.phase!=='run'||S.paused)return;{const z=zone();if(z!==S.zoneNow){if(S.zoneNow&&S.mode==='endless'){toast(TH[z].name+' zone!');S.flash={col:'#ffffff',t:.3}}S.zoneNow=z}}if(S.slow>0){S.slow-=dt;dt*=.35}S.bob+=dt;
  const g=S.gate;let v=baseSpeed();
- if(!g&&S.dist>=S.nextGateAt)spawnGate();
+ if(!g&&S.dist>=S.nextGateAt&&!S.waitNext)spawnGate();
  const G=S.gate;
  if(G&&!G.passed){const left=G.at-S.dist;
   /* Runner School stops in front of every gate until it is answered */
@@ -328,8 +364,8 @@ function step(dt){if(S.phase!=='run'||S.paused)return;{const z=zone();if(z!==S.z
   if(o.k==='atom'&&!o.got){o.got=1;if(o.el)collectEl(o);else{S.score+=10;S.bank++;hudBank()}sfx('atom');burst(o.lane,0,o.el?'#b79cf0':'#7fd6ff',6)}
   if(o.k==='spill'&&!o.hit){o.hit=1;S.trip=.9;S.score=Math.max(0,S.score-30);sfx('spill');burst(o.lane,0,'#8fe36b',10);floatTxt('Spill! −30',o.lane,'#3e8f2e')}}}
  S.objs=S.objs.filter(o=>o.z-S.dist>-3);
- if(!S.gate&&S.gates>=(S.level.n||1e9)&&S.mode!=='endless'&&!S.bossQ.length&&!S.bossOn){if(S.mode==='run'&&S.lv>=2&&!S.bossDone){startBoss();S.nextGateAt=S.dist+16}else{levelDone();return}}
- if(S.gate&&!S.gate.passed&&S.mode!=='learn')updTimer();
+ if(!S.gate&&!S.waitNext&&S.gates>=(S.level.n||1e9)&&S.mode!=='endless'&&!S.bossQ.length&&!S.bossOn){if(S.mode==='run'&&S.lv>=2&&!S.bossDone){startBoss();S.nextGateAt=S.dist+16}else{levelDone();return}}
+ if(S.gate&&!S.gate.passed&&S.mode!=='learn'){updTimer();if(S.warned!==S.gate&&timeFrac(S.gate)<.3){S.warned=S.gate;sr('Hurry: the gate is close.')}}
  hudScore()}
 function passGate(){const g=S.gate;g.passed=1;
  if(g.kind==='bal'){if(g.solved)return gateOk();return crash('timeout')}
@@ -344,29 +380,31 @@ function gateOk(){const g=S.gate,first=!S.missed;if(g.kind==='bal')S.poseHold=.4
  S.score+=pts;S.gates++;if(first){S.streak++;S.cleanGates++;J.correct++;J[g.kind]=(J[g.kind]||0)+1}else S.streak=0;S.bestStreak=Math.max(S.bestStreak,S.streak);J.streak=Math.max(J.streak,S.streak);J.gates++;
  xp(first&&!S.hinted?10:4);track(first);floatTxt('+'+pts,S.lane,'#b8860b');if(first){S.bank+=2;hudBank()}if(g.mk&&first)mistResult(g.mk,true);
  if(g.boss){if(first){S.bossShield--;const gx=px(-.5,0)+(px(2.5,0)-px(-.5,0))*.78,gy=YR()-CH*(g.kind==='bal'?.52:.42)*1.14;emit(16,()=>({x:gx,y:Math.max(12,gy),vx:rnd(-200,200),vy:rnd(-220,40),life:rnd(.6,1),col:Math.random()<.5?'#ff7ad9':'#c9b6ff',r:rnd(3,6),k:'shard'}))}if(g.boss===3)bossEnd()}
+ if(S.mode==='learn')S.waitNext=true;
  if(S.mode!=='learn'&&first)panelGood(g);else panelNext(g);
+ if(S.mode==='endless'){J.best=Math.max(J.best,Math.round(S.score));J.bestGates=Math.max(J.bestGates,S.gates);if(S.daily)dailyCredit(Math.round(S.score))}
  S.gate=null;S.nextGateAt=S.dist+Math.max(14,baseSpeed()*2.4);badgeCheck();hud()}
-function crash(why,li){const g=S.gate;sfx('crash');oops();if((why==='wrong'||why==='middle')&&g.laneOf)g.slam={lane:S.lane,t:0};S.streak=0;S.crashes++;S.missed=true;track(false,slipOf(g,why,li));
- S.saved=false;if(S.mode!=='learn'){if(S.goggles){S.goggles=false;S.saved=true;hudBank();const gx=px(S.laneX,0),gy=YR()-CH*.22;emit(18,()=>({x:gx,y:gy,vx:rnd(-220,220),vy:rnd(-260,-40),life:rnd(.6,1),col:'#9fe3ff',r:rnd(3,6),k:'shard'}))}else S.hearts--;}
+function crash(why,li){const g=S.gate;S.crashT=performance.now();sfx('crash');oops();if((why==='wrong'||why==='middle')&&g.laneOf)g.slam={lane:S.lane,t:0};S.streak=0;S.missed=true;track(false,slipOf(g,why,li));
+ S.saved=false;if(S.mode!=='learn'){if(!S.goggles)S.crashes++;if(S.goggles){S.goggles=false;S.saved=true;hudBank();const gx=px(S.laneX,0),gy=YR()-CH*.22;emit(18,()=>({x:gx,y:gy,vx:rnd(-220,220),vy:rnd(-260,-40),life:rnd(.6,1),col:'#9fe3ff',r:rnd(3,6),k:'shard'}))}else S.hearts--;}
  if(g.boss===3)bossEnd();
  S.knock={t:0,dir:S.lane===0?-1:S.lane===2?1:(Math.random()<.5?-1:1)};S.phase='crash';S.speed=0;hud();panelCrash(g,why,li)}
 function slipOf(g,why,li){if(why==='atoms')return 'too-few-atoms';if(why==='timeout')return g.tries?'count':'timeout';if(why==='middle')return 'middle';const l=g.lanes[li];return g.kind==='type'?'type-'+l.type:g.kind==='net'?l.k||'wrong':g.kind==='act'?(l.t==='Reacts'?'said-reacts':'said-no-reaction'):g.kind==='sol'?(l.t.startsWith('Diss')?'said-soluble':'said-solid'):'wrong'}
-function keepRunning(){if(S.phase!=='crash')return;if(S.hearts<=0){return runOver()}S.knock=null;S.poseT=0;S.laneX=S.lane;S.gate=null;S.phase='run';S.nextGateAt=S.dist+Math.max(12,baseSpeed()*2);panelIdle();$('stage').focus({preventScroll:true})}
+function keepRunning(){if(S.phase!=='crash'||performance.now()-(S.crashT||0)<900)return;if(S.hearts<=0){return runOver()}S.knock=null;S.poseT=0;S.laneX=S.lane;S.gate=null;S.phase='run';S.nextGateAt=S.dist+Math.max(12,baseSpeed()*2);panelIdle();$('stage').focus({preventScroll:true})}
 /* ---------- level end ---------- */
-function levelDone(){S.phase='done';sfx('win');const l=S.level;
+function levelDone(){S.phase='done';$('practice').classList.remove('running');sfx('win');const l=S.level;
  if(S.mode==='learn'){J.learn[l.id]=1;xp(20);badgeCheck();if(window.ddParty)ddParty.big();confetti();
   const nx=RR.LEARN[S.lv+1];ov(`${ART2('scene-'+l.id)}<h3 id="ovT">🎓 Lesson done!</h3><p>${esc(l.t)}: ${S.gates} gates, ${S.cleanGates} right on the first try.</p>`+(nx?`<button class="dd-btn" id="ovGo">Next lesson: ${esc(nx.t)} →</button>`:`<p>You finished Runner School! Try the <b>Run Levels</b> next.</p><button class="dd-btn" id="ovGo">Go to Run Levels →</button>`)+`<button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">↻ Again</button>`);
   $('ovGo').onclick=()=>{if(nx)pickLevel(S.lv+1);else{S.mode='run';ui.mode='run';saveUI();buildModes();pickLevel(0)}};$('ovAgain').onclick=()=>pickLevel(S.lv);buildLevels();return}
  const st=RR.starsFor(S.crashes),old=J.run[l.id]||0;J.run[l.id]=Math.max(old,st);xp(15+st*5);badgeCheck();if(window.ddParty)ddParty.big();confetti();
  const nx=RR.RUN[S.lv+1];
- ov(`${ART2('scene-run')}<h3 id="ovT">🏁 ${esc(l.t)} cleared!</h3><div class="stars" aria-label="${st} stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>Score <b>${Math.round(S.score)}</b> · ${S.crashes} crash${S.crashes===1?'':'es'}${st<3?' · no crashes = 3 stars':''}</p>`+(nx?`<button class="dd-btn" id="ovGo">Next level: ${esc(nx.t)} →</button>`:`<p>All ${RR.RUN.length} levels done! Now try the <b>Endless Run</b>.</p><button class="dd-btn" id="ovGo">Go to the Endless Run →</button>`)+`<button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">↻ Try for ${st<3?'3 stars':'a better score'}</button>`);
- $('ovGo').onclick=()=>{if(nx)pickLevel(S.lv+1);else{S.mode='endless';ui.mode='endless';saveUI();buildModes();pickLevel(0)}};$('ovAgain').onclick=()=>pickLevel(S.lv);buildLevels()}
-function runOver(){S.phase='done';const sc=Math.round(S.score);
- if(S.mode==='endless'){const nb=sc>J.best;J.best=Math.max(J.best,sc);J.bestGates=Math.max(J.bestGates,S.gates);xp(Math.min(40,S.gates*2));badgeCheck();if(nb&&sc>0){if(window.ddParty)ddParty.big();confetti()}
+ ov(`${ART2('scene-run')}<h3 id="ovT">🏁 ${esc(l.t)} cleared!</h3><div class="stars" aria-label="${st} stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>Score <b>${Math.round(S.score)}</b> · ${S.crashes} crash${S.crashes===1?'':'es'}${st<3?' · no crashes = 3 stars':''}</p>${runSummary()}`+(nx?`<button class="dd-btn" id="ovGo">Next level: ${esc(nx.t)} →</button>`:`<p>All ${RR.RUN.length} levels done! Now try the <b>Endless Run</b>.</p><button class="dd-btn" id="ovGo">Go to the Endless Run →</button>`)+`<button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">↻ Try for ${st<3?'3 stars':'a better score'}</button>`);
+ $('ovGo').onclick=()=>{if(nx)pickLevel(S.lv+1);else{S.mode='endless';ui.mode='endless';saveUI();buildModes();pickLevel(0)}};$('ovAgain').onclick=()=>pickLevel(S.lv);wireSummary();buildLevels()}
+function runOver(){S.phase='done';$('practice').classList.remove('running');const sc=Math.round(S.score);
+ if(S.mode==='endless'){const nb=sc>(S.prevBest||0);J.best=Math.max(J.best,sc);J.bestGates=Math.max(J.bestGates,S.gates);xp(Math.min(40,S.gates*2));badgeCheck();if(nb&&sc>0){if(window.ddParty)ddParty.big();confetti()}
   const dl=S.daily?dailyDone(sc):'';
-  ov(`${ART2('scene-endless')}<h3 id="ovT">${S.daily?'📅 Daily Run over':'⏱️ Run over'}</h3><p>Score <b>${sc}</b>${nb&&sc>0?' · 🎉 new best!':` · best ${J.best}`}</p><p>${S.gates} gates · best streak ${S.bestStreak}</p>${dl}<button class="dd-btn" id="ovGo">Run again ▶</button>${S.daily?'':dailyBtn()}`);
-  $('ovGo').onclick=()=>startRun(false);if($('ovDaily'))$('ovDaily').onclick=()=>startRun(true);return}
- ov(`<h3 id="ovT">💔 Out of hearts</h3><p>${S.gates} of ${S.level.n} gates cleared. Every miss above explained why; you've got this.</p><button class="dd-btn" id="ovGo">Try again ▶</button>`);$('ovGo').onclick=()=>startRun(false)}
+  ov(`${ART2('scene-endless')}<h3 id="ovT">${S.daily?'📅 Daily Run over':'⏱️ Run over'}</h3><p>Score <b>${sc}</b>${nb&&sc>0?' · 🎉 new best!':` · best ${Math.max(J.best,sc)}`}</p><p>${S.gates} gates · best streak ${S.bestStreak}</p>${runSummary()}${dl}<button class="dd-btn" id="ovGo">Run again ▶</button>${S.daily?'':dailyBtn()}`);
+  $('ovGo').onclick=()=>startRun(false);if($('ovDaily'))$('ovDaily').onclick=()=>startRun(true);wireSummary();renderToday();return}
+ ov(`<h3 id="ovT">💔 Out of hearts</h3><p>${S.gates} of ${S.level.n} gates cleared. Every miss above explained why; you've got this.</p>${runSummary()}<button class="dd-btn" id="ovGo">Try again ▶</button>`);$('ovGo').onclick=()=>startRun(false);wireSummary()}
 const ART2=id=>`<img class="scene" src="assets/${id}.webp" alt="" onerror="this.remove()">`;
 /* ---------- overlay ---------- */
 function ov(h){$('ovBox').innerHTML=h;$('ov').classList.remove('hidden');setTimeout(()=>$('ovBox').querySelector('.dd-btn')?.focus({preventScroll:true}),60)}
@@ -375,7 +413,7 @@ function showStart(){const l=S.level,m=S.mode;if(m==='check'){ovHide();return qu
  const goal=m==='learn'?`${l.n} gates. Fizz stops at each one, so take your time.`:m==='run'?`Clear <b>${l.n} gates</b> with 3 hearts. No crashes = 3 stars.`:`Gates of every kind, and the track keeps speeding up. 3 hearts. Best: <b>${J.best}</b>`;
  ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${POR('por-fizz','big')}${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button>${m==='endless'?dailyBtn():''}<p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or tap a side to change lanes · keyboard ← →${m==='learn'?'':' · ⚛ atoms buy ⏳🥽🧲 power-ups'}</p>`);
  $('ovGo').onclick=()=>startRun(false);if($('ovDaily'))$('ovDaily').onclick=()=>startRun(true)}
-function startRun(daily){ovHide();ac();reset();if(daily===true){S.daily=dayKey();S.RG=RR.rng(hashStr(S.daily+S.course))}S.phase='run';S.R=Math.random;buildPups();S.nextGateAt=S.mode==='learn'?10:16;$('stage').focus({preventScroll:true});goTop();panelIdle()}
+function startRun(daily){ovHide();ac();reset();S.prevBest=J.best;S.fix0=J.fixed;if(daily===true){S.daily=dayKey();S.RG=RR.rng(hashStr(S.daily+S.course))}S.phase='run';$('practice').classList.add('running');S.R=Math.random;buildPups();S.nextGateAt=S.mode==='learn'?10:16;$('stage').focus({preventScroll:true});goTop();if(window.ddView&&matchMedia('(orientation:landscape) and (max-height:500px)').matches)ddView.toQuestion(document.querySelector('.play'),{behavior:'auto'});panelIdle()}
 function setPause(p){S.paused=p;$('pauseBtn').setAttribute('aria-pressed',p);$('pauseBtn').textContent=p?'▶ Resume':'⏸ Pause'}
 function togglePause(){if(S.phase!=='run')return;setPause(!S.paused);if(S.paused)ov('<h3 id="ovT">⏸ Paused</h3><button class="dd-btn" id="ovGo">Resume ▶</button>'),$('ovGo').onclick=togglePause;else ovHide()}
 /* ================================ PANEL ================================ */
@@ -405,12 +443,16 @@ function learnGo(){const g=S.gate;if(!g||g.solved)return;const li=g.laneOf.index
  if(!S.missed){S.missed=true;track(false,slipOf(g,'wrong',li))}g.xLane.add(li);markChoices();sfx('bad');S.streak=0;hud();
  fbG('bad','🔎 '+l.why+` Try another lane.`+methodLink(g))}
 /* ---------- balance gate ---------- */
+let HOLD_T=0;
 function drawEq(){const g=S.gate;if(!g||g.kind!=='bal'||!$('eq'))return;const rx=g.rx,qz=S.phase==='quiz';let h='';
  rx.r.concat(rx.p).forEach((f,i)=>{if(i===rx.r.length)h+='<span class="op">→</span>';else if(i)h+='<span class="op">+</span>';
   const v=g.c[i];h+=`<button type="button" class="slot ${i===g.sel?'sel':''} ${v?'':'empty'}" data-i="${i}" aria-label="Coefficient for ${esc(f)}: ${v||(qz?'blank, counts as 1':'empty')}">${v||(qz?'':'?')}</button><button type="button" class="f" data-i="${i}" aria-label="${esc(f)}: tap to add 1, hold to take 1 away">${RR.sub(f)}</button>`});
- $('eq').innerHTML=h;$('eq').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{g.sel=+b.dataset.i;g.fresh=true;sfx('tap');drawEq()});
- $('eq').querySelectorAll('.f').forEach(b=>{let t=0,held=0;const i=+b.dataset.i;b.onpointerdown=()=>{held=0;clearTimeout(t);t=setTimeout(()=>{held=1;stepCoef(i,-1)},450)};
-  b.onpointerup=b.onpointercancel=b.onpointerleave=()=>clearTimeout(t);b.oncontextmenu=e=>e.preventDefault();b.onclick=()=>{if(held){held=0;return}stepCoef(i,1)}});
+ const ae=document.activeElement,fo=ae&&$('eq').contains(ae)?[ae.className.split(' ')[0],ae.dataset.i]:null;$('eq').innerHTML=h;if(fo){const n=$('eq').querySelector(`.${fo[0]}[data-i="${fo[1]}"]`);if(n)n.focus({preventScroll:true})}$('eq').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{g.sel=+b.dataset.i;g.fresh=true;sfx('tap');drawEq()});
+ $('eq').querySelectorAll('.f').forEach(b=>{let down=0,t=0;const i=+b.dataset.i;   /* hold = a press of 0.45 s or more, decided when the finger lifts (iPhone Safari may not run a timer during a touch) */
+  b.onpointerdown=()=>{down=performance.now();clearTimeout(t);t=setTimeout(()=>b.classList.add('held'),450)};
+  b.onpointerup=()=>{clearTimeout(t);b.classList.remove('held');if(!down)return;const d=performance.now()-down;down=0;HOLD_T=performance.now();stepCoef(i,d>=450?-1:1)};
+  b.onpointercancel=b.onpointerleave=()=>{down=0;clearTimeout(t);b.classList.remove('held')};b.oncontextmenu=e=>e.preventDefault();
+  b.onclick=()=>{if(performance.now()-HOLD_T<700)return;stepCoef(i,1)}});   /* a click with no pointer (keyboard Enter) adds 1 */   /* the click after a hold lands on the rebuilt button: skip it */
  const show=g.hint;$('counter').innerHTML=show?RR.countSides(rx,g.c.map(v=>v||(qz?1:0))).map(x=>`<span class="${x.L===x.R?'ok':''}">${x.e} ${x.L} | ${x.R}</span>`).join(''):'';}
 /* tap a formula: +1; hold it: −1 (in a Skill Check, 1 shows as a blank box) */
 function stepCoef(i,d){const g=S.gate;if(!g||g.kind!=='bal'||g.solved||!live())return;const v=Math.max(1,Math.min(30,(g.c[i]||1)+d));g.c[i]=S.phase==='quiz'&&v===1?null:v;g.sel=i;g.fresh=true;sfx('tap');drawEq()}
@@ -430,7 +472,8 @@ function hint(){const g=S.gate;if(!g||!live())return;S.hinted=true;if(S.quiz&&S.
  fbG('hint','💡 '+(g.clue||g.hint)+' <button type="button" class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan</button>')}
 /* ---------- after a gate ---------- */
 function panelGood(g){P().innerHTML=`<div class="ghead"><span class="gn">✅ ${g.name.replace(/^\S+ /,'')} cleared!</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}${g.note?'<br>'+g.note:''}</div>`}
-function panelNext(g){P().innerHTML=`<div class="ghead"><span class="gn">${POR('por-fizz-cheer')}✅ Through the gate</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}${g.note?'<br>'+g.note:''}</div>`}
+function panelNext(g){P().innerHTML=`<div class="ghead"><span class="gn">${POR('por-fizz-cheer')}✅ Through the gate</span></div><div class="fb good">${g.kind==='bal'?'Balanced: '+RR.eqTxt(g.rx,g.rx.coef):g.why}${g.note?'<br>'+g.note:''}</div>`+(S.waitNext?`<div class="acts"><button type="button" class="dd-btn" id="nextGate">${S.gates>=(S.level.n||1e9)?'Finish the lesson ✓':'Next gate ▶'}</button></div>`:'');
+ if(S.waitNext){const b=$('nextGate');b.onclick=()=>{S.waitNext=false;S.nextGateAt=Math.min(S.nextGateAt,S.dist+6);panelIdle();$('stage').focus({preventScroll:true})};b.focus({preventScroll:true})}}
 function panelCrash(g,why,li){let h='';
  if(g.kind==='bal'){const r=RR.gradeBal(g.rx,g.c.map(v=>v||0));h=`<b>${why==='timeout'&&!g.tries?'Knocked off! Time ran out before you locked it in.':'Knocked off! The equation was not balanced when Fizz reached the wall.'}</b>${r.ok?'':'<br>'+r.lines.join('<br>')}<br>Balanced: <b>${RR.eqTxt(g.rx,g.rx.coef)}</b>${r.tip?`<br><small>${r.tip}</small>`:''}`}
  else if(g.kind==='atoms'){const b=S.build;h=`<b>Knocked off! Not enough atoms to build ${g.label}.</b><br>${Object.entries(b.need).map(([e,n])=>`${e}: needed ${n}, you had ${b.have[e]||0}`).join('<br>')}<br><small>${g.clue||''}</small>`}
@@ -438,7 +481,7 @@ function panelCrash(g,why,li){let h='';
  else{const l=g.lanes[li];h=`<b>${l.t}</b>: ${l.why}<br>Right answer: <b>${g.lanes.find(x=>x.ok).t}</b>. ${g.why}`}
  const out=S.hearts<=0;
  P().innerHTML=`<div class="ghead"><span class="gn">${POR('por-fizz-oops')}💥 ${g.kind==='bal'||g.kind==='atoms'?'Knocked off!':'Crash!'} ${S.mode==='learn'?'':S.saved?'🥽 Goggles saved your heart':out?'No hearts left':'−1 ❤️'}</span></div><div class="fb bad">${h}${methodLink(g)} <button type="button" class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></div>
-  <div class="acts"><button type="button" class="dd-btn" id="keepBtn">${out?'See results →':'Keep running ▶'}</button></div>`;$('keepBtn').onclick=keepRunning;$('keepBtn').focus({preventScroll:true});
+  <div class="acts"><button type="button" class="dd-btn" id="keepBtn">${out?'See results →':'Keep running ▶'}</button></div>`;$('keepBtn').onclick=keepRunning;{const kb=$('keepBtn');kb.disabled=true;setTimeout(()=>{kb.disabled=false},900)}$('keepBtn').focus({preventScroll:true});
  sr('Crash. '+h);if(window.ddView&&phone())try{ddView.reveal($('keepBtn'),{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
 /* ================================ HUD ================================ */
 function setStat(id,v){const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}}
@@ -503,10 +546,9 @@ function road(){const hor=HOR(),ctx=cx,W=CW,z=zone(),T=TH[z];
   for(let l=0;l<3;l++){const dark=((k+Math.floor(S.dist/Tt))+l)%2===0;ctx.fillStyle=dark?T.floor[0]:T.floor[1];
    const xa0=px(l-.5,a),xb0=px(l+.5,a),xa1=px(l-.5,z1),xb1=px(l+.5,z1);ctx.beginPath();ctx.moveTo(xa0,y0);ctx.lineTo(xb0,y0);ctx.lineTo(xb1,y1);ctx.lineTo(xa1,y1);ctx.fill()}}
  /* lane lines and bench edges */
- if(z==='neon'){ctx.shadowColor=T.lane;ctx.shadowBlur=6}
- ctx.strokeStyle=T.lane;ctx.lineWidth=z==='neon'?2:1.5;for(const l of [.5,1.5]){ctx.beginPath();ctx.moveTo(px(l,ZMAX),hor);ctx.lineTo(px(l,-.9),CH);ctx.stroke()}
- if(z==='neon')ctx.shadowColor=T.edge;
- ctx.strokeStyle=T.edge;ctx.lineWidth=3;for(const l of [-.5,2.5]){ctx.beginPath();ctx.moveTo(px(l,ZMAX),hor);ctx.lineTo(px(l,-.9),CH);ctx.stroke()}ctx.shadowBlur=0;
+ const glow=z==='neon';   /* a wide faint stroke instead of shadowBlur: same look, ~half the cost on phones */
+ const lines=(ls,col,w)=>{ctx.strokeStyle=col;const pass=(lw,a)=>{ctx.globalAlpha=a;ctx.lineWidth=lw;ctx.beginPath();for(const l of ls){ctx.moveTo(px(l,ZMAX),hor);ctx.lineTo(px(l,-.9),CH)}ctx.stroke()};if(glow)pass(w*4,.22);pass(w,1);ctx.globalAlpha=1};
+ lines([.5,1.5],T.lane,glow?2:1.5);lines([-.5,2.5],T.edge,3);
  /* haze over the far track */
  const hz=ctx.createLinearGradient(0,hor,0,hor+(CH-hor)*.28);hz.addColorStop(0,`rgba(${T.haze},.9)`);hz.addColorStop(1,`rgba(${T.haze},0)`);ctx.fillStyle=hz;ctx.fillRect(0,hor,W,(CH-hor)*.28);
  /* zone props along the benches */
@@ -524,7 +566,7 @@ function deco(kind,x,y,s,v,n){const c=cx,h=CH*.16*s;if(h<2)return;if(kind==='gla
  else if(kind==='ions'){const ION=[['Na⁺','#a77be6'],['Cl⁻','#3fbf5f'],['Ag⁺','#9aa5ad'],['NO₃⁻','#ec4a40'],['K⁺','#a77be6'],['SO₄²⁻','#f5c84b']],[lab,col]=ION[n%ION.length],r=h*.24,bob=RM?0:Math.sin(t*2.5+n)*h*.08;
   c.fillStyle=col;c.globalAlpha=.9;c.beginPath();c.arc(0,-h*.35+bob,r,0,7);c.fill();c.globalAlpha=1;c.strokeStyle='#ffffff';c.lineWidth=Math.max(1,h*.03);c.stroke();
   if(r>6){c.fillStyle='#fff';c.font=`900 ${Math.round(r*(lab.length>3?.62:.8))}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(lab,0,-h*.35+bob)}}
- else if(kind==='neon'){const col=v%2?'#ff5fd2':'#45e0ff';c.shadowColor=col;c.shadowBlur=RM?0:8;c.strokeStyle=col;c.lineWidth=Math.max(1.5,h*.05);c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*1.1);c.stroke();c.beginPath();c.arc(0,-h*1.2,h*.1,0,7);c.stroke();c.shadowBlur=0}
+ else if(kind==='neon'){const col=v%2?'#ff5fd2':'#45e0ff';c.strokeStyle=col;const lw=Math.max(1.5,h*.05),sh=()=>{c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*1.1);c.moveTo(h*.1,-h*1.2);c.arc(0,-h*1.2,h*.1,0,7);c.stroke()};c.globalAlpha=.25;c.lineWidth=lw*3.5;sh();c.globalAlpha=1;c.lineWidth=lw;sh()}
  c.restore()}
 
 /* ===== Flame-test colors for Fizz, unlocked by badges ===== */
@@ -533,7 +575,8 @@ const SKINS=[['base','Lab green',null,['#7fe0b8','#3aa880'],'Fizz’s usual solu
  ['na','Sodium','bal',['#ffe36b','#f2a900'],'Sodium ions burn bright yellow-orange.'],
  ['k','Potassium','type',['#e6cfff','#a67de8'],'Potassium ions burn lilac (pale violet).'],
  ['ca','Calcium','fifty',['#ffad78','#e8590c'],'Calcium ions burn orange-red.'],
- ['cu','Copper','streak',['#66e3d4','#0f9b8e'],'Copper(II) ions burn blue-green.']];
+ ['cu','Copper','streak',['#66e3d4','#0f9b8e'],'Copper(II) ions burn blue-green.'],
+ ['ba','Barium','daily3',['#c8f56a','#6aa50f'],'Barium ions burn apple green.']];
 const skinOpen=sk=>!sk[2]||!!J.badges[sk[2]];
 function skin(){const sk=SKINS.find(x=>x[0]===ui.skin);return sk&&skinOpen(sk)?sk:SKINS[0]}
 function renderSkins(){const e=$('skins');if(!e)return;const cur=skin()[0];
@@ -799,7 +842,7 @@ function tickFx(dt){const G=S.gate,want=(G&&G.kind==='bal'&&G.solved&&!G.passed&
   if(S.streak>=5)emit(2,()=>({x:x+rnd(-h*.22,h*.22),y:YR()-rnd(0,h*.15),vx:rnd(-30,30),vy:rnd(-130,-50),g:-80,life:.5,col:skin()[0]==='base'?(Math.random()<.5?'#ffb347':'#ff6a3d'):skin()[3][Math.random()<.5?0:1],r:rnd(4,7),k:'fire'}));
   const m=mood();if(m==='😰'||m==='😓'){S.sweatT=(S.sweatT||0)-dt;if(S.sweatT<=0){S.sweatT=.3;emit(1,{x:x+rnd(-h*.15,h*.15),y:YR()-h*1.0,vx:rnd(-90,90),vy:rnd(-160,-90),life:.6,col:'#7fd6ff',r:3,k:'drop'})}}}}
 let lastT=0,visible=true;
-new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe($('stage'));
+new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(!visible&&S.phase==='run'&&!S.paused&&S.mode!=='learn'&&S.mode!=='check')togglePause()}).observe($('stage'));
 function loop(t){requestAnimationFrame(loop);if(document.hidden||!visible)return;const dt=Math.min(.05,(t-(lastT||t))/1000);lastT=t;
  step(dt);tickFx(dt);frame()}
 requestAnimationFrame(loop);
@@ -822,10 +865,12 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
  if(S.mode!=='learn'&&/^[cgm]$/i.test(k)){usePup({c:'cat',g:'gog',m:'mag'}[k.toLowerCase()]);return}
  if(k==='ArrowRight'||k==='d'||k==='D'){e.preventDefault();setLane(S.lane+1);return}
  if(!g)return;
+ if(k==='h'||k==='H'){hint();return}
  if(g.kind==='bal'){if(/^[0-9]$/.test(k)){e.preventDefault();padKey(k);return}if(k==='Backspace'){e.preventDefault();padKey('back');return}
-  if(k==='Tab'||k===' '){if(t==='BUTTON'&&k===' '&&e.target.id!=='stage')return;e.preventDefault();padKey('next');return}if(k==='Enter'&&t!=='BUTTON'){e.preventDefault();lockBal();return}}
+  if(k==='Tab'||k===' '){if(e.target.id!=='stage'&&(k==='Tab'||t==='BUTTON'))return;e.preventDefault();padKey('next');return}if(k==='Enter'&&t!=='BUTTON'){e.preventDefault();lockBal();return}}
  else{if(/^[1-3]$/.test(k)&&+k<=g.n){chooseLane(+k-1);return}if(k==='Enter'&&S.mode==='learn'&&t!=='BUTTON'){e.preventDefault();learnGo()}}});
 $('pauseBtn').onclick=togglePause;
+{const bb=$('bigBtn'),set=on=>{document.body.classList.toggle('big',on);bb.setAttribute('aria-pressed',on);bb.textContent=on?'⛶ Exit big screen':'⛶ Big screen'};set(params.has('big'));bb.onclick=()=>{set(!document.body.classList.contains('big'));goTop()}}
 S.chill=!!ui.chill;{const cb=$('chillBtn'),set=()=>{cb.setAttribute('aria-pressed',S.chill);cb.textContent=S.chill?'🐢 Chill speed: on':'🐢 Chill speed'};set();cb.onclick=()=>{S.chill=!S.chill;ui.chill=S.chill;saveUI();set();toast(S.chill?'Chill speed on: 1.5× the time at every gate (from the next gate).':'Chill speed off.')}}
 $('sndBtn').onclick=()=>{SND=!SND;ui.snd=SND;saveUI();$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound'};$('sndBtn').setAttribute('aria-pressed',SND);$('sndBtn').textContent=SND?'🔊 Sound':'🔇 Sound';
 /* ================================ VIDEO + REFERENCE ================================ */
@@ -870,8 +915,9 @@ function bossEnd(){S.bossOn=false;const won=S.bossShield<=0,pts=won?500:100;S.sc
 const dayKey=(d=new Date())=>d.toLocaleDateString('en-CA');
 const hashStr=t=>{let h=2166136261;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 function dailyBtn(){const d=J.daily||{},done=d.last===dayKey();return `<button type="button" class="dd-btn-quiet" id="ovDaily" style="margin-top:8px;width:100%">📅 Today’s Daily Run${done?` · best ${d.score}`:''}${d.streak&&(done||d.last===dayKey(new Date(Date.now()-864e5)))?` · 🔥 ${d.streak}-day streak`:''}</button>`}
-function dailyDone(sc){const d=J.daily||{},t=S.daily,yest=dayKey(new Date(Date.now()-864e5));if(d.last!==t){d.streak=d.last===yest?(d.streak||0)+1:1;d.last=t;d.score=0}d.score=Math.max(d.score||0,sc);J.daily=d;saveJ();badgeCheck();
- return `<p class="dnote">📅 Daily Run for ${t} (CHEM ${S.course}): everyone gets the same gates today. Today’s best <b>${d.score}</b> · 🔥 ${d.streak}-day streak</p>`}
+function dailyCredit(sc){const d=J.daily||{},t=S.daily,yest=dayKey(new Date(Date.now()-864e5));if(d.last!==t){d.streak=d.last===yest?(d.streak||0)+1:1;d.last=t;d.score=0;d.first=null}d.score=Math.max(d.score||0,sc);J.daily=d;return d}
+function dailyDone(sc){const d=dailyCredit(sc),t=S.daily;if(d.first==null)d.first=sc;saveJ();badgeCheck();
+ return `<p class="dnote">📅 Daily Run for ${t} (CHEM ${S.course}): everyone gets the same gates today. First try today <b>${d.first}</b> · today’s best <b>${d.score}</b> · 🔥 ${d.streak}-day streak</p>`}
 
 /* ================================ 📝 SKILL CHECK + 🔁 FIX-IT ================================
    No track, no timer: 10 test-style questions (RR.skillSet). Only the first try counts.
@@ -885,6 +931,12 @@ function mistResult(k,ok){const m=J.mist.find(x=>x.k===k);if(!m)return;if(ok){m.
 /* the first time it comes back it is the same question; after that, a new one with the same trap */
 function backQ(m){const o={course:S.course},g=(m.box?RR.likeGate(m.kind,m.key,Math.random,o):null)||RR.fromKey(m.kind,m.key,Math.random,o);
  if(!g){J.mist=J.mist.filter(x=>x!==m);saveJ();return null}return {g,mk:m.k}}
+/* "what you learned this run": first-try count per gate kind + the lesson for the weakest one */
+function runSummary(){const L=(S.log||[]).filter(x=>KIND_T[x.kind]);if(!L.length)return'';const by={};L.forEach(x=>{const b=by[x.kind]=by[x.kind]||{n:0,ok:0,g:x.g};b.n++;if(x.ok)b.ok++;else b.g=x.g});
+ const ks=Object.keys(by),weak=ks.filter(k=>by[k].ok<by[k].n).sort((a,b)=>by[a].ok/by[a].n-by[b].ok/by[b].n)[0],fixed=J.fixed-(S.fix0||0),saved=L.filter(x=>!x.ok).length;
+ let li=-1;try{if(weak)li=LESSON_FOR(by[weak].g)}catch(e){}const les=li>=0&&RR.LEARN[li];
+ return `<div class="rsum"><p class="ovk">This run</p><div class="rk">${ks.map(k=>`<span class="${by[k].ok===by[k].n?'ok':''}">${KIND_T[k]} <b>${by[k].ok}/${by[k].n}</b></span>`).join('')}</div><p class="rnote">${saved?`🔁 ${saved} miss${saved===1?'':'es'} saved to fix later.`:'✨ Every gate right on the first try.'}${fixed>0?` ✅ ${fixed} old mistake${fixed===1?'':'s'} fixed for good.`:''}</p>${les?`<button type="button" class="dd-btn-quiet" id="ovLesson">🎓 Practice: ${esc(les.t)}</button>`:''}</div>`}
+function wireSummary(){const b=$('ovLesson');if(!b)return;b.onclick=()=>{const g=(S.log||[]).filter(x=>!x.ok&&KIND_T[x.kind]);let li=0;try{li=LESSON_FOR(g[g.length-1].g)}catch(e){}S.mode='learn';ui.mode='learn';saveUI();buildModes();pickLevel(li)}}
 const KIND_T={bal:'Balance it',type:'Reaction type',prod:'Predict the product',act:'Activity series',sol:'Solubility',net:'Net ionic'};
 const LESSON_FOR=g=>g.kind==='bal'?(g.rx.t==='cb'?2:RR.POLY.slice(0,11).some(u=>g.rx.r.some(f=>RR.unitsIn(f,u))&&g.rx.p.some(f=>RR.unitsIn(f,u)))?1:0):{type:3,prod:4,act:5,sol:6,net:7}[g.kind];
 function quizIntro(){S.quiz=null;S.gate=null;S.phase='idle';const due=dueMist().length,n=J.mist.length;
@@ -953,7 +1005,7 @@ function quizKey(e,k,t){const Q=S.quiz;if(!Q)return;const q=Q.qs[Q.i],g=q&&q.g;i
 
 /* ================================ START ================================ */
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
-{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ();buildLevels()}}
+{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();delete ui.skin;delete ui.seenAtoms;ui.lv={};saveUI();$('resetBtn').textContent='Reset progress';renderJ();buildModes();pickLevel(0);renderToday()}}
 if(!phone()){$('journey').open=true;$('refPanel').open=true}
 const qc=params.get('course'),qm=params.get('mode'),ql=+params.get('level');
 if(COURSES.includes(qc))S.course=qc;if(MODES.some(m=>m.id===qm))S.mode=qm;

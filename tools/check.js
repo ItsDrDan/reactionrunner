@@ -232,6 +232,11 @@ for (const f of RR.BUILD) { try { RR.atoms(f); } catch (e) { bad('atom gate targ
     if (!html.includes(s)) bad('index.html is missing ' + s);
   /* lane-gate hint text must survive spawnGate (v1.0–1.3 showed "💡 false") */
   if (!html.includes("if(typeof g.hint==='string')g.clue=g.hint;") || !html.includes("'💡 '+(g.clue||g.hint)")) bad('lane-gate hint text is not kept in g.clue');
+  /* v1.6 review fixes stay in */
+  if (/onerror="[^"]*JSON\.stringify/.test(html)) bad('an onerror attribute uses JSON.stringify (double quotes end the attribute: syntax error on load)');
+  if (!html.includes('stepCoef(i,d>=450?-1:1)')) bad('hold-to-subtract must be decided on pointerup (iPhone Safari skips the hold timer)');
+  if (!html.includes("performance.now()-(S.crashT||0)<900")) bad('crash explanation lost its 0.9 s guard against a Lock tap');
+  ['runSummary()','renderMastery()','renderToday()','id="bigBtn"'].forEach(k => { if (!html.includes(k)) bad('missing ' + k); });
   /* zones and flame-test colors point at real levels and badges */
   { const zm = html.match(/const ZONE=(\{[^}]*\})/), th = html.match(/const TH=\{([\s\S]*?)\};/);
     const zones = th ? [...th[1].matchAll(/^ (\w+):\{name/gm)].map(m => m[1]) : [];
