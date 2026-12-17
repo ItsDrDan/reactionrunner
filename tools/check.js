@@ -229,7 +229,17 @@ for (const f of RR.BUILD) { try { RR.atoms(f); } catch (e) { bad('atom gate targ
 /* the page wires it up */
 { const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   for (const s of ["id:'check'", 'function quizStart(', 'function saveMistake(', 'function mistResult(', "['check',", "['fix',", 'Skill Check (10 test-style questions'])
-    if (!html.includes(s)) bad('index.html is missing ' + s); }
+    if (!html.includes(s)) bad('index.html is missing ' + s);
+  /* lane-gate hint text must survive spawnGate (v1.0–1.3 showed "💡 false") */
+  if (!html.includes("if(typeof g.hint==='string')g.clue=g.hint;") || !html.includes("'💡 '+(g.clue||g.hint)")) bad('lane-gate hint text is not kept in g.clue');
+  /* every atom-gate target has a tray model with the right atoms */
+  const i = html.indexOf('const MOL='), j = html.indexOf('};', i) + 2;
+  if (i < 0) bad('index.html has no MOL tray models');
+  else { const MOL = Function(html.slice(i, j).replace('const MOL=', 'return ').replace(/;$/, ''))();
+    for (const f of RR.BUILD) { const m = MOL[f]; if (!m) { bad('no tray model for ' + f); continue; }
+      const want = RR.atoms(f), got = {}; m[0].forEach(([e]) => got[e] = (got[e] || 0) + 1);
+      if (JSON.stringify(Object.entries(want).sort()) !== JSON.stringify(Object.entries(got).sort())) bad(`tray model for ${f} has ${JSON.stringify(got)}`);
+      m[1].forEach(([x, y]) => { if (!m[0][x] || !m[0][y]) bad('tray model bond out of range: ' + f); }); } } }
 
 console.log(fails ? `\n✗ ${fails} problem(s), ${warns} warning(s)` : `\n✓ All checks passed (${warns} warning(s))`);
 process.exit(fails ? 1 : 0);
