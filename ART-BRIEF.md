@@ -1,6 +1,6 @@
 # Reaction Runner! art brief
 
-**Status (2026-12-16): 30 of 40 pictures made in ChatGPT and wired in (v1.1).** Still to make: 9 badges (`ach-school`, `ach-stars`, `ach-fifty`, `ach-streak`, `ach-allrun`, `ach-endless`, `ach-score`, and v1.2's `ach-check`, `ach-fix`) and v1.2's `mode-check` tile; ChatGPT's daily image limit ran out. Until they exist those badges show their emoji. The prompts are in ART-PROMPTS.md (numbers 31–37). Source PNGs stay out of git (art-src/ is ignored).
+**Status (2026-12-17): all 40 pictures made in ChatGPT and wired in (30 in v1.1, the last 10 in v1.7.1: `ach-school`, `ach-stars`, `ach-fifty`, `ach-streak`, `ach-allrun`, `ach-endless`, `ach-score`, `ach-check`, `ach-fix` and the `mode-check` tile).** Badges added later without a prompt here (v1.6's `daily3`, `daily7`, v1.6.1's `lvl5`, `lvl10`) still show their emoji. The prompts are in ART-PROMPTS.md. Source PNGs stay out of git (art-src/ is ignored).
 
 **37 pictures in all:**
 - A. Logo and share picture: 2
