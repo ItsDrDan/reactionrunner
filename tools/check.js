@@ -236,6 +236,8 @@ for (const f of RR.BUILD) { try { RR.atoms(f); } catch (e) { bad('atom gate targ
   if (/onerror="[^"]*JSON\.stringify/.test(html)) bad('an onerror attribute uses JSON.stringify (double quotes end the attribute: syntax error on load)');
   if (!html.includes('stepCoef(i,d>=450?-1:1)')) bad('hold-to-subtract must be decided on pointerup (iPhone Safari skips the hold timer)');
   if (!html.includes("performance.now()-(S.crashT||0)<900")) bad('crash explanation lost its 0.9 s guard against a Lock tap');
+  if (/px system-ui,sans-serif`/.test(html.split('<script>').slice(1).join(''))) bad('canvas words should use FF (the page font); system-ui stays only for emoji/symbol glyphs');
+  if (!html.includes('BALLC.get(key)') || !html.includes('function w100(')) bad('atom sprite cache or text-width cache is missing');
   ['runSummary()','renderMastery()','renderToday()','id="bigBtn"'].forEach(k => { if (!html.includes(k)) bad('missing ' + k); });
   /* zones and flame-test colors point at real levels and badges */
   { const zm = html.match(/const ZONE=(\{[^}]*\})/), th = html.match(/const TH=\{([\s\S]*?)\};/);

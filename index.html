@@ -62,7 +62,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .toprow h2{margin:0;font-size:24px;font-weight:900;flex:1 1 auto;line-height:1.15}.toprow h2 small{display:block;font-size:13px;color:var(--muted);font-weight:700}
 .lvrow{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 8px;scrollbar-width:thin}
 .lv{flex:0 0 auto;min-width:44px;min-height:44px;padding:4px 10px;border-radius:12px;border:2px solid #d5dce2;background:#fff;font-weight:900;cursor:pointer;line-height:1.1;font-size:14px}
-.lv small{display:block;font-size:10.5px;color:#c99a1e;letter-spacing:1px}.lv.on{border-color:#2f8fd0;background:#eaf5fd}.lv.lock{opacity:.45}
+.lv small{display:block;font-size:10.5px;color:#8a6a10;letter-spacing:1px}.lv.on{border-color:#2f8fd0;background:#eaf5fd}.lv.lock{opacity:.45}
 .hud{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;margin-bottom:8px}
 .stat{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:4px 8px;border-radius:12px;line-height:1.05;flex:1}
 .stat b{font-size:20px;font-weight:900}.stat small{font-size:11px;font-weight:800;color:#4c5a65}
@@ -72,7 +72,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .stage{position:relative;border-radius:18px;overflow:hidden;background:#cfe6f5;height:clamp(230px,44vh,420px);touch-action:none;-webkit-user-select:none;user-select:none;outline:none}
 .stage:focus-visible{box-shadow:0 0 0 4px #2f8fd0}
 .stage canvas{display:block;width:100%;height:100%}
-.ov{position:absolute;inset:0;display:grid;place-items:center;background:#16263066;padding:12px;z-index:3;border-radius:18px}
+.ov.solid{background:#162630}.ov{position:absolute;inset:0;display:grid;place-items:center;background:#16263066;padding:12px;z-index:3;border-radius:18px}
 .ov .box{background:#fffefa;border-radius:18px;padding:16px 18px;max-width:440px;width:100%;max-height:100%;overflow:auto;box-shadow:0 10px 30px #0004;text-align:center}
 .ov h3{margin:0 0 6px;font-size:21px}.ov p{margin:6px 0;font-size:15px}.ov .stars{font-size:30px;letter-spacing:4px}
 .ov .scene{display:block;width:calc(100% + 36px);margin:-16px -18px 8px;max-height:150px;object-fit:cover;border-radius:18px 18px 0 0}
@@ -208,7 +208,7 @@ body.big .play{grid-template-columns:minmax(0,1.6fr) minmax(380px,1fr)}
  <div class="hud" id="hud"><span class="stat s1"><b id="hScore">0</b><small>⭐ Score</small></span><span class="stat s2"><b id="hGates">0</b><small id="hGatesL">🚪 Gates</small></span><span class="stat s4"><b id="hHearts">❤️❤️❤️</b><small>Hearts</small></span><span class="stat s3"><b id="hStreak">0</b><small>🔥 Streak</small></span></div>
  <div class="pups hidden" id="pups" role="group" aria-label="Power-ups"></div>
  <div class="play">
-  <div class="stage" id="stage" tabindex="0" aria-label="Running track. Swipe, tap a side, or use the left and right arrow keys to change lanes."><canvas id="cv"></canvas></div>
+  <div class="stage" id="stage" tabindex="0" aria-label="Running track. Swipe, tap a side, or use the left and right arrow keys to change lanes. Runner School and the Skill Check have no timer."><canvas id="cv"></canvas></div>
   <div class="panel" id="panel"></div>
   <div class="ov hidden" id="ov" role="dialog" aria-modal="false" aria-labelledby="ovT"><div class="box" id="ovBox"></div></div>
  </div>
@@ -239,7 +239,7 @@ const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in orde
  ['#panel','Each gate’s question shows here. Balance gates: tap a formula to add 1 (hold it to take 1 away), then Lock it ✓. Lane gates: tap an answer to run into its lane. ⚛️ Atom gates: run over exactly the atom balls the sign needs (they fly into the build tray at the top). In Run Levels (from level 3) and every 10 gates in the Endless Run, a 👑 boss wall asks 3 steps on one reaction.'],
  ['#pups','Plain atoms you grab (and +2 for every gate right on the first try) buy power-ups: ⏳ Catalyst slows the next gate, 🥽 Goggles block one knock-off, 🧲 Magnet pulls in atoms. Keys C, G, M.'],
  ['#chillBtn','🐢 Chill speed gives you 1.5 times as long at every gate. ⛶ Big screen fills a projector with the track and the question.'],
- ['#hud','Score, gates cleared, hearts and your streak.'],['#journey','Your XP, badges and 📈 mastery for each gate kind (first try, your last 20). Badges unlock flame-test colors for Fizz: lithium red, sodium yellow, potassium lilac, calcium orange, copper blue-green, and barium green for a 3-day Daily Run streak. After you play, a 📅 Today row at the top shows your Daily Run, mistakes ready to fix and what to work on.']];
+ ['#hud','Score, gates cleared, hearts and your streak.'],['#journey','Your XP, badges and 📈 mastery for each gate kind (first try, your last 20). Badges unlock flame-test colors for Fizz: lithium red, sodium yellow, potassium lilac, calcium orange, copper blue-green, and barium green for a 3-day Daily Run streak, strontium crimson at Level 5 and cesium blue-violet at Level 10. After you play, a 📅 Today row at the top shows your Daily Run, mistakes ready to fix and what to work on.']];
 
 /* ================================ ENGINE ================================ */
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -269,6 +269,7 @@ const BADGES=[['first','🏁 First Gate','Clear a gate',j=>j.gates>=1],['ten','�
  ['bal','⚖️ Balancer','20 balance gates first try',j=>j.bal>=20],['type','🔀 Type Spotter','20 type gates first try',j=>j.type>=20],['prod','🧪 Product Pro','15 product gates first try',j=>j.prod>=15],
  ['act','🪜 Ladder Climber','15 activity gates first try',j=>j.act>=15],['sol','💧 Green Sheet Guru','15 solubility gates first try',j=>j.sol>=15],['net','🧩 Spectator Spotter','10 net ionic gates first try',j=>j.net>=10],
  ['daily3','📅 Three-Day Streak','Daily Run 3 days in a row',j=>(j.daily&&j.daily.streak||0)>=3],['daily7','📅 Week Streak','Daily Run 7 days in a row',j=>(j.daily&&j.daily.streak||0)>=7],
+ ['lvl5','⭐ Level 5','Reach Level 5 (400 XP)',j=>j.xp>=400],['lvl10','🌟 Level 10','Reach Level 10 (900 XP)',j=>j.xp>=900],
  ['school','🎓 Graduate','Finish Runner School',j=>RR.LEARN.every(l=>j.learn[l.id])],['stars','⭐ Three Stars','3 stars on a level',j=>Object.values(j.run).some(s=>s>=3)],
  ['allrun','🏆 Track Star','Clear all '+RR.RUN.length+' levels',j=>RR.RUN.every(l=>j.run[l.id])],['streak','🔥 On Fire','10 gates in a row',j=>j.streak>=10],
  ['endless','⏱️ Marathon','25 gates in one Endless Run',j=>j.bestGates>=25],['score','💎 High Scorer','5000 in the Endless Run',j=>j.best>=5000],
@@ -289,7 +290,7 @@ let J_SIG='';
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
  renderMastery();const sig=Object.keys(J.badges).join()+'|'+(ui.skin||'');if(sig===J_SIG)return;J_SIG=sig;renderSkins();$('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${ART('ach-'+id)}<div><b>${t}</b>${d}</div></div>`).join('')}
 function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;const sk=SKINS.find(x=>x[2]===id);toast('Badge earned: '+t+(sk?` · 🔥 New Fizz color: ${sk[1]}`:''))}});saveJ();renderJ()}
-function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;if(Math.floor(J.xp/100)>before)toast('Level up!')}
+function xp(n){const before=Math.floor(J.xp/100);J.xp+=n;const now=Math.floor(J.xp/100);if(now>before)toast(`⬆️ Level ${now+1}!`+((now+1)%5===0?' A new Fizz flame color may be waiting in the Chemistry Journey.':''))}
 /* ---------- stats (track.js): one ddTrack per gate ---------- */
 function track(ok,slip){try{const g=S.gate;if(!g||g.logged)return;g.logged=1;if(S.log&&S.mode!=='check')S.log.push({kind:g.kind,ok:!!ok,g});if(KIND_T[g.kind]&&S.mode!=='learn'){const w=(J.ks=J.ks||{})[g.kind]=(J.ks[g.kind]||'')+(ok?'1':'0');J.ks[g.kind]=w.slice(-20)}if(!ok&&S.mode!=='check'){if(g.mk)mistResult(g.mk,false);else saveMistake(g,slip||'other')}if(window.ddTrack)ddTrack({game:GAME_ID,course:S.course,mode:MODES.find(m=>m.id===S.mode).title,topic:g.topic,correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-g.t0)/1000)})}catch(e){}}
 
@@ -378,7 +379,7 @@ function gateOk(){const g=S.gate,first=!S.missed;if(g.kind==='bal')S.poseHold=.4
  const left=g.kind==='bal'&&g.lockDist!=null?Math.max(0,(g.at-g.lockDist)/Math.max(1,baseSpeed())):0;
  let pts=100+Math.round(Math.min(g.T,left)*10);if(g.kind==='atoms'){if(S.build.extra){pts=50;S.trip=1.2;floatTxt('Heavy!',S.lane,'#c0392b')}else pts+=60}if(S.hinted)pts=Math.round(pts/2);pts=Math.round(pts*(1+Math.min(S.streak,10)*.1));
  S.score+=pts;S.gates++;if(first){S.streak++;S.cleanGates++;J.correct++;J[g.kind]=(J[g.kind]||0)+1}else S.streak=0;S.bestStreak=Math.max(S.bestStreak,S.streak);J.streak=Math.max(J.streak,S.streak);J.gates++;
- xp(first&&!S.hinted?10:4);track(first);floatTxt('+'+pts,S.lane,'#b8860b');if(first){S.bank+=2;hudBank()}if(g.mk&&first)mistResult(g.mk,true);
+ xp(first&&!S.hinted?10:4);track(first);floatTxt('+'+pts,S.lane,'#b8860b');if(first){S.bank+=2;hudBank()}if(g.mk&&first&&!S.hinted)mistResult(g.mk,true);   /* a pass with the hint showing doesn't move the mistake on */
  if(g.boss){if(first){S.bossShield--;const gx=px(-.5,0)+(px(2.5,0)-px(-.5,0))*.78,gy=YR()-CH*(g.kind==='bal'?.52:.42)*1.14;emit(16,()=>({x:gx,y:Math.max(12,gy),vx:rnd(-200,200),vy:rnd(-220,40),life:rnd(.6,1),col:Math.random()<.5?'#ff7ad9':'#c9b6ff',r:rnd(3,6),k:'shard'}))}if(g.boss===3)bossEnd()}
  if(S.mode==='learn')S.waitNext=true;
  if(S.mode!=='learn'&&first)panelGood(g);else panelNext(g);
@@ -398,24 +399,24 @@ function levelDone(){S.phase='done';$('practice').classList.remove('running');sf
  const st=RR.starsFor(S.crashes),old=J.run[l.id]||0;J.run[l.id]=Math.max(old,st);xp(15+st*5);badgeCheck();if(window.ddParty)ddParty.big();confetti();
  const nx=RR.RUN[S.lv+1];
  ov(`${ART2('scene-run')}<h3 id="ovT">🏁 ${esc(l.t)} cleared!</h3><div class="stars" aria-label="${st} stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>Score <b>${Math.round(S.score)}</b> · ${S.crashes} crash${S.crashes===1?'':'es'}${st<3?' · no crashes = 3 stars':''}</p>${runSummary()}`+(nx?`<button class="dd-btn" id="ovGo">Next level: ${esc(nx.t)} →</button>`:`<p>All ${RR.RUN.length} levels done! Now try the <b>Endless Run</b>.</p><button class="dd-btn" id="ovGo">Go to the Endless Run →</button>`)+`<button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">↻ Try for ${st<3?'3 stars':'a better score'}</button>`);
- $('ovGo').onclick=()=>{if(nx)pickLevel(S.lv+1);else{S.mode='endless';ui.mode='endless';saveUI();buildModes();pickLevel(0)}};$('ovAgain').onclick=()=>pickLevel(S.lv);wireSummary();buildLevels()}
+ $('ovGo').onclick=()=>{if(nx)pickLevel(S.lv+1);else{S.mode='endless';ui.mode='endless';saveUI();buildModes();pickLevel(0)}};$('ovAgain').onclick=()=>pickLevel(S.lv);wireSummary();buildModes();buildLevels()}
 function runOver(){S.phase='done';$('practice').classList.remove('running');const sc=Math.round(S.score);
  if(S.mode==='endless'){const nb=sc>(S.prevBest||0);J.best=Math.max(J.best,sc);J.bestGates=Math.max(J.bestGates,S.gates);xp(Math.min(40,S.gates*2));badgeCheck();if(nb&&sc>0){if(window.ddParty)ddParty.big();confetti()}
   const dl=S.daily?dailyDone(sc):'';
   ov(`${ART2('scene-endless')}<h3 id="ovT">${S.daily?'📅 Daily Run over':'⏱️ Run over'}</h3><p>Score <b>${sc}</b>${nb&&sc>0?' · 🎉 new best!':` · best ${Math.max(J.best,sc)}`}</p><p>${S.gates} gates · best streak ${S.bestStreak}</p>${runSummary()}${dl}<button class="dd-btn" id="ovGo">Run again ▶</button>${S.daily?'':dailyBtn()}`);
-  $('ovGo').onclick=()=>startRun(false);if($('ovDaily'))$('ovDaily').onclick=()=>startRun(true);wireSummary();renderToday();return}
+  $('ovGo').onclick=()=>startRun(false);if($('ovDaily'))$('ovDaily').onclick=()=>startRun(true);wireSummary();buildModes();return}
  ov(`<h3 id="ovT">💔 Out of hearts</h3><p>${S.gates} of ${S.level.n} gates cleared. Every miss above explained why; you've got this.</p>${runSummary()}<button class="dd-btn" id="ovGo">Try again ▶</button>`);$('ovGo').onclick=()=>startRun(false);wireSummary()}
 const ART2=id=>`<img class="scene" src="assets/${id}.webp" alt="" onerror="this.remove()">`;
 /* ---------- overlay ---------- */
 function ov(h){$('ovBox').innerHTML=h;$('ov').classList.remove('hidden');setTimeout(()=>$('ovBox').querySelector('.dd-btn')?.focus({preventScroll:true}),60)}
-function ovHide(){$('ov').classList.add('hidden')}
+function ovHide(){$('ov').classList.add('hidden');$('ov').classList.remove('solid')}
 function showStart(){const l=S.level,m=S.mode;if(m==='check'){ovHide();return quizIntro()}
  const goal=m==='learn'?`${l.n} gates. Fizz stops at each one, so take your time.`:m==='run'?`Clear <b>${l.n} gates</b> with 3 hearts. No crashes = 3 stars.`:`Gates of every kind, and the track keeps speeding up. 3 hearts. Best: <b>${J.best}</b>`;
  ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${POR('por-fizz','big')}${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button>${m==='endless'?dailyBtn():''}<p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or tap a side to change lanes · keyboard ← →${m==='learn'?'':' · ⚛ atoms buy ⏳🥽🧲 power-ups'}</p>`);
  $('ovGo').onclick=()=>startRun(false);if($('ovDaily'))$('ovDaily').onclick=()=>startRun(true)}
 function startRun(daily){ovHide();ac();reset();S.prevBest=J.best;S.fix0=J.fixed;if(daily===true){S.daily=dayKey();S.RG=RR.rng(hashStr(S.daily+S.course))}S.phase='run';$('practice').classList.add('running');S.R=Math.random;buildPups();S.nextGateAt=S.mode==='learn'?10:16;$('stage').focus({preventScroll:true});goTop();if(window.ddView&&matchMedia('(orientation:landscape) and (max-height:500px)').matches)ddView.toQuestion(document.querySelector('.play'),{behavior:'auto'});panelIdle()}
 function setPause(p){S.paused=p;$('pauseBtn').setAttribute('aria-pressed',p);$('pauseBtn').textContent=p?'▶ Resume':'⏸ Pause'}
-function togglePause(){if(S.phase!=='run')return;setPause(!S.paused);if(S.paused)ov('<h3 id="ovT">⏸ Paused</h3><button class="dd-btn" id="ovGo">Resume ▶</button>'),$('ovGo').onclick=togglePause;else ovHide()}
+function togglePause(){if(S.phase!=='run')return;setPause(!S.paused);if(S.paused)$('ov').classList.add('solid'),ov('<h3 id="ovT">⏸ Paused</h3><button class="dd-btn" id="ovGo">Resume ▶</button>'),$('ovGo').onclick=togglePause;else ovHide()}
 /* ================================ PANEL ================================ */
 const P=()=>$('panel'),LC=['var(--lA)','var(--lB)','var(--lC)'],LN=['Left','Middle','Right'];
 function panelIdle(){if(S.mode==='check')return;if(S.phase==='ready'||S.phase==='idle'){P().innerHTML=`<div class="gprompt">Gates show up here: balance the equation, or tap an answer to run into its lane.</div>`;return}
@@ -490,6 +491,9 @@ function hud(){hudScore();setStat('hGates',S.bossOn?`👑 ${3-S.bossQ.length}/3`
  $('hHearts').textContent=S.mode==='learn'?'∞':'❤️'.repeat(Math.max(0,S.hearts))+'🤍'.repeat(Math.max(0,3-Math.max(0,S.hearts)))}
 /* ================================ CANVAS ================================ */
 const cv=$('cv'),cx=cv.getContext('2d');let CW=300,CH=200,DPR=1;
+/* canvas text uses the page's own font once it has loaded; text sizes and atom sprites are cached per font */
+let FF='system-ui,sans-serif';const TXC=new Map(),BALLC=new Map();
+function setFF(){const f=getComputedStyle(document.body).fontFamily;if(f&&f!==FF){FF=f;TXC.clear();BALLC.clear()}}setFF();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setFF);
 function fit(){const r=$('stage').getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);CW=Math.max(200,r.width);CH=Math.max(150,r.height);cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);cx.setTransform(DPR,0,0,DPR,0,0)}
 new ResizeObserver(()=>fit()).observe($('stage'));fit();
 const HOR=()=>CH*.2,YR=()=>CH*.9;
@@ -531,7 +535,7 @@ function backWall(z,W,H){const key=z+'|'+Math.round(W)+'|'+Math.round(H)+'|'+DPR
   c.strokeStyle='#c0392b';c.lineWidth=3;for(const x of [BW*.25,BW*.75]){c.beginPath();c.moveTo(x,H*.95);c.lineTo(x,H*.15);c.stroke()}c.lineWidth=1.5;c.beginPath();c.moveTo(0,H*.55);c.quadraticCurveTo(BW*.25,H*.1,BW*.5,H*.6);c.quadraticCurveTo(BW*.75,H*.1,BW,H*.55);c.stroke()}
  if(z==='neon'){c.fillStyle='#ffffff';for(let i=0;i<40;i++){c.globalAlpha=.4+R()*.6;c.fillRect(R()*BW,R()*H*.8,1.5,1.5)}c.globalAlpha=1;
   const tube=(x,y,w,h,col)=>{c.shadowColor=col;c.shadowBlur=8;c.strokeStyle=col;c.lineWidth=2.5;c.strokeRect(x,y,w,h);c.shadowBlur=0};tube(BW*.08,H*.3,BW*.14,H*.4,'#ff5fd2');tube(BW*.78,H*.25,BW*.12,H*.5,'#45e0ff');
-  c.shadowColor='#45e0ff';c.shadowBlur=10;c.fillStyle='#bff6ff';c.font=`900 ${H*.26}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('⚗ REACT',BW*.5,H*.5);c.shadowBlur=0}
+  c.shadowColor='#45e0ff';c.shadowBlur=10;c.fillStyle='#bff6ff';c.font=`900 ${H*.26}px ${FF}`;c.textAlign='center';c.textBaseline='middle';c.fillText('⚗ REACT',BW*.5,H*.5);c.shadowBlur=0}
  return BG[key]=cv2}
 function road(){const hor=HOR(),ctx=cx,W=CW,z=zone(),T=TH[z];
  /* back wall: drawn once per zone and size, slides a little with Fizz's lane */
@@ -565,7 +569,7 @@ function deco(kind,x,y,s,v,n){const c=cx,h=CH*.16*s;if(h<2)return;if(kind==='gla
   c.fillStyle='#fff8d6';c.beginPath();c.arc(0,-h*1.32,h*.07,0,7);c.fill();c.fillStyle='#fff3b033';c.beginPath();c.ellipse(0,0,h*.4,h*.07,0,0,7);c.fill()}
  else if(kind==='ions'){const ION=[['Na⁺','#a77be6'],['Cl⁻','#3fbf5f'],['Ag⁺','#9aa5ad'],['NO₃⁻','#ec4a40'],['K⁺','#a77be6'],['SO₄²⁻','#f5c84b']],[lab,col]=ION[n%ION.length],r=h*.24,bob=RM?0:Math.sin(t*2.5+n)*h*.08;
   c.fillStyle=col;c.globalAlpha=.9;c.beginPath();c.arc(0,-h*.35+bob,r,0,7);c.fill();c.globalAlpha=1;c.strokeStyle='#ffffff';c.lineWidth=Math.max(1,h*.03);c.stroke();
-  if(r>6){c.fillStyle='#fff';c.font=`900 ${Math.round(r*(lab.length>3?.62:.8))}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(lab,0,-h*.35+bob)}}
+  if(r>6){c.fillStyle='#fff';c.font=`900 ${Math.round(r*(lab.length>3?.62:.8))}px ${FF}`;c.textAlign='center';c.textBaseline='middle';c.fillText(lab,0,-h*.35+bob)}}
  else if(kind==='neon'){const col=v%2?'#ff5fd2':'#45e0ff';c.strokeStyle=col;const lw=Math.max(1.5,h*.05),sh=()=>{c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*1.1);c.moveTo(h*.1,-h*1.2);c.arc(0,-h*1.2,h*.1,0,7);c.stroke()};c.globalAlpha=.25;c.lineWidth=lw*3.5;sh();c.globalAlpha=1;c.lineWidth=lw;sh()}
  c.restore()}
 
@@ -576,7 +580,9 @@ const SKINS=[['base','Lab green',null,['#7fe0b8','#3aa880'],'Fizz’s usual solu
  ['k','Potassium','type',['#e6cfff','#a67de8'],'Potassium ions burn lilac (pale violet).'],
  ['ca','Calcium','fifty',['#ffad78','#e8590c'],'Calcium ions burn orange-red.'],
  ['cu','Copper','streak',['#66e3d4','#0f9b8e'],'Copper(II) ions burn blue-green.'],
- ['ba','Barium','daily3',['#c8f56a','#6aa50f'],'Barium ions burn apple green.']];
+ ['ba','Barium','daily3',['#c8f56a','#6aa50f'],'Barium ions burn apple green.'],
+ ['sr','Strontium','lvl5',['#ff5a6e','#b0102a'],'Strontium ions burn deep crimson (the red in fireworks).'],
+ ['cs','Cesium','lvl10',['#b9a6ff','#5a3fd6'],'Cesium ions burn blue-violet.']];
 const skinOpen=sk=>!sk[2]||!!J.badges[sk[2]];
 function skin(){const sk=SKINS.find(x=>x[0]===ui.skin);return sk&&skinOpen(sk)?sk:SKINS[0]}
 function renderSkins(){const e=$('skins');if(!e)return;const cur=skin()[0];
@@ -588,16 +594,21 @@ function glass(x,y,s,kind){const c=cx,h=CH*.16*s;if(h<2)return;c.save();c.transl
  else{c.fillStyle='#ffffffcc';c.beginPath();c.arc(0,-h*.3,h*.3,0,7);c.fill();c.stroke();c.fillRect(-h*.07,-h*1.05,h*.14,h*.5);c.strokeRect(-h*.07,-h*1.05,h*.14,h*.5);c.fillStyle='#b9a3e6';c.beginPath();c.arc(0,-h*.25,h*.22,0,Math.PI);c.fill()}
  c.restore()}
 function spillSprite(o,z){const s=sc(z),x=px(o.lane,z),y=py(z),w=laneW()*s*.38;cx.fillStyle=o.hit?'#8fe36b66':'#8fe36b';cx.beginPath();cx.ellipse(x,y,w,w*.28,0,0,7);cx.fill();cx.fillStyle='#ffffff99';cx.beginPath();cx.ellipse(x-w*.3,y-w*.05,w*.18,w*.06,0,0,7);cx.fill()}
-function fitText(t,maxW,size){cx.font=`900 ${size}px system-ui,sans-serif`;let s=size;while(s>7&&cx.measureText(t).width>maxW){s-=1;cx.font=`900 ${s}px system-ui,sans-serif`}return s}
+function w100(t){let w=TXC.get(t);if(w==null){cx.font=`900 100px ${FF}`;w=cx.measureText(t).width;if(TXC.size>600)TXC.clear();TXC.set(t,w)}return w}   /* width at 100 px, cached */
+function fitText(t,maxW,size){const w=w100(t),s=w*size/100>maxW?Math.max(7,Math.floor(100*maxW/w)):size;cx.font=`900 ${s}px ${FF}`;return s}
 /* ===== Round A visuals: model-kit atoms, molecule tray, wall lights, doors, Fizz's moods, effects ===== */
 /* CPK model-kit colors: [fill, shade, text] */
 const CPK={H:['#f4f6f8','#9aa5ad','#263840'],C:['#4a5056','#16191c','#fff'],N:['#4a78ee','#2443a8','#fff'],O:['#ec4a40','#a3201a','#fff'],Cl:['#3fbf5f','#1f7a37','#fff'],F:['#b4e46a','#5f8f22','#263840'],Br:['#b3492f','#5e1f12','#fff'],I:['#8a4cc2','#43206a','#fff'],S:['#f5d02a','#a68608','#263840'],P:['#f5962a','#a35a05','#fff'],
  Na:['#a77be6','#5d3a99','#fff'],K:['#a77be6','#5d3a99','#fff'],Li:['#a77be6','#5d3a99','#fff'],Mg:['#3aa865','#1a6638','#fff'],Ca:['#3aa865','#1a6638','#fff'],Fe:['#e5843a','#94461a','#fff'],Al:['#c9aeae','#806262','#263840'],Ag:['#d3dae0','#7d8790','#263840'],Cu:['#d08a44','#7d4a1a','#fff'],Zn:['#9196bd','#565b80','#fff']};
 const cpk=e=>CPK[e]||['#ff86c0','#b0397a','#fff'];
-function ball(x,y,r,e){const [f,d,t]=cpk(e),c=cx;if(r<2){c.fillStyle=f;c.beginPath();c.arc(x,y,Math.max(.8,r),0,7);c.fill();return}
- const g=c.createRadialGradient(x-r*.38,y-r*.42,r*.08,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.28,f);g.addColorStop(1,d);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+function ballDraw(c,x,y,r,e){const [f,d,t]=cpk(e);const g=c.createRadialGradient(x-r*.38,y-r*.42,r*.08,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.28,f);g.addColorStop(1,d);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
  c.lineWidth=Math.max(.8,r*.08);c.strokeStyle=d;c.stroke();
- if(r>6){c.fillStyle=t;c.font=`900 ${Math.round(r*(e.length>1?.92:1.12))}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(e,x,y+r*.06)}}
+ if(r>6){c.fillStyle=t;c.font=`900 ${Math.round(r*(e.length>1?.92:1.12))}px ${FF}`;c.textAlign='center';c.textBaseline='middle';c.fillText(e,x,y+r*.06)}}
+/* atom balls come from a small sprite cache (one per element and half-pixel size) instead of a new gradient every frame */
+function ball(x,y,r,e){const c=cx;if(r<2){c.fillStyle=cpk(e)[0];c.beginPath();c.arc(x,y,Math.max(.8,r),0,7);c.fill();return}
+ const rq=Math.round(r*2)/2,key=e+'|'+rq+'|'+DPR;let sp=BALLC.get(key);
+ if(!sp){const pad=2,n=Math.ceil((rq+pad)*2*DPR);sp=document.createElement('canvas');sp.width=sp.height=n;const sc2=sp.getContext('2d');sc2.setTransform(DPR,0,0,DPR,0,0);ballDraw(sc2,rq+pad,rq+pad,rq,e);if(BALLC.size>400)BALLC.clear();BALLC.set(key,sp)}
+ const h=sp.width/DPR/2;c.drawImage(sp,x-h,y-h,h*2,h*2)}
 function sparkle(x,y,r,col,rot){const c=cx;c.save();c.translate(x,y);c.rotate(rot||0);c.fillStyle=col;c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.32:r;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fill();c.restore()}
 function rrect(x,y,w,h,r){const c=cx;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,Math.max(0,Math.min(r,w/2,h/2)));else c.rect(x,y,w,h)}
 /* particles: emit(n, props or i=>props); kinds spark, bub, shard, fire, drop (default dot) */
@@ -640,7 +651,7 @@ function drawMol(f,k,cxm,cym,u,shown,pops,slots){const M=molLayout(f),c=cx;let f
  c.setLineDash([]);
  for(const p of M.L){const x=cxm+p.x*u,y=cym+p.y*u,r=p.r*u*.92,key=p.e+':'+(k*M.per[p.e]+p.i);slots[key]=[x,y];
   if(on(p)){const pp=pops[key]||0;ball(x,y,r*(1+pp*1.2),p.e)}else{full=false;const [fc]=cpk(p.e);c.fillStyle='#ffffffaa';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle=fc==='#f4f6f8'?'#9aa5ad':fc;c.lineWidth=Math.max(1,u*.14);c.setLineDash([u*.35,u*.25]);c.stroke();c.setLineDash([]);
-   if(r>6){c.fillStyle='#8a99a3';c.font=`800 ${Math.round(r*(p.e.length>1?.85:1))}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(p.e,x,y+r*.06)}}}
+   if(r>6){c.fillStyle='#8a99a3';c.font=`800 ${Math.round(r*(p.e.length>1?.85:1))}px ${FF}`;c.textAlign='center';c.textBaseline='middle';c.fillText(p.e,x,y+r*.06)}}}
  return full}
 /* the build tray in the sky: one model per molecule; grabbed atoms fly up and snap in */
 function drawTray(){const G=(S.gate&&S.gate.kind==='atoms'&&!S.gate.passed)?S.gate:(S.trayDone>0?S.trayG:null),b=S.build;if(!G||!b)return;const c=cx,M=molLayout(G.f),n=G.n,done=S.trayDone>0&&G===S.trayG;
@@ -653,16 +664,16 @@ function drawTray(){const G=(S.gate&&S.gate.kind==='atoms'&&!S.gate.passed)?S.ga
  for(let k=0;k<n;k++){const mx=x0+lw+H*.2+k*(molW+gap)+molW/2,my=y0+H/2;const full=k*1<1e9&&Object.keys(M.per).every(e=>(shown[e]||0)>=(k+1)*M.per[e]);
   if(full){c.fillStyle='#bff0d1';c.beginPath();c.ellipse(mx,my,molW*.62,M.h*u*.62,0,0,7);c.fill()}
   drawMol(G.f,k,mx,my,u,shown,S.trayPops,S.traySlots)}
- if(b.extra&&!done){c.font=`900 ${Math.max(10,H*.26)}px system-ui,sans-serif`;c.textAlign='right';c.fillStyle='#c0392b';c.fillText('+'+b.extra+' extra',x0+W-H*.15,y0+H+H*.24)}
- if(ok){c.font=`900 ${Math.max(10,H*.3)}px system-ui,sans-serif`;c.textAlign='right';c.fillStyle='#2f9e5a';c.fillText('✓',x0+W-H*.12,y0+H*.3)}
+ if(b.extra&&!done){c.font=`900 ${Math.max(10,H*.26)}px ${FF}`;c.textAlign='right';c.fillStyle='#c0392b';c.fillText('+'+b.extra+' extra',x0+W-H*.15,y0+H+H*.24)}
+ if(ok){c.font=`900 ${Math.max(10,H*.3)}px ${FF}`;c.textAlign='right';c.fillStyle='#2f9e5a';c.fillText('✓',x0+W-H*.12,y0+H*.3)}
  c.restore()}
 function drawFlyers(){for(const f of S.flyers){const k=Math.min(1,f.t),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;let tx,ty;
   if(f.extra){tx=px(S.laneX,0);ty=YR()-CH*.26*.55}else{const s=S.traySlots[f.e+':'+f.idx];if(s){tx=s[0];ty=s[1]}else{tx=CW/2;ty=HOR()*.5}}
   const x=f.x0+(tx-f.x0)*e,y=f.y0+(ty-f.y0)*e-Math.sin(k*Math.PI)*CH*.12;cx.globalAlpha=.25;ball(f.x0+(tx-f.x0)*Math.max(0,e-.08),f.y0+(ty-f.y0)*Math.max(0,e-.08)-Math.sin(Math.max(0,k-.08)*Math.PI)*CH*.12,CH*.022,f.e);cx.globalAlpha=1;ball(x,y,CH*.03*(1-k*.25),f.e)}}
 
 /* rich text: pieces [[text,color]] centred at (x,y), shrunk to fit maxW */
-function richText(pieces,x,y,maxW,size){const c=cx;let s=size;const W=()=>{c.font=`900 ${s}px system-ui,sans-serif`;return pieces.reduce((a,[t])=>a+c.measureText(t).width,0)};let w=W();while(s>6&&w>maxW){s--;w=W()}
- let xx=x-w/2;c.textAlign='left';c.textBaseline='middle';for(const [t,col] of pieces){c.fillStyle=col;c.fillText(t,xx,y);xx+=c.measureText(t).width}c.textAlign='center';return s}
+function richText(pieces,x,y,maxW,size){const c=cx,ws=pieces.map(([t])=>w100(t)),W100=ws.reduce((a,b)=>a+b,0);const s=W100*size/100>maxW?Math.max(6,Math.floor(100*maxW/W100)):size,k=s/100;c.font=`900 ${s}px ${FF}`;
+ let xx=x-W100*k/2;c.textAlign='left';c.textBaseline='middle';pieces.forEach(([t,col],i)=>{c.fillStyle=col;c.fillText(t,xx,y);xx+=ws[i]*k});c.textAlign='center';return s}
 function eqPieces(g){const out=[],all=g.rx.r.concat(g.rx.p),nr=g.rx.r.length;all.forEach((f,i)=>{if(i===nr)out.push([' → ','#e8eef2']);else if(i)out.push([' + ','#e8eef2']);const v=g.c[i];
   if(!v)out.push(['_ ','#ffd36b']);else if(v>1||g.kind!=='bal')out.push([v+' ','#ffd36b']);out.push([RR.sub(f),'#ffffff'])});return out}
 function timeFrac(g){return Math.max(0,Math.min(1,(g.at-S.dist)/Math.max(1,S.speed||baseSpeed())/(g.T||1)))}
@@ -684,7 +695,7 @@ function gateSprite(g){const z=g.at-S.dist;if(z>ZMAX||z<-3)return;const s=sc(z),
  c.restore()}
 function balWall(g,z,s,y,Hh,xl,xr,low,pulse){const c=cx,u=CH*.26*s,top=y-Hh,hx=px(1,z),W=xr-xl,hole=POSES[g.pose].hole.map(([a,b])=>[hx+a*u,y+b*u]),boss=!!g.boss;
  const holePath=()=>{c.beginPath();c.moveTo(hole[0][0],hole[0][1]);hole.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath()};
- const counts=RR.countSides(g.rx,g.c.map(v=>v||0)),ok=counts.every(x=>x.L===x.R&&x.L>0),open=g.openT||0;
+ const ck=g.c.join(),counts=g._ck===ck?g._cnt:(g._ck=ck,g._cnt=RR.countSides(g.rx,g.c.map(v=>v||0))),ok=counts.every(x=>x.L===x.R&&x.L>0),open=g.openT||0;
  /* planks with the pose-shaped opening */
  c.save();c.beginPath();c.rect(xl,top,W,Hh);c.moveTo(hole[0][0],hole[0][1]);hole.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();c.clip('evenodd');
  for(let i=0;i<6;i++){c.fillStyle=boss?(i%2?'#7a5fc4':'#8a6fd1'):(i%2?'#f2bd52':'#f7c968');c.fillRect(xl,top+Hh*i/6,W,Hh/6+1)}
@@ -717,7 +728,7 @@ function atomWall(g,z,s,y,Hh,xl,xr){const c=cx,top=y-Hh,W=xr-xl,ok=buildOk(),b=S
  /* one row of atom dots per element: filled as you grab them */
  const els=Object.entries(g.need),rowH=gh*.5/Math.max(1,els.length),r=Math.max(1.5,Math.min(rowH*.36,gw/26));
  els.forEach(([e,n],i)=>{const yy=gy+gh*.52+rowH*(i+.5),have=Math.min(n,(b.have&&b.have[e])||0),tw=(n*2.5+2.4)*r,x0=CW/2-tw/2;
-  if(r>4){c.font=`900 ${Math.round(r*1.5)}px system-ui,sans-serif`;c.fillStyle='#3d2a80';c.textAlign='right';c.textBaseline='middle';c.fillText(e,x0+r*1.8,yy)}
+  if(r>4){c.font=`900 ${Math.round(r*1.5)}px ${FF}`;c.fillStyle='#3d2a80';c.textAlign='right';c.textBaseline='middle';c.fillText(e,x0+r*1.8,yy)}
   for(let k=0;k<n;k++){const x=x0+r*2.6+k*r*2.5+r;if(k<have)ball(x,yy,r,e);else{c.strokeStyle='#8a6fd1';c.lineWidth=Math.max(1,r*.2);c.setLineDash([r*.5,r*.4]);c.beginPath();c.arc(x,yy,r*.85,0,7);c.stroke();c.setLineDash([])}}});
  c.textAlign='center';
  if(b.extra&&g===S.gate){c.fillStyle='#c0392b';rrect(xr-W*.22,top-Hh*.08,W*.2,Hh*.16,Hh*.08);c.fill();fitText('+'+b.extra+' extra',W*.18,Hh*.1);c.fillStyle='#fff';c.fillText('+'+b.extra+' extra',xr-W*.12,top)}}
@@ -828,9 +839,9 @@ function frame(){const c=cx;c.clearRect(0,0,CW,CH);c.save();if(S.shake>0&&!RM){c
  if(!runnerDrawn||S.knock)runner();
  if(S.wall){if(S.wall.at-S.dist<-3)S.wall=null;else gateSprite(S.wall)}   /* the wall Fizz just slipped through stays in front of her for a moment */
  drawParts();
- for(const f of S.floats){c.globalAlpha=Math.max(0,Math.min(1,f.life));c.font='900 18px system-ui,sans-serif';c.textAlign='center';c.fillStyle=f.col;c.fillText(f.t,f.x,f.y)}c.globalAlpha=1;
+ for(const f of S.floats){c.globalAlpha=Math.max(0,Math.min(1,f.life));c.font=`900 18px ${FF}`;c.textAlign='center';c.fillStyle=f.col;c.fillText(f.t,f.x,f.y)}c.globalAlpha=1;
  overlays();drawTray();drawFlyers();
- if(S.mode==='learn'&&S.gate&&!S.gate.solved&&S.phase==='run'&&S.speed<.5){c.font='800 13px system-ui,sans-serif';c.textAlign='center';c.fillStyle='#263840cc';const msg=S.gate.kind==='bal'?'Fizz waits: balance it below ↓':'Fizz waits: pick a lane, then Run through ▶';const w=c.measureText(msg).width+20;c.fillRect(CW/2-w/2,8,w,24);c.fillStyle='#fff';c.fillText(msg,CW/2,24)};c.restore()}
+ if(S.mode==='learn'&&S.gate&&!S.gate.solved&&S.phase==='run'&&S.speed<.5){c.font=`800 13px ${FF}`;c.textAlign='center';c.fillStyle='#263840cc';const msg=S.gate.kind==='bal'?'Fizz waits: balance it below ↓':'Fizz waits: pick a lane, then Run through ▶';const w=c.measureText(msg).width+20;c.fillRect(CW/2-w/2,8,w,24);c.fillStyle='#fff';c.fillText(msg,CW/2,24)};c.restore()}
 function tickFx(dt){const G=S.gate,want=(G&&G.kind==='bal'&&G.solved&&!G.passed&&G.at-S.dist<16)||S.poseHold>0?1:0;   /* take the pose as the wall gets close */S.poseHold-=dt;S.poseT+=(want-S.poseT)*Math.min(1,dt*(want?7:4));if(S.knock)S.knock.t+=dt;for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g!=null?p.g:380)*dt;p.life-=dt}S.parts=S.parts.filter(p=>p.life>0);for(const f of S.floats){f.y-=40*dt;f.life-=dt}S.floats=S.floats.filter(f=>f.life>0)
  const tg=(S.lane-S.laneX)*.9;S.sv+=(-(S.sl-tg)*80-S.sv*6)*dt;S.sl+=S.sv*dt;   /* liquid slosh spring */
  if(S.shake>0)S.shake-=dt;if(S.flash&&S.flash.t>0)S.flash.t-=dt;if(S.happy>0)S.happy-=dt;S.emoT=(S.emoT||0)+dt;if(S.puddle)S.puddle.t+=dt;if(S.trayDone>0)S.trayDone-=dt;
@@ -926,8 +937,8 @@ function dailyDone(sc){const d=dailyCredit(sc),t=S.daily;if(d.first==null)d.firs
 const DAY=864e5,BOX_WAIT=[0,.75*DAY,3*DAY];
 const dueMist=()=>(J.mist||[]).filter(m=>m.due<=Date.now());
 function saveMistake(g,slip){try{const key=RR.keyOf(g);if(!key)return;const k=g.kind+':'+key,now=Date.now(),m=J.mist.find(x=>x.k===k);
- if(m)Object.assign(m,{box:0,due:now,slip});else{J.mist.push({k,kind:g.kind,key,slip,box:0,due:now});if(J.mist.length>40)J.mist.shift()}saveJ()}catch(e){}}
-function mistResult(k,ok){const m=J.mist.find(x=>x.k===k);if(!m)return;if(ok){m.box++;if(m.box>=3){J.mist=J.mist.filter(x=>x!==m);J.fixed++}else m.due=Date.now()+BOX_WAIT[m.box]}else{m.box=0;m.due=Date.now()+10*60e3}saveJ()}
+ if(m)Object.assign(m,{box:0,due:now,slip});else{J.mist.push({k,kind:g.kind,key,slip,box:0,due:now});if(J.mist.length>60){const drop=J.mist.slice(0,-1).reduce((a,b)=>b.box>a.box?b:a);J.mist=J.mist.filter(x=>x!==drop)}}   /* when full, let go of the one closest to fixed */saveJ()}catch(e){}}
+function mistResult(k,ok){const m=J.mist.find(x=>x.k===k);if(!m)return;if(ok){m.box++;if(m.box>=3){J.mist=J.mist.filter(x=>x!==m);J.fixed++;toast(`🔁 Fixed for good: a ${(KIND_T[m.kind]||'gate').toLowerCase()} mistake you made earlier. ${J.fixed} fixed so far.`)}else m.due=Date.now()+BOX_WAIT[m.box]}else{m.box=0;m.due=Date.now()+10*60e3}saveJ()}
 /* the first time it comes back it is the same question; after that, a new one with the same trap */
 function backQ(m){const o={course:S.course},g=(m.box?RR.likeGate(m.kind,m.key,Math.random,o):null)||RR.fromKey(m.kind,m.key,Math.random,o);
  if(!g){J.mist=J.mist.filter(x=>x!==m);saveJ();return null}return {g,mk:m.k}}
