@@ -5,6 +5,8 @@ python3 tools/art-convert.py            # every PNG in art-src/
 python3 tools/art-convert.py ach-score  # only these names
 
 Badges and mode tiles: white around the circle made transparent, 256 px.
+v1.10 world art (art-src/world/): ob-/prop- cutouts 384 px, pick-/crate- 256 px, gate- cutouts and
+bg-zone-/panel-header 1280 px wide.
 Portraits 384 px, poses 512 px, logo 512 px, scenes/backdrop 1280 px wide,
 share.png -> share.jpg 1200 x 630. Needs Pillow only (no numpy).
 """
@@ -42,7 +44,7 @@ def save(im, name, size, q=86):
 
 only = set(sys.argv[1:])
 os.makedirs(OUT, exist_ok=True)
-for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
+for f in sorted(glob.glob(os.path.join(SRC, '*.png')) + glob.glob(os.path.join(SRC, 'world', '*.png'))):
     n = os.path.basename(f)[:-4]
     if only and n not in only:
         continue
@@ -53,6 +55,14 @@ for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
         print(n, save(square(im.crop(im.getbbox()) if im.mode == 'RGBA' else cutout(im)), n, 512))
     elif n.startswith(('por-', 'pose-')):
         print(n, save(square(cutout(im)), n, 384 if n.startswith('por') else 512))
+    elif n.startswith('gate-') or n == 'ob-hood':   # gate faces + the full-width hood bar: transparent, 1280 wide
+        print(n, save(cutout(im), n, 1280))
+    elif n.startswith(('ob-', 'prop-')):      # v1.10 world cutouts: long side 384
+        print(n, save(cutout(im), n, 384))
+    elif n.startswith(('pick-', 'crate-')):   # pickups and power-up crates: 256
+        print(n, save(square(cutout(im)), n, 256))
+    elif n == 'panel-header':
+        print(n, save(im.convert('RGB'), n, 1280, 80))
     elif n.startswith(('scene-', 'bg-')):
         print(n, save(im.convert('RGB'), n, 1280, 82))
     elif n == 'share':

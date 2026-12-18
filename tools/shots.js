@@ -45,6 +45,7 @@ const PRE = `
       await page.goto(`http://127.0.0.1:${port}/index.html?mute=1&notour=1`); await page.waitForTimeout(500);
       await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
       await page.reload(); await page.waitForTimeout(600);
+      await page.evaluate(() => { if (!window.spr) return; WORLD_ART.forEach(spr); ZONE_LOOP.forEach(z => spr('bg-zone-' + z)); return Promise.all(Object.values(SPR).map(i => i.decode().catch(() => 0))); });   /* v1.10 painted art: ready before the shot */
       const err = await page.evaluate(PRE + `try{${code};frame();'';}catch(e){e.message}`);
       if (err) console.log(`  ✗ ${name} @${w}: ${err}`);
       await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}.ddtour-pop,.ddtour-mask,#toast{display:none!important}' });

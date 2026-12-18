@@ -1,5 +1,7 @@
 # Reaction Runner! art brief
 
+**v1.10 world art (2026-12-18): 24 more pictures, made in one ChatGPT chat and wired into the canvas:** `bg-zone-lab|fire|ice|spill|tunnel|bridge|neon` (16:9, the far end's floor line is at 41% of the height and the walls end at 64%; below that is plain floor), `ob-bench`, `ob-cart`, `ob-drain`, `ob-crates`, `ob-hood`, `pick-atom`, `pick-time`, `crate-catalyst`, `crate-goggles`, `crate-magnet`, `gate-bal` (2:1, the top 30% is a blank sign board that the game crops off), `gate-arches` (3:1, open arches), `prop-shelf`, `prop-eyewash`, `prop-cabinet`, `prop-flask-stand`, `panel-header`. Prompts: style block (flat cartoon, thick dark-navy outlines, bright flat colors, small white four-point sparkles; no words; cutouts on plain white) plus one line per picture, as listed in the v1.10 README entry. Full-size PNGs + the zip are in art-src/world/.
+
 **Status (2026-12-17): all 40 pictures made in ChatGPT and wired in (30 in v1.1, the last 10 in v1.7.1: `ach-school`, `ach-stars`, `ach-fifty`, `ach-streak`, `ach-allrun`, `ach-endless`, `ach-score`, `ach-check`, `ach-fix` and the `mode-check` tile).** Badges added later without a prompt here (v1.6's `daily3`, `daily7`, v1.6.1's `lvl5`, `lvl10`) still show their emoji. The prompts are in ART-PROMPTS.md. Source PNGs stay out of git (art-src/ is ignored).
 
 **37 pictures in all:**
