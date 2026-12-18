@@ -27,7 +27,7 @@
     "spectator ions",
     "combustion"
   ],
-  "version": "1.7.1",
+  "version": "1.7.2",
   "status": "working",
   "provides": [
     {

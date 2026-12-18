@@ -119,3 +119,11 @@ Each one is a round badge, 512 × 512, transparent outside the circle. Use bronz
   - share.jpg goes in og:image
 - Copy the logo to `games/assets/games/reactionrunner.webp`, add `"logo"` to the reactionrunner entry in `games/data/hub.js`, and rebuild `games/data/offline.json`.
 - Test in the browser at desktop and 375 px, and with real taps in the iPhone simulator. Leave `loading="lazy"` off images in lists that are built on tap.
+
+## Next batch (not made yet; do NOT use the 2026-12-18 world-art slot for these unless it has room)
+Same badge style as `ach-*` (round badge, plain white outside, soft pale-blue inside, ONE object, readable at 48 px, no words or numbers). Gold rim for all four.
+- `ach-daily3`: a desk calendar page with three small check marks (Three-Day Streak).
+- `ach-daily7`: a desk calendar page with a small flame on top (Week Streak).
+- `ach-lvl5`: a crimson flame over a small burner (strontium flame test, Level 5).
+- `ach-lvl10`: a blue-violet flame over a small burner (cesium flame test, Level 10).
+When they exist, remove their ids from the `NOART` preset in index.html.
