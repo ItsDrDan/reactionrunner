@@ -27,6 +27,7 @@
 <script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
 <script src="https://itsdrdan.github.io/games/brand/methods.v1.js" defer></script>
 <script src="data.js"></script>
+<script src="extra.js"></script>
 <script src="core.js"></script>
 <style>
 :root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6;--lA:#ff8a7a;--lB:#5cb2e6;--lC:#56c29a}
@@ -322,7 +323,7 @@ function pickLevel(i){const ls=levelsOf(S.mode);S.lv=Math.max(0,Math.min(i,ls.le
  $('modeTitle').innerHTML=`${MODES.find(m=>m.id===S.mode).title}<small>${quiz?'10 test-style questions · no timer · first try counts':S.mode==='endless'?'Every gate kind · the speed keeps rising':`${S.mode==='learn'?'Lesson':'Level'} ${S.lv+1}: ${esc(S.level.t)}`}</small>`;
  buildLevels();reset();showStart()}
 /* ---------- run state ---------- */
-function reset(){$('practice').classList.remove('running');Object.assign(S,{phase:'ready',jy:0,jv:0,slideT:0,tb:0,obsSet:false,obsHits:0,coins:0,bestStreak:0,laneX:1,log:[],fixedRun:0,savedRun:0,waitNext:false,crashT:0,warned:null,zoneNow:'',flyers:[],shake:0,flash:null,slow:0,happy:0,puddle:null,trayDone:0,trayG:null,trayPops:{},traySlots:{},sl:0,sv:0,emo:'',emoT:0,score:0,gates:0,crashes:0,hearts:3,streak:0,dist:0,speed:0,lane:1,gate:null,objs:[],parts:[],floats:[],lastKind:'',paused:false,trip:0,dash:0,gateNo:0,cleanGates:0,wall:null,poseT:0,poseHold:0,knock:null,nextGateAt:18,nextAtom:8,nextSpill:30,
+function reset(){$('practice').classList.remove('running');Object.assign(S,{used:new Set(),phase:'ready',jy:0,jv:0,slideT:0,tb:0,obsSet:false,obsHits:0,coins:0,bestStreak:0,laneX:1,log:[],fixedRun:0,savedRun:0,waitNext:false,crashT:0,warned:null,zoneNow:'',flyers:[],shake:0,flash:null,slow:0,happy:0,puddle:null,trayDone:0,trayG:null,trayPops:{},traySlots:{},sl:0,sv:0,emo:'',emoT:0,score:0,gates:0,crashes:0,hearts:3,streak:0,dist:0,speed:0,lane:1,gate:null,objs:[],parts:[],floats:[],lastKind:'',paused:false,trip:0,dash:0,gateNo:0,cleanGates:0,wall:null,poseT:0,poseHold:0,knock:null,nextGateAt:18,nextAtom:8,nextSpill:30,
   bank:0,cat:null,goggles:false,magnet:0,build:null,bossQ:[],bossOn:false,bossDone:false,bossShield:0,saved:false,daily:null,RG:null});
  setPause(false);hud();panelIdle()}
 const SPD0=13;   /* world units per second at speed factor 1 */
@@ -336,7 +337,12 @@ function pickGate(){const l=S.level,RG=S.RG||S.R;
  if(S.mode==='endless'&&S.gateNo>0&&S.gateNo%10===0&&!S.bossQ.length&&!S.bossOn)startBoss();
  if(S.bossQ.length)return S.bossQ.shift();
  if(S.mode!=='learn'&&!S.daily&&Math.random()<.3){const ks=Object.keys(l.kinds),m=dueMist().find(x=>ks.includes(x.kind));if(m){const b=backQ(m);if(b){b.g.mk=b.mk;return b.g}}}
- return RR.makeGate(RR.nextKind(adaptKinds(l),RG,S.lastKind),RG,{course:S.course,pool:l.pool,types:l.types})}
+ const kind=RR.nextKind(adaptKinds(l),RG,S.lastKind),opt={course:S.course,pool:l.pool,types:l.types};
+ /* no repeats: skip anything seen this run, then anything from the last 60 gates on this device (Daily Run stays the same for everyone) */
+ const used=S.used||(S.used=new Set()),recent=new Set(S.daily?[]:(ui.recent||[]));let g=null;
+ for(let pass=0;pass<2&&!g;pass++)for(let t=0;t<14;t++){const c=RR.makeGate(kind,RG,opt),k=kind+':'+RR.keyOf(c);if(!used.has(k)&&(pass||!recent.has(k))){g=c;break}}
+ if(!g)g=RR.makeGate(kind,RG,opt);const key=g.kind+':'+RR.keyOf(g);used.add(key);
+ if(!S.daily){ui.recent=(ui.recent||[]).filter(x=>x!==key).concat(key).slice(-60);saveUI()}return g}
 function spawnGate(){const g=pickGate(),k=g.kind;S.lastKind=k;
  g.t0=Date.now();g.no=++S.gateNo;g.tries=0;if(typeof g.hint==='string')g.clue=g.hint;g.hint=S.mode==='learn';   /* g.hint = hint is showing; the clue text lives in g.clue */g.solved=false;g.open=0;g.xLane=new Set();
  const v=baseSpeed();g.bonus=Math.round((S.tb||0)*10)/10;S.tb=0;S.obsSet=false;g.T=thinkTime(g)+g.bonus;g.at=S.dist+Math.max(30,v*g.T);

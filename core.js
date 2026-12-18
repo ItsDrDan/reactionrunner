@@ -6,7 +6,10 @@
    Gate kinds: bal (balance), type (reaction type), prod (missing product), act (does it react?), sol (precipitate or not?), net (net ionic). */
 (function (root) {
 'use strict';
-const D = root.RR_DATA || (typeof require !== 'undefined' ? require('./data.js') : null);
+const D0 = root.RR_DATA || (typeof require !== 'undefined' ? require('./data.js') : null);
+/* Reaction Runner's own additions (extra.js): more equations and the ions of their precipitates. data.js stays generated. */
+const EX = root.RR_EXTRA || (typeof require !== 'undefined' ? (() => { try { return require('./extra.js'); } catch (e) { return null; } })() : null);
+const D = EX ? Object.assign({}, D0, { RX: D0.RX.concat(EX.RX || []), IONRAW: D0.IONRAW + (EX.IONRAW ? '|' + EX.IONRAW : '') }) : D0;
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 
 /* ---------- Reaction Rumble's parser and balancer (unchanged) ---------- */
@@ -239,7 +242,14 @@ function makeBal(R, opt) {
 /* a choice gate has lanes: [{t, short, ok, why}] (2 or 3), plus prompt, q (the equation or compound), hint, why */
 function lanesFrom(right, wrongs, R, n) { const w = shuffle(wrongs, R).slice(0, n - 1); return shuffle([Object.assign({ ok: true }, right)].concat(w.map(x => Object.assign({ ok: false }, x))), R); }
 function makeType(R, opt) {
-  const pool = RX.filter(rx => !opt.types || opt.types.includes(rx.t)), rx = opt.item || pick(pool, R);
+  const pool = RX.filter(rx => !opt.types || opt.types.includes(rx.t));
+  if (!opt.item && !opt.noFlip && R() < 0.3) { /* flipped: name the type, pick the equation (about 1 type gate in 3) */
+    const rx = pick(pool, R), others = shuffle(RX.filter(o => o.t !== rx.t && o.n <= 5 && !(rx.r.includes('O2') && o.t === 'cb') && !(rx.t === 'cb' && o.r.includes('O2'))), R)   /* no burning look-alikes: O₂ shows up only in the right answer or not at all */, dec = [];
+    for (const o of others) { if (!dec.some(d => d.t === o.t)) dec.push(o); if (dec.length === 2) break; }
+    const lanes = lanesFrom({ t: eqTxt(rx, rx.coef), why: 'Yes: ' + typeWhy(rx), type: rx.t }, dec.map(o => ({ t: eqTxt(o, o.coef), why: `Not this one. It is ${typeWhy(o)}`, type: o.t })), R, 3).map((l, i) => Object.assign(l, { short: 'ABC'[i] }));
+    return Object.assign(base('type'), { rx, flip: true, q: `Which one is ${TNAME[rx.t].toLowerCase()}?`, prompt: "Match the type to its equation, then run into that lane.", lanes, hint: `Match the shape ${TRECIPE[rx.t]}: count reactants and products, and look for a free element or O₂.`, why: typeWhy(rx) });
+  }
+  const rx = opt.item || pick(pool, R);
   const wrongTypes = TYPES.filter(t => t !== rx.t && !(t === 'cb' && rx.r.includes('O2')));
   const lanes = lanesFrom({ t: TNAME[rx.t], short: TSHORT[rx.t], why: typeWhy(rx), type: rx.t }, wrongTypes.map(t => ({ t: TNAME[t], short: TSHORT[t], why: typeWhyNot(rx, t), type: t })), R, 3);
   return Object.assign(base('type'), { rx, q: eqTxt(rx, rx.coef), prompt: 'Which type is it? Run into that lane.', lanes, hint: 'Look at the shape: how many reactants, how many products, and is there a free element or O₂?', why: typeWhy(rx) });

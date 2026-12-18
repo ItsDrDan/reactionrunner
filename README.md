@@ -2,7 +2,7 @@
 
 Endless-runner arcade game for CHEM 3A (Ch 10) and CHEM 1A (OpenStax 4.1–4.2). Live at https://itsdrdan.github.io/reactionrunner/
 
-Current version: 1.7.2
+Current version: 1.8
 
 Fizz the flask runs down a lab bench in 3 lanes, and every gate is a question. ⚖️ Balance gates are walls with a narrow opening: balance it right (lowest whole numbers) and Fizz changes shape to fit through (squeeze, duck, lean, jump); wrong or too slow and she is knocked off, and the panel shows what didn't match. Lane gates: run into the right answer's lane for reaction type, predicting products, the activity series, Green Sheet solubility and net ionic equations. Runner School (8 lessons, stops at every gate) → Run Levels (15, 3 hearts, 3 stars) → Endless Run (speed rises) or 📝 Skill Check (10 test-style questions, no timer). Missed questions are saved on the device and come back in 🔁 Fix-it rounds.
 
@@ -12,6 +12,7 @@ Fizz the flask runs down a lab bench in 3 lanes, and every gate is a question. �
 - Art: ART-BRIEF.md (what each picture is) and ART-PROMPTS.md (ChatGPT prompts). All 40 pictures in ART-PROMPTS.md are in assets/; every picture falls back to the drawn look or an emoji.
 
 ## Versions
+- v1.8 (2026-12-17): bigger, fresher question bank. No repeats: a run never asks the same question twice, and the last 60 gates on the device are skipped too (Daily Run stays the same for everyone; saved mistakes still come back on purpose). Repeats in a 25-gate run fell from about 17% to about 4%. 30 new equations in extra.js (Runner-only, so data.js stays generated from Reaction Rumble and Periodic Pursuit): P₄ and S₈ combinations, nitrides, nitrate and azide decompositions, aluminum single displacements, thermite-style carbon reduction, nitride/phosphide hydrolysis, chromate/sulfate/iodide/phosphate/hydroxide/carbonate precipitates, alcohol and benzene combustion, polyprotic neutralizations. Net ionic gates 30 → 46, hard balancing 18 → 30. Flipped type gates (about 1 in 3): the type is named, pick the equation; decoys never put O₂ next to a combustion question.
 - v1.7.2 (2026-12-17): Chemistry Journey moves under the game on desktop and spreads out (mastery and flame colors on the left, badges in a wide grid on the right) with bigger type, instead of a cramped 300 px side column. The four badges with no picture yet (daily3, daily7, lvl5, lvl10) show a gold emoji disc and are no longer requested (no 404s); their prompts are in ART-BRIEF.md.
 - v1.7.1 (2026-12-17): the last 10 pictures from ChatGPT: 9 badges (🎓 Graduate, ⭐ Three Stars, 🏅 Fifty Gates, 🔥 On Fire, 🏆 Track Star, ⏱️ Marathon, 💎 High Scorer, 📝 Test Ready, 🔁 Comeback) and the 📝 Skill Check mode tile (Fizz at a school desk). The Daily streak and Level 5/10 badges still show their emoji.
 - v1.7 (2026-12-16): 🚧 Obstacle Round. From Level 2 (and in the Endless Run, more as it goes), an action stretch runs between gates: jump (swipe up, tap the middle, ↑/W) over lab benches, rolling carts and floor drains, slide (swipe down, ↓/S) under fume-hood sashes, weave past crate stacks or climb them slowly. Bumps cost time and points, never hearts. Gold ⏱ coins add 0.5 s to the next gate's timer (up to +4 s, shown on the timer); a bump takes 1 s back, a fall 2 s. The stretch always clears before a question appears. None in Runner School or the Skill Check; Chill speed spaces them out.

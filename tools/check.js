@@ -15,6 +15,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), gh = path.join(root, '..');
 global.RR_DATA = require(path.join(root, 'data.js'));
+global.RR_EXTRA = require(path.join(root, 'extra.js'));   /* Runner-only equations, merged by core.js */
 const RR = require(path.join(root, 'core.js'));
 let fails = 0, warns = 0; const bad = m => { fails++; if (fails < 80) console.log('  ✗ ' + m); }, warn = m => { warns++; console.log('  ! ' + m); };
 
@@ -240,6 +241,7 @@ for (const f of RR.BUILD) { try { RR.atoms(f); } catch (e) { bad('atom gate targ
   if (!html.includes('BALLC.get(key)') || !html.includes('function w100(')) bad('atom sprite cache or text-width cache is missing');
   if (!/function planObstacles\(/.test(html) || !html.includes("S.objs=S.objs.filter(o=>!((o.k==='ob'||o.k==='coin')&&o.z>S.dist-1&&o.z<g.at+8))")) bad('obstacle stretch must be cleared in front of every gate');
   if (!/S\.mode==='learn'\|\|S\.mode==='check'/.test(html)) bad('Runner School and the Skill Check must stay obstacle-free');
+  if (!html.includes('<script src="extra.js"></script>') || !html.includes('S.used||(S.used=new Set())')) bad('extra.js must load and the no-repeat picker must stay');
   ['runSummary()','renderMastery()','renderToday()','id="bigBtn"'].forEach(k => { if (!html.includes(k)) bad('missing ' + k); });
   /* zones and flame-test colors point at real levels and badges */
   { const zm = html.match(/const ZONE=(\{[^}]*\})/), th = html.match(/const TH=\{([\s\S]*?)\};/);
