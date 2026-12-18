@@ -301,9 +301,11 @@ function renderToday(){const e=$('today');if(!e)return;const d=J.daily||{},tk=da
  e.innerHTML='<b class="tlab">Today</b>'+it.join('');e.classList.toggle('hidden',!J.gates);
  e.querySelectorAll('button.tday').forEach(b=>b.onclick=()=>{if(b.dataset.t==='focus')return startFocus(b.dataset.k);if(!leaveOk())return;const m=b.dataset.t==='daily'?'endless':'check';S.mode=m;ui.mode=m;saveUI();buildModes();pickLevel(0);if(m==='endless')startRun(true);else goTop()})}
 /* 🎯 Focus Run: 8 gates of the one kind this student misses most (from the Today row). A one-off level: no stars, no boss, no obstacles. */
-function startFocus(k){if(!leaveOk())return;S.mode='run';ui.mode='run';saveUI();buildModes();pickLevel(0);
- S.level={id:'focus',t:'Focus: '+KIND_T[k],kinds:{[k]:1},n:8,spd:1,pool:'mid',focus:k};
- $('practice').classList.add('focus');$('modeTitle').innerHTML=`🎯 Focus Run<small>8 ${esc(KIND_T[k])} gates · every miss explained · no obstacles</small>`;startRun(false)}
+/* vet links (?try=kind, vet.html): the same one-off run for any gate kind, plus flipped type gates and the boss wall */
+const TRY_T={atoms:'Atom gates (build the molecule)',flip:'Flipped type gates (pick the equation)',boss:'Boss wall (3 steps)'};
+function startFocus(k){if(!leaveOk())return;const nm=KIND_T[k]||TRY_T[k]||k,kk=k==='flip'?'type':k==='boss'?'bal':k;S.mode='run';ui.mode='run';saveUI();buildModes();pickLevel(0);
+ S.level={id:'focus',t:'Focus: '+nm,kinds:{[kk]:1},n:k==='boss'?3:8,spd:1,pool:'mid',focus:KIND_T[k]?k:'',flip:k==='flip'};
+ $('practice').classList.add('focus');$('modeTitle').innerHTML=`🎯 Focus Run<small>${k==='boss'?'a 3-step boss wall, then 2 more gates':`8 ${esc(nm)} gates`} · every miss explained · no obstacles</small>`;startRun(false);if(k==='boss'){startBoss();S.nextGateAt=S.dist+16}}
 let J_SIG='';
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
  renderMastery();const sig=Object.keys(J.badges).join()+'|'+(ui.skin||'');if(sig===J_SIG)return;J_SIG=sig;renderSkins();$('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${NOART.has('ach-'+id)?`<span class="bemo" aria-hidden="true">${t.split(' ')[0]}</span>`:ART('ach-'+id)}<div><b>${t}</b>${d}</div></div>`).join('')}
@@ -347,7 +349,7 @@ function pickGate(){const l=S.level,RG=S.RG||S.R;
  if(S.mode==='endless'&&S.gateNo>0&&S.gateNo%10===0&&!S.bossQ.length&&!S.bossOn)startBoss();
  if(S.bossQ.length)return S.bossQ.shift();
  if(S.mode!=='learn'&&!S.daily&&Math.random()<.3){const ks=Object.keys(l.kinds),m=dueMist().find(x=>ks.includes(x.kind));if(m){const b=backQ(m);if(b){b.g.mk=b.mk;return b.g}}}
- const kind=RR.nextKind(adaptKinds(l),RG,S.lastKind),opt={course:S.course,pool:l.pool,types:l.types};
+ const kind=RR.nextKind(adaptKinds(l),RG,S.lastKind),opt={course:S.course,pool:l.pool,types:l.types,flip:l.flip};
  /* no repeats: skip anything seen this run, then anything from the last 60 gates on this device (Daily Run stays the same for everyone) */
  const used=S.used||(S.used=new Set()),recent=new Set(S.daily?[]:(ui.recent||[]));let g=null;
  for(let pass=0;pass<2&&!g;pass++)for(let t=0;t<14;t++){const c=RR.makeGate(kind,RG,opt),k=kind+':'+RR.keyOf(c);if(!used.has(k)&&(pass||!recent.has(k))){g=c;break}}
@@ -446,6 +448,7 @@ function levelDone(){S.phase='done';$('practice').classList.remove('running');sf
  if(S.mode==='learn'){J.learn[l.id]=1;xp(20);badgeCheck();if(window.ddParty)ddParty.big();confetti();
   const nx=RR.LEARN[S.lv+1];ov(`${ART2('scene-'+l.id)}<h3 id="ovT">🎓 Lesson done!</h3><p>${esc(l.t)}: ${S.gates} gates, ${S.cleanGates} right on the first try.</p>`+(nx?`<button class="dd-btn" id="ovGo">Next lesson: ${esc(nx.t)} →</button>`:`<p>You finished Runner School! Try the <b>Run Levels</b> next.</p><button class="dd-btn" id="ovGo">Go to Run Levels →</button>`)+`<button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">↻ Again</button>`);
   $('ovGo').onclick=()=>{if(nx)pickLevel(S.lv+1);else{S.mode='run';ui.mode='run';saveUI();buildModes();pickLevel(0)}};$('ovAgain').onclick=()=>pickLevel(S.lv);buildLevels();return}
+ if(l.id==='focus'&&!l.focus){xp(5);ov(`<h3 id="ovT">🎯 Done!</h3><p>${esc(l.t)}: <b>${S.cleanGates} of ${S.gates}</b> right on the first try.</p>${runSummary()}<button class="dd-btn" id="ovGo">↻ Again</button>`);const tk=(l.flip?'flip':S.bossDone?'boss':Object.keys(l.kinds)[0]);$('ovGo').onclick=()=>startFocus(tk);wireSummary();return}
  if(l.focus){const k=l.focus,w=(J.ks||{})[k]||'',pc=w.length?Math.round(100*(w.match(/1/g)||[]).length/w.length):0;xp(15);badgeCheck();if(window.ddParty)ddParty.big();confetti();
   ov(`<h3 id="ovT">🎯 Focus Run done!</h3><p>${esc(KIND_T[k])}: <b>${S.cleanGates} of ${S.gates}</b> right on the first try. Your last-20 score is now <b>${pc}%</b>.</p>${runSummary()}<button class="dd-btn" id="ovGo">${pc<80?'Focus again ▶':'Back to Run Levels →'}</button><button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">${pc<80?'Back to Run Levels':'↻ Focus again'}</button>`);
   const again=()=>startFocus(k),back=()=>pickLevel(0);$('ovGo').onclick=pc<80?again:back;$('ovAgain').onclick=pc<80?back:again;wireSummary();buildModes();buildLevels();renderToday();return}
@@ -1099,6 +1102,7 @@ if(!phone()){$('journey').open=true;$('refPanel').open=true}
 const qc=params.get('course'),qm=params.get('mode'),ql=+params.get('level');
 if(COURSES.includes(qc))S.course=qc;if(MODES.some(m=>m.id===qm))S.mode=qm;
 buildModes();buildCourses();renderJ();pickLevel(ql>0?ql-1:(ui.lv[S.mode]||0));video('balance');
+{const qt=params.get('try'),go=()=>{if(qt&&(KIND_T[qt]||TRY_T[qt]))startFocus(qt);else if(params.has('daily')){S.mode='endless';ui.mode='endless';buildModes();pickLevel(0);startRun(true)}};if(qt||params.has('daily')){if(document.readyState==='complete')setTimeout(go,60);else addEventListener('load',()=>setTimeout(go,60))}}   /* deep links for vet.html: start after load, so the page has scrolled to the track (an off-screen track pauses itself) */
 addEventListener('DOMContentLoaded',buildRef);
 if(window.ddTour)ddTour.init({id:'reactionrunner',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.gates&&!params.get('mode')});
 /* 📺 Present to class (present.js): ?present or Shift+P sends type, product and net ionic questions to the Class Game */

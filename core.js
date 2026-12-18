@@ -243,7 +243,7 @@ function makeBal(R, opt) {
 function lanesFrom(right, wrongs, R, n) { const w = shuffle(wrongs, R).slice(0, n - 1); return shuffle([Object.assign({ ok: true }, right)].concat(w.map(x => Object.assign({ ok: false }, x))), R); }
 function makeType(R, opt) {
   const pool = RX.filter(rx => !opt.types || opt.types.includes(rx.t));
-  if (!opt.item && !opt.noFlip && R() < 0.3) { /* flipped: name the type, pick the equation (about 1 type gate in 3) */
+  if (!opt.item && !opt.noFlip && (opt.flip || R() < 0.3)) { /* flipped: name the type, pick the equation (about 1 type gate in 3) */
     const rx = pick(pool, R), others = shuffle(RX.filter(o => o.t !== rx.t && o.n <= 5 && !(rx.r.includes('O2') && o.t === 'cb') && !(rx.t === 'cb' && o.r.includes('O2'))), R)   /* no burning look-alikes: O₂ shows up only in the right answer or not at all */, dec = [];
     for (const o of others) { if (!dec.some(d => d.t === o.t)) dec.push(o); if (dec.length === 2) break; }
     const lanes = lanesFrom({ t: eqTxt(rx, rx.coef), why: 'Yes: ' + typeWhy(rx), type: rx.t }, dec.map(o => ({ t: eqTxt(o, o.coef), why: `Not this one. It is ${typeWhy(o)}`, type: o.t })), R, 3).map((l, i) => Object.assign(l, { short: 'ABC'[i] }));
