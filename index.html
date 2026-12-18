@@ -171,6 +171,10 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 body.big .hero,body.big .dd-steps,body.big .dd-help,body.big .today,body.big #modes,body.big .side,body.big .lvrow{display:none}
 body.big .app{max-width:none}body.big .main{grid-template-columns:1fr}body.big .stage{height:calc(100vh - 200px)}
 body.big .play{grid-template-columns:minmax(0,1.6fr) minmax(380px,1fr)}
+/* projector: the room reads the score row, power-ups and the question from the back */
+@media(min-width:1300px){body.big .stat b{font-size:34px}body.big .stat small{font-size:16px}body.big .stat{padding:6px 10px}
+ body.big .pup{font-size:19px;min-height:54px}body.big .pups .bank{font-size:20px;padding:8px 14px}
+ body.big .panel{zoom:1.3}body.big #modeTitle{font-size:30px}body.big #modeTitle small{font-size:17px}body.big .stage{height:calc(100vh - 260px)}}
 /* phones while running: less chrome above the track, steady panel height */
 @media(max-width:700px){#practice.running .lvrow,#practice.running .toprow h2 small{display:none}#practice.running .panel{min-height:300px}}
 /* landscape phones: track and question side by side */
