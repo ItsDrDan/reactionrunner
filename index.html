@@ -160,7 +160,8 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .rk{display:flex;flex-wrap:wrap;gap:5px}.rk span{font-size:13px;padding:3px 8px;border-radius:999px;background:#fff;border:1px solid #e2c9c5;font-weight:700}.rk span.ok{border-color:#9fd6b4;background:#f0fbf4}.rk b{font-weight:900}
 .rnote{font-size:13.5px!important;margin:6px 0 4px!important}.rsum .dd-btn-quiet{width:100%;margin-top:4px}
 .today{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;padding:8px 10px;border-radius:16px;background:#fff;border:2px solid #f0cf86}.today .tlab{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8a6a10}
-.tday{font:inherit;font-size:14px;font-weight:800;padding:8px 12px;min-height:40px;border-radius:12px;border:2px solid #e8dfc6;background:#fffaf0;color:inherit;cursor:pointer}.tday.weak{cursor:default;background:#fff;border-style:dashed}
+#practice.focus .lvrow{display:none}
+.tday{font:inherit;font-size:14px;font-weight:800;padding:8px 12px;min-height:40px;border-radius:12px;border:2px solid #e8dfc6;background:#fffaf0;color:inherit;cursor:pointer}.tday.weak{background:#eef6ff;border-color:#9cc3e6}
 @media(max-width:700px),(max-height:500px){.ov .box:has(.rsum) .scene{display:none}.ov .box:has(.rsum){padding:12px 14px}}
 .mast{display:grid;gap:5px;margin-bottom:6px}.mrow{display:grid;grid-template-columns:118px 1fr 38px;gap:6px;align-items:center;font-size:12.5px;font-weight:700}.mbar{height:10px;border-radius:6px;background:#e7ecef;overflow:hidden}.mbar i{display:block;height:100%;border-radius:6px}.mrow b{text-align:right}
 /* big displays: wide track + panel side by side, bigger type for the back row */
@@ -206,6 +207,7 @@ body.big .play{grid-template-columns:minmax(0,1.6fr) minmax(380px,1fr)}
  <li><b>⚛️ Atom gates:</b> the sign says what to build (2 H₂O = 4 H + 2 O). Grab exactly those atom balls (model-kit colors, ringed in purple): too few and you're knocked off, extras make Fizz heavy.</li>
  <li><b>⚛ Power-ups:</b> spend atoms on ⏳ Catalyst (next gate at half speed), 🥽 Goggles (blocks one knock-off) or 🧲 Magnet. Keys C, G, M.</li>
  <li><b>👑 Boss walls:</b> one reaction in 3 steps: balance it, pick the solid, pick the net ionic equation. All 3 first try = +500.</li>
+ <li><b>🎯 Focus Run</b> (in the Today row once you have played a bit): 8 gates of the topic you miss most, no obstacles, every miss explained.</li>
  <li><b>📅 Daily Run</b> (on the Endless Run card): the same gates for everyone today. Come back each day for a streak. <b>🐢 Chill speed</b> (under the game) gives 1.5× the time.</li></ul></details></div>
 <div class="today hidden" id="today" role="group" aria-label="Today"></div>
 <nav class="modes dd-modes-wide" id="modes" aria-label="Choose a mode"></nav>
@@ -242,7 +244,7 @@ const PLAYLIST='PLEaxsqCAZKoCKsxdsJLMbZTqSuBQF2z2f';
 /* Dr. Dan's videos (Reaction Rumble's LESSONS list, through data.js) matched to each gate kind */
 const LV=Object.fromEntries(RR.D.LESSONS.map(l=>[l[0],l[1]]));
 const VIDEO_FOR={balance:['t65x7RaFeFY',0],types:['2MsgPQYwsjA',0],predict:['YqZjFTpnHjc',0],redox:['IsypcIC7XqA',0],solubility:['-PeAGG6s6nY',0],netionic:['RsPUbM1DivA',0]};
-const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Runner School, then Run Levels, then test yourself: the Endless Run (with a 📅 Daily Run: the same gates for everyone today), or the 📝 Skill Check (10 test-style questions, no timer). Questions you miss are saved: they come back in your runs and in Fix-it rounds.'],
+const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in order: Runner School, then Run Levels, then test yourself: the Endless Run (with a 📅 Daily Run: the same gates for everyone today), or the 📝 Skill Check (10 test-style questions, no timer). Questions you miss are saved: they come back in your runs and in Fix-it rounds. After a few runs, a Today row appears up here: your Daily Run, mistakes ready to fix, and a 🎯 Focus Run (8 gates of your weakest topic).'],
  ['#stage','Fizz runs here. Swipe, tap the left or right side, or press ← → to change lanes. A balance gate is a wall with a narrow opening: balance it right and Fizz changes shape to fit through. Wrong or too slow, and she gets knocked off. From Level 2, obstacles come between gates: swipe up (or tap the middle, or ↑) to jump benches, carts and drains; swipe down (↓) to slide under fume-hood sashes. Gold ⏱ coins add half a second to the next gate (up to 4 s); a bump costs some of it.'],
  ['#panel','Each gate’s question shows here. Balance gates: tap a formula to add 1 (hold it to take 1 away), then Lock it ✓. Lane gates: tap an answer to run into its lane. ⚛️ Atom gates: run over exactly the atom balls the sign needs (they fly into the build tray at the top). In Run Levels (from level 3) and every 10 gates in the Endless Run, a 👑 boss wall asks 3 steps on one reaction.'],
  ['#pups','Plain atoms you grab (and +2 for every gate right on the first try) buy power-ups: ⏳ Catalyst slows the next gate, 🥽 Goggles block one knock-off, 🧲 Magnet pulls in atoms. Keys C, G, M.'],
@@ -291,9 +293,13 @@ function renderToday(){const e=$('today');if(!e)return;const d=J.daily||{},tk=da
  const weak=Object.keys(KIND_T).filter(k=>(ks[k]||'').length>=5).sort((a,b)=>(ks[a].match(/1/g)||[]).length/ks[a].length-(ks[b].match(/1/g)||[]).length/ks[b].length)[0];
  const it=[`<button type="button" class="tday" data-t="daily">📅 ${done?`Daily Run done · best ${d.score}`:'Today’s Daily Run'}${live?` · 🔥 ${d.streak}-day streak`:''}</button>`];
  if(due)it.push(`<button type="button" class="tday" data-t="fix">🔁 ${due} mistake${due===1?'':'s'} ready to fix</button>`);
- if(weak){const w=ks[weak],pc=Math.round(100*(w.match(/1/g)||[]).length/w.length);if(pc<80)it.push(`<span class="tday weak">🎯 Work on: ${KIND_T[weak]} (${pc}%)</span>`)}
+ if(weak){const w=ks[weak],pc=Math.round(100*(w.match(/1/g)||[]).length/w.length);if(pc<80)it.push(`<button type="button" class="tday weak" data-t="focus" data-k="${weak}">🎯 Focus Run: ${KIND_T[weak]} (${pc}%)</button>`)}
  e.innerHTML='<b class="tlab">Today</b>'+it.join('');e.classList.toggle('hidden',!J.gates);
- e.querySelectorAll('button.tday').forEach(b=>b.onclick=()=>{if(!leaveOk())return;const m=b.dataset.t==='daily'?'endless':'check';S.mode=m;ui.mode=m;saveUI();buildModes();pickLevel(0);if(m==='endless')startRun(true);else goTop()})}
+ e.querySelectorAll('button.tday').forEach(b=>b.onclick=()=>{if(b.dataset.t==='focus')return startFocus(b.dataset.k);if(!leaveOk())return;const m=b.dataset.t==='daily'?'endless':'check';S.mode=m;ui.mode=m;saveUI();buildModes();pickLevel(0);if(m==='endless')startRun(true);else goTop()})}
+/* 🎯 Focus Run: 8 gates of the one kind this student misses most (from the Today row). A one-off level: no stars, no boss, no obstacles. */
+function startFocus(k){if(!leaveOk())return;S.mode='run';ui.mode='run';saveUI();buildModes();pickLevel(0);
+ S.level={id:'focus',t:'Focus: '+KIND_T[k],kinds:{[k]:1},n:8,spd:1,pool:'mid',focus:k};
+ $('practice').classList.add('focus');$('modeTitle').innerHTML=`🎯 Focus Run<small>8 ${esc(KIND_T[k])} gates · every miss explained · no obstacles</small>`;startRun(false)}
 let J_SIG='';
 function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
  renderMastery();const sig=Object.keys(J.badges).join()+'|'+(ui.skin||'');if(sig===J_SIG)return;J_SIG=sig;renderSkins();$('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}">${NOART.has('ach-'+id)?`<span class="bemo" aria-hidden="true">${t.split(' ')[0]}</span>`:ART('ach-'+id)}<div><b>${t}</b>${d}</div></div>`).join('')}
@@ -318,7 +324,7 @@ function buildCourses(){$('coursePick').innerHTML=COURSES.map(c=>`<button type="
 function buildLevels(){const ls=levelsOf(S.mode);$('lvRow').classList.toggle('hidden',ls.length<2);
  $('lvRow').innerHTML=ls.map((l,i)=>{const st=S.mode==='run'?(J.run[l.id]||0):0,done=S.mode==='learn'&&J.learn[l.id];return `<button type="button" class="lv ${i===S.lv?'on':''} ${unlocked(i)?'':'lock'}" aria-pressed="${i===S.lv}" data-i="${i}" title="${esc(l.t)}">${i+1}${S.mode==='run'?`<small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small>`:done?'<small>✓</small>':''}</button>`}).join('');
  $('lvRow').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!unlocked(i)){toast('Clear level '+i+' first.');return}pickLevel(i)})}
-function pickLevel(i){const ls=levelsOf(S.mode);S.lv=Math.max(0,Math.min(i,ls.length-1));if(!unlocked(S.lv))S.lv=0;ui.lv[S.mode]=S.lv;saveUI();S.level=ls[S.lv];
+function pickLevel(i){$('practice').classList.remove('focus');const ls=levelsOf(S.mode);S.lv=Math.max(0,Math.min(i,ls.length-1));if(!unlocked(S.lv))S.lv=0;ui.lv[S.mode]=S.lv;saveUI();S.level=ls[S.lv];
  const quiz=S.mode==='check';$('pups').classList.toggle('hidden',S.mode!=='run'&&S.mode!=='endless');buildPups();document.querySelector('.play').classList.toggle('quiz',quiz);$('hud').classList.toggle('hidden',quiz);$('pauseBtn').classList.toggle('hidden',quiz);
  $('modeTitle').innerHTML=`${MODES.find(m=>m.id===S.mode).title}<small>${quiz?'10 test-style questions · no timer · first try counts':S.mode==='endless'?'Every gate kind · the speed keeps rising':`${S.mode==='learn'?'Lesson':'Level'} ${S.lv+1}: ${esc(S.level.t)}`}</small>`;
  buildLevels();reset();showStart()}
@@ -380,7 +386,7 @@ function obHit(o,kind){o.hit=1;S.obsHits++;const lost=Math.min(S.tb,kind==='fall
  floatTxt((kind==='fall'?'Fell in!':'Bonk!')+(lost?` −${lost} s`:''),o.lane,'#c0392b')}
 function addObjs(){
  while(S.nextAtom<S.dist+ZMAX){const z=S.nextAtom;if(!S.gate||(S.gate.kind==='atoms'?z>S.gate.at+4:Math.abs(z-S.gate.at)>10))S.objs.push({k:'atom',z,lane:Math.floor(S.R()*3),got:0});S.nextAtom+=6+S.R()*7}
- const sp=S.level.spill||0;if(sp&&S.mode!=='learn')while(S.nextSpill<S.dist+ZMAX){const z=S.nextSpill;if(!S.gate||Math.abs(z-S.gate.at)>14)S.objs.push({k:'spill',z,lane:Math.floor(S.R()*3),hit:0});S.nextSpill+=(60-12*sp)+S.R()*40}}
+ const sp=S.level.spill||0;if(sp&&S.mode!=='learn')while(S.nextSpill<S.dist+ZMAX){const z=S.nextSpill;if(!S.gate||S.gate.passed||z>S.gate.at+14)S.objs.push({k:'spill',z,lane:Math.floor(S.R()*3),hit:0});S.nextSpill+=(60-12*sp)+S.R()*40}}
 function step(dt){if(S.phase!=='run'||S.paused)return;{const z=zone();if(z!==S.zoneNow){if(S.zoneNow&&S.mode==='endless'){toast(TH[z].name+' zone!');S.flash={col:'#ffffff',t:.3}}S.zoneNow=z}}if(S.slow>0){S.slow-=dt;dt*=.35}S.bob+=dt;
  const g=S.gate;let v=baseSpeed();
  if(!g&&!S.obsSet&&!S.waitNext)planObstacles();
@@ -436,6 +442,9 @@ function levelDone(){S.phase='done';$('practice').classList.remove('running');sf
  if(S.mode==='learn'){J.learn[l.id]=1;xp(20);badgeCheck();if(window.ddParty)ddParty.big();confetti();
   const nx=RR.LEARN[S.lv+1];ov(`${ART2('scene-'+l.id)}<h3 id="ovT">🎓 Lesson done!</h3><p>${esc(l.t)}: ${S.gates} gates, ${S.cleanGates} right on the first try.</p>`+(nx?`<button class="dd-btn" id="ovGo">Next lesson: ${esc(nx.t)} →</button>`:`<p>You finished Runner School! Try the <b>Run Levels</b> next.</p><button class="dd-btn" id="ovGo">Go to Run Levels →</button>`)+`<button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">↻ Again</button>`);
   $('ovGo').onclick=()=>{if(nx)pickLevel(S.lv+1);else{S.mode='run';ui.mode='run';saveUI();buildModes();pickLevel(0)}};$('ovAgain').onclick=()=>pickLevel(S.lv);buildLevels();return}
+ if(l.focus){const k=l.focus,w=(J.ks||{})[k]||'',pc=w.length?Math.round(100*(w.match(/1/g)||[]).length/w.length):0;xp(15);badgeCheck();if(window.ddParty)ddParty.big();confetti();
+  ov(`<h3 id="ovT">🎯 Focus Run done!</h3><p>${esc(KIND_T[k])}: <b>${S.cleanGates} of ${S.gates}</b> right on the first try. Your last-20 score is now <b>${pc}%</b>.</p>${runSummary()}<button class="dd-btn" id="ovGo">${pc<80?'Focus again ▶':'Back to Run Levels →'}</button><button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">${pc<80?'Back to Run Levels':'↻ Focus again'}</button>`);
+  const again=()=>startFocus(k),back=()=>pickLevel(0);$('ovGo').onclick=pc<80?again:back;$('ovAgain').onclick=pc<80?back:again;wireSummary();buildModes();buildLevels();renderToday();return}
  const st=RR.starsFor(S.crashes),old=J.run[l.id]||0;J.run[l.id]=Math.max(old,st);xp(15+st*5);badgeCheck();if(window.ddParty)ddParty.big();confetti();
  const nx=RR.RUN[S.lv+1];
  ov(`${ART2('scene-run')}<h3 id="ovT">🏁 ${esc(l.t)} cleared!</h3><div class="stars" aria-label="${st} stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>Score <b>${Math.round(S.score)}</b> · ${S.crashes} crash${S.crashes===1?'':'es'}${st<3?' · no crashes = 3 stars':''}</p>${runSummary()}`+(nx?`<button class="dd-btn" id="ovGo">Next level: ${esc(nx.t)} →</button>`:`<p>All ${RR.RUN.length} levels done! Now try the <b>Endless Run</b>.</p><button class="dd-btn" id="ovGo">Go to the Endless Run →</button>`)+`<button class="dd-btn-quiet" id="ovAgain" style="margin-top:8px">↻ Try for ${st<3?'3 stars':'a better score'}</button>`);
@@ -452,7 +461,7 @@ function ov(h){$('ovBox').innerHTML=h;$('ov').classList.remove('hidden');setTime
 function ovHide(){$('ov').classList.add('hidden');$('ov').classList.remove('solid')}
 function showStart(){const l=S.level,m=S.mode;if(m==='check'){ovHide();return quizIntro()}
  const goal=m==='learn'?`${l.n} gates. Fizz stops at each one, so take your time.`:m==='run'?`Clear <b>${l.n} gates</b> with 3 hearts. No crashes = 3 stars.`:`Gates of every kind, and the track keeps speeding up. 3 hearts. Best: <b>${J.best}</b>`;
- ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${POR('por-fizz','big')}${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button>${m==='endless'?dailyBtn():''}<p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or tap a side to change lanes · keyboard ← →${m==='learn'?'':' · swipe up to jump, down to slide · ⚛ atoms buy ⏳🥽🧲 power-ups'}</p>`);
+ ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${POR('por-fizz','big')}${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button>${m==='endless'?dailyBtn():''}<p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or ← → to change lanes${m==='learn'?'':' · ↑ jump · ↓ slide · ⚛ atoms buy power-ups'}</p>`);
  $('ovGo').onclick=()=>startRun(false);if($('ovDaily'))$('ovDaily').onclick=()=>startRun(true)}
 function startRun(daily){ovHide();ac();reset();S.prevBest=J.best;S.fix0=J.fixed;if(daily===true){S.daily=dayKey();S.RG=RR.rng(hashStr(S.daily+S.course))}S.phase='run';$('practice').classList.add('running');S.R=Math.random;buildPups();S.nextGateAt=S.mode==='learn'?10:16;$('stage').focus({preventScroll:true});goTop();if(window.ddView&&matchMedia('(orientation:landscape) and (max-height:500px)').matches)ddView.toQuestion(document.querySelector('.play'),{behavior:'auto'});panelIdle()}
 function setPause(p){S.paused=p;$('pauseBtn').setAttribute('aria-pressed',p);$('pauseBtn').textContent=p?'▶ Resume':'⏸ Pause'}
@@ -830,7 +839,8 @@ function obSprite(o,z){const c=cx,s=sc(z),x=px(o.lane,z),y=py(z),w=laneW()*s*1.0
   const st=Math.max(4,u*2);for(let xx=xl;xx<xr;xx+=st*2){c.fillStyle='#ffd23f';c.fillRect(xx,bot-u*1.2,Math.min(st,xr-xx),u*1.2);c.fillStyle='#263840';c.fillRect(xx+st,bot-u*1.2,Math.min(st,Math.max(0,xr-xx-st)),u*1.2)}
   if(xr-xl>120){c.fillStyle='#263840';c.font=`900 ${Math.max(8,u*1.8)}px ${FF}`;c.textAlign='center';c.textBaseline='middle';c.fillText('⇩ SLIDE',(xl+xr)/2,(top+bot)/2-u)}}
  c.restore()}
-function coinSprite(o,z){const c=cx,s=sc(z),x=px(o.lane,z),y=py(z)-CH*(o.high?.2:.06)*s,r=Math.max(2,CH*.028*s),sp=RM?1:Math.abs(Math.cos(S.bob*4+o.z));
+function coinSprite(o,z){const c=cx,s=sc(z),x=px(o.lane,z),y=py(z)-CH*(o.high?.2:.06)*s,r=Math.max(2.5,CH*.036*s),sp=RM?1:Math.abs(Math.cos(S.bob*4+o.z));
+ if(r>4){c.fillStyle='rgba(255,210,63,.22)';c.beginPath();c.arc(x,y,r*1.7,0,7);c.fill()}   /* soft glow so coins read as pickups */
  c.save();c.translate(x,y);c.scale(Math.max(.25,sp),1);c.fillStyle='#ffd23f';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.lineWidth=Math.max(1,r*.18);c.strokeStyle='#b8860b';c.stroke();
  if(r>5){c.strokeStyle='#8a6a10';c.lineWidth=Math.max(1,r*.14);c.beginPath();c.moveTo(0,0);c.lineTo(0,-r*.55);c.moveTo(0,0);c.lineTo(r*.4,r*.15);c.stroke()}c.restore()}
 function atomSprite(o,z){const s=sc(z),x=px(o.lane,z),y=py(z)-CH*.05*s,r=Math.max(2,CH*.03*s);const c=cx;
@@ -871,7 +881,8 @@ function runner(){const c=cx,x=px(S.laneX,0),y=YR(),h=CH*.26,t=S.bob*(S.speed>1?
  /* glass shine */
  c.strokeStyle='#ffffffcc';c.lineWidth=Math.max(1,h*.025);c.beginPath();c.moveTo(-h*.045,-h*.92);c.lineTo(-h*.045,-h*.7);c.stroke();c.beginPath();c.moveTo(-h*.2,-h*.3);c.quadraticCurveTo(-h*.24,-h*.2,-h*.16,-h*.17);c.stroke();
  /* rim, goggle strap, little arms */
- c.fillStyle='#3f94c9';c.fillRect(-h*.12,-h*1.02,h*.24,h*.06);c.fillStyle='#263840';c.fillRect(-h*.11,-h*.86,h*.22,h*.07);
+ c.fillStyle='#3f94c9';c.fillRect(-h*.12,-h*1.02,h*.24,h*.06);c.fillStyle='#7b4fd6';c.fillRect(-h*.11,-h*.86,h*.22,h*.07);c.fillStyle='#9a74ea';c.fillRect(-h*.11,-h*.86,h*.22,h*.018);   /* purple headband, as in the painted art */
+ if(!RM&&!S.knock){const fl=Math.sin(t*1.3)*h*.03,ln=S.speed>1?h*.16:h*.09;c.fillStyle='#7b4fd6';for(const k of [0,1]){c.beginPath();c.moveTo(h*.1,-h*.85+k*h*.03);c.quadraticCurveTo(h*.1+ln*.6,-h*.86+k*h*.05+fl,h*.1+ln,-h*.83+k*h*.07+fl*(1.4+k*.4));c.lineTo(h*.1+ln*.9,-h*.8+k*h*.07+fl);c.quadraticCurveTo(h*.1+ln*.5,-h*.81+k*h*.05,h*.1,-h*.81+k*h*.03);c.fill()}}   /* the knot's tails flutter behind her when she runs */
  if(S.goggles){for(const sx of [-1,1]){c.fillStyle='#7fd6ffdd';c.strokeStyle='#263840';c.lineWidth=Math.max(1,h*.02);c.beginPath();c.ellipse(sx*h*.13,-h*.825,h*.055,h*.048,0,0,7);c.fill();c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(sx*h*.13-h*.015,-h*.84,h*.014,0,7);c.fill()}
   if(!RM){c.strokeStyle=`rgba(127,214,255,${.25+.2*Math.sin(S.bob*5)})`;c.lineWidth=Math.max(1,h*.03);c.beginPath();c.ellipse(0,-h*.55,h*.42,h*.6,0,0,7);c.stroke()}}
  c.strokeStyle='#3f94c9';c.lineWidth=h*.045;c.lineCap='round';c.beginPath();c.moveTo(-h*.2,-h*.42);c.lineTo(-h*.3,-h*.28+sw*.6);c.stroke();c.beginPath();c.moveTo(h*.2,-h*.42);c.lineTo(h*.3,-h*.28-sw*.6);c.stroke();
@@ -896,7 +907,7 @@ function frame(){const c=cx;c.clearRect(0,0,CW,CH);c.save();if(S.shake>0&&!RM){c
  if(!runnerDrawn||S.knock)runner();
  if(S.wall){if(S.wall.at-S.dist<-3)S.wall=null;else gateSprite(S.wall)}   /* the wall Fizz just slipped through stays in front of her for a moment */
  drawParts();
- for(const f of S.floats){c.globalAlpha=Math.max(0,Math.min(1,f.life));c.font=`900 18px ${FF}`;c.textAlign='center';c.fillStyle=f.col;c.fillText(f.t,f.x,f.y)}c.globalAlpha=1;
+ c.font=`900 ${CW>700?22:18}px ${FF}`;c.textAlign='center';c.lineJoin='round';c.lineWidth=5;c.strokeStyle='rgba(255,255,255,.92)';for(const f of S.floats){c.globalAlpha=Math.max(0,Math.min(1,f.life));c.strokeText(f.t,f.x,f.y);c.fillStyle=f.col;c.fillText(f.t,f.x,f.y)}c.globalAlpha=1;   /* white outline: readable on light floors and the projector */
  overlays();drawTray();drawFlyers();
  if(S.mode==='learn'&&S.gate&&!S.gate.solved&&S.phase==='run'&&S.speed<.5){c.font=`800 13px ${FF}`;c.textAlign='center';c.fillStyle='#263840cc';const msg=S.gate.kind==='bal'?'Fizz waits: balance it below ↓':'Fizz waits: pick a lane, then Run through ▶';const w=c.measureText(msg).width+20;c.fillRect(CW/2-w/2,8,w,24);c.fillStyle='#fff';c.fillText(msg,CW/2,24)};c.restore()}
 function tickFx(dt){const G=S.gate,want=(G&&G.kind==='bal'&&G.solved&&!G.passed&&G.at-S.dist<16)||S.poseHold>0?1:0;   /* take the pose as the wall gets close */S.poseHold-=dt;S.poseT+=(want-S.poseT)*Math.min(1,dt*(want?7:4));if(S.knock)S.knock.t+=dt;for(const p of S.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g!=null?p.g:380)*dt;p.life-=dt}S.parts=S.parts.filter(p=>p.life>0);for(const f of S.floats){f.y-=40*dt;f.life-=dt}S.floats=S.floats.filter(f=>f.life>0)

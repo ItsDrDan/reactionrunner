@@ -25,13 +25,14 @@ const SCENES = {
   'boss-wall': `pick('run',2);S.gates=S.level.n;startBoss();S.nextGateAt=S.dist;adv(()=>S.gate&&S.gate.boss===1&&S.gate.at-S.dist<30);`,
   'knocked-off': `pick('run',0);force('bal');adv(()=>S.phase==='crash',null,2000);for(let i=0;i<14;i++)tickFx(1/60);`,
   ...Object.fromEntries(['lab','fire','ice','spill','tunnel','bridge','neon'].map((z,i)=>[`zone-${z}`,`pick('endless',0);S.gates=${i*8};S.zoneNow='${z}';force('type');adv(g=>g.at-S.dist<70);`])),
+  'obstacles': `pick('run',5);S.gate=null;S.obsSet=true;S.nextGateAt=1e9;S.nextAtom=1e9;S.nextSpill=1e9;S.objs=[];const d=S.dist;S.objs.push({k:'ob',t:'bench',z:d+6,lane:1},{k:'coin',z:d+4.5,lane:2,got:0},{k:'ob',t:'crates',z:d+16,lane:0},{k:'ob',t:'crates',z:d+16,lane:2},{k:'coin',z:d+16,lane:1,got:0},{k:'ob',t:'hood',z:d+28,lane:1,all:1},{k:'ob',t:'drain',z:d+40,lane:0},{k:'ob',t:'cart',z:d+52,lane:2,v:0});S.jy=.75;`,
   'power-ups': `pick('endless',0);S.bank=30;force('type');usePup('cat');usePup('gog');usePup('mag');adv(g=>g.at-S.dist<40);`
 };
 const PRE = `
  window.requestAnimationFrame=()=>0;   /* stop the game loop: the scene is stepped by hand and frozen for the shot */
  (function(){let s=12345;Math.random=()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}})();
  window.pick=(m,lv)=>{ovHide();S.mode=m;pickLevel(lv);ovHide();startRun(false);S.bob=1.3};
- window.force=k=>{S.level=Object.assign({},S.level,{kinds:{[k]:1}});S.lastKind='';S.gate=null;S.dist=S.nextGateAt;step(1/60);if(!$('ov').classList.contains('hidden')){ovHide();S.paused=false}};
+ window.force=k=>{S.level=Object.assign({},S.level,{kinds:{[k]:1}});S.lastKind='';S.gate=null;S.obsSet=true;S.dist=S.nextGateAt;step(1/60);if(!$('ov').classList.contains('hidden')){ovHide();S.paused=false}};
  window.adv=(until,g,max)=>{for(let i=0;i<(max||4000);i++){if(S.phase!=='run')break;step(1/60);tickFx(1/60);const G=g||S.gate;if(G&&until(G))break;if(!G&&!g&&until(null))break}tickFx(1/60);frame();tickFx(.2);frame()};
 `;
 
