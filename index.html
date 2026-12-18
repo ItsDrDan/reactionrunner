@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- ============================================================================
  REACTION RUNNER  ·  ItsDrDan  ·  CHEM 3A • 1A  ·  endless-runner review game (original design)
  Fizz the flask runs down a lab bench. Gates come at her: balance the equation before the gate
@@ -70,7 +70,7 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .s1{background:#e5f6ea}.s2{background:#fff1d1}.s3{background:#efe8fb}.s4{background:#fdeeed}
 .pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35)}}
 .play{display:grid;gap:10px;position:relative}
-.stage{position:relative;border-radius:18px;overflow:hidden;background:#cfe6f5;height:clamp(230px,44vh,420px);touch-action:none;-webkit-user-select:none;user-select:none;outline:none}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#cfe6f5;height:clamp(230px,44vh,420px);height:clamp(230px,44dvh,420px);touch-action:none;-webkit-user-select:none;user-select:none;outline:none}
 .stage:focus-visible{box-shadow:0 0 0 4px #2f8fd0}
 .stage canvas{display:block;width:100%;height:100%}
 .ov.solid{background:#162630}.ov{position:absolute;inset:0;display:grid;place-items:center;background:#16263066;padding:12px;z-index:3;border-radius:18px}
@@ -149,10 +149,10 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
 .confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
-@media(min-width:1001px){.play{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.stage{height:clamp(360px,62vh,520px)}}
+@media(min-width:1001px){.play{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.stage{height:clamp(360px,62vh,520px);height:clamp(360px,62dvh,520px)}}
 @media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
 @media(max-width:700px){.app{padding:8px}.hero{padding:10px 14px}.subtitle{display:none}.logo{width:60px;flex-basis:60px}.toprow h2{font-size:20px}
- #practice{padding:10px;border-radius:18px}.stage{height:clamp(190px,30vh,300px)}.panel{padding:8px 10px}.pad{gap:5px;margin:4px 0}.pad button{min-height:40px}.slot{min-width:36px;height:40px}.gprompt{font-size:13px}.acts{margin-top:6px}.stat{min-width:52px;padding:3px 6px}.stat b{font-size:17px}.eq{font-size:18px}.qline{font-size:17px}.choice{font-size:15px;min-height:46px}}
+ #practice{padding:10px;border-radius:18px}.stage{height:clamp(190px,30vh,300px);height:clamp(190px,30dvh,300px)}.panel{padding:8px 10px}.pad{gap:5px;margin:4px 0}.pad button{min-height:40px}.slot{min-width:36px;height:40px}.gprompt{font-size:13px}.acts{margin-top:6px}.stat{min-width:52px;padding:3px 6px}.stat b{font-size:17px}.eq{font-size:18px}.qline{font-size:17px}.choice{font-size:15px;min-height:46px}}
 /* v1.6 review: run summary, Today row, mastery meters */
 .obtip{margin-top:10px;padding:8px 10px;border-radius:12px;background:#fff6dc;border:1px solid #f0cf86;color:#5c4708;font-size:14px;line-height:1.35}
 .timer.bonus{box-shadow:0 0 0 2px #f0cf86}.tbonus{font-size:12px;font-weight:900;color:#8a6a10;margin:-2px 0 4px}
@@ -166,20 +166,34 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .mast{display:grid;gap:5px;margin-bottom:6px}.mrow{display:grid;grid-template-columns:118px 1fr 38px;gap:6px;align-items:center;font-size:12.5px;font-weight:700}.mbar{height:10px;border-radius:6px;background:#e7ecef;overflow:hidden}.mbar i{display:block;height:100%;border-radius:6px}.mrow b{text-align:right}
 /* big displays: wide track + panel side by side, bigger type for the back row */
 @media(min-width:1400px){.app{max-width:min(1800px,96vw)}.main{grid-template-columns:minmax(0,1fr) 300px}
- .play{grid-template-columns:minmax(0,1.55fr) minmax(400px,1fr);gap:16px}.stage{height:clamp(480px,calc(100vh - 320px),860px)}
+ .play{grid-template-columns:minmax(0,1.55fr) minmax(400px,1fr);gap:16px}.stage{height:clamp(480px,calc(100vh - 320px),860px);height:clamp(480px,calc(100dvh - 320px),860px)}
  .eq{font-size:26px}.qline{font-size:23px}.choice{font-size:19px;min-height:60px}.pad button{min-height:54px;font-size:22px}.gprompt{font-size:16px}.fb{font-size:17px}}
 body.big .hero,body.big .dd-steps,body.big .dd-help,body.big .today,body.big #modes,body.big .side,body.big .lvrow{display:none}
-body.big .app{max-width:none}body.big .main{grid-template-columns:1fr}body.big .stage{height:calc(100vh - 200px)}
+body.big .app{max-width:none}body.big .main{grid-template-columns:1fr}body.big .stage{height:calc(100vh - 200px);height:calc(100dvh - 200px)}
 body.big .play{grid-template-columns:minmax(0,1.6fr) minmax(380px,1fr)}
 /* projector: the room reads the score row, power-ups and the question from the back */
 @media(min-width:1300px){body.big .stat b{font-size:34px}body.big .stat small{font-size:16px}body.big .stat{padding:6px 10px}
  body.big .pup{font-size:19px;min-height:54px}body.big .pups .bank{font-size:20px;padding:8px 14px}
- body.big .panel{zoom:1.3}body.big #modeTitle{font-size:30px}body.big #modeTitle small{font-size:17px}body.big .stage{height:calc(100vh - 260px)}}
+ body.big .panel{zoom:1.3}body.big #modeTitle{font-size:30px}body.big #modeTitle small{font-size:17px}body.big .stage{height:calc(100vh - 260px);height:calc(100dvh - 260px)}}
 /* phones while running: less chrome above the track, steady panel height */
 @media(max-width:700px){#practice.running .lvrow,#practice.running .toprow h2 small{display:none}#practice.running .panel{min-height:300px}}
 /* landscape phones: track and question side by side */
-@media(orientation:landscape) and (max-height:500px){.play{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
- .stage{height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:340px;position:sticky;top:8px}#practice.running .lvrow,.toprow h2 small{display:none}.pad button{min-height:36px}}
+/* the notch sits left or right in landscape (needs viewport-fit=cover) */
+.app{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));padding-bottom:max(40px,env(safe-area-inset-bottom))}
+/* phone turned sideways: the track fills the left side at full height; title, HUD, power-ups and the question stack on the right */
+@media(orientation:landscape) and (max-height:500px){
+ #practice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;grid-template-rows:auto auto auto auto auto 1fr auto;grid-template-areas:"stage top top" "stage lv lv" "stage hud hud" "stage pups pups" "stage panel panel" "stage . ." "opts opts opts";column-gap:8px;align-items:start;padding:8px}
+ #practice.running{grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"stage hud top" "stage pups pups" "stage panel panel" "stage . ." "opts opts opts"}
+ #practice.running #modeTitle{display:none}#practice.running .stat small{display:none}#practice.running .s1 b::before{content:'⭐ '}#practice.running .s2 b::before{content:'🚪 '}#practice.running .s3 b::before{content:'🔥 '}#practice.running .stat{flex-direction:row;gap:4px;padding:3px 6px}
+ #practice .play{display:contents}#practice .toprow{grid-area:top;margin:0}#practice .lvrow{grid-area:lv;padding:2px 0 4px}#practice .hud{grid-area:hud;margin-bottom:4px;gap:4px}#practice .pups{grid-area:pups;margin-bottom:4px;gap:4px}#practice .panel{grid-area:panel}#practice .opts{grid-area:opts}
+ #practice .stage{grid-area:stage;align-self:start;height:calc(100vh - 34px);height:calc(100dvh - 34px);max-height:460px;position:sticky;top:8px}
+ #practice:has(.play.quiz){grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"top" "lv" "hud" "pups" "panel" "opts"}
+ #practice.running .lvrow,.toprow h2 small{display:none}.toprow h2{font-size:17px}#pauseBtn{min-height:34px;padding:2px 10px}
+ .stat{padding:1px 4px;min-width:0;border-radius:9px}.stat b{font-size:15px}.stat small{font-size:10px}
+ .pup{min-height:32px;font-size:11px;border-radius:9px}.pups .bank{font-size:12px;padding:3px 7px}
+ .panel{padding:8px 10px}.pad button{min-height:36px}
+ .ov .scene{max-height:84px;margin:-12px -14px 6px;width:calc(100% + 28px)}.ov .box{padding:12px 14px}.ov .box h3{margin:4px 0}
+ #practice .ov{position:fixed;inset:0;border-radius:0;z-index:20;padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}}   /* cards cover the screen, so they always fit the short height */   /* the start card fits the short height */
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
@@ -470,7 +484,7 @@ function showStart(){const l=S.level,m=S.mode;if(m==='check'){ovHide();return qu
  const goal=m==='learn'?`${l.n} gates. Fizz stops at each one, so take your time.`:m==='run'?`Clear <b>${l.n} gates</b> with 3 hearts. No crashes = 3 stars.`:`Gates of every kind, and the track keeps speeding up. 3 hearts. Best: <b>${J.best}</b>`;
  ov(`${ART2(m==='learn'?'scene-'+l.id:m==='run'?'scene-run':'scene-endless')}<h3 id="ovT">${m==='endless'?'⏱️ Endless Run':esc(l.t)}</h3><p>${goal}</p>${m==='learn'?`<div class="coach">${POR('por-fizz','big')}${l.coach}</div>`:''}<button class="dd-btn" id="ovGo">Start running ▶</button>${m==='endless'?dailyBtn():''}<p class="tip" style="font-size:12.5px;color:var(--muted)">Swipe or ← → to change lanes${m==='learn'?'':' · ↑ jump · ↓ slide · ⚛ atoms buy power-ups'}</p>`);
  $('ovGo').onclick=()=>startRun(false);if($('ovDaily'))$('ovDaily').onclick=()=>startRun(true)}
-function startRun(daily){ovHide();ac();reset();S.prevBest=J.best;S.fix0=J.fixed;if(daily===true){S.daily=dayKey();S.RG=RR.rng(hashStr(S.daily+S.course))}S.phase='run';$('practice').classList.add('running');S.R=Math.random;buildPups();S.nextGateAt=S.mode==='learn'?10:16;$('stage').focus({preventScroll:true});goTop();if(window.ddView&&matchMedia('(orientation:landscape) and (max-height:500px)').matches)ddView.toQuestion(document.querySelector('.play'),{behavior:'auto'});panelIdle()}
+function startRun(daily){ovHide();ac();reset();S.prevBest=J.best;S.fix0=J.fixed;if(daily===true){S.daily=dayKey();S.RG=RR.rng(hashStr(S.daily+S.course))}S.phase='run';$('practice').classList.add('running');S.R=Math.random;buildPups();S.nextGateAt=S.mode==='learn'?10:16;$('stage').focus({preventScroll:true});goTop();if(window.ddView&&matchMedia('(orientation:landscape) and (max-height:500px)').matches)ddView.toQuestion($('practice'),{behavior:'auto'});panelIdle()}
 function setPause(p){S.paused=p;$('pauseBtn').setAttribute('aria-pressed',p);$('pauseBtn').textContent=p?'▶ Resume':'⏸ Pause'}
 function togglePause(){if(S.phase!=='run')return;setPause(!S.paused);if(S.paused)$('ov').classList.add('solid'),ov('<h3 id="ovT">⏸ Paused</h3><button class="dd-btn" id="ovGo">Resume ▶</button>'),$('ovGo').onclick=togglePause;else ovHide()}
 /* ================================ PANEL ================================ */
@@ -551,7 +565,8 @@ const cv=$('cv'),cx=cv.getContext('2d');let CW=300,CH=200,DPR=1;
 let FF='system-ui,sans-serif';const TXC=new Map(),BALLC=new Map();
 function setFF(){const f=getComputedStyle(document.body).fontFamily;if(f&&f!==FF){FF=f;TXC.clear();BALLC.clear()}}setFF();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setFF);if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>{TXC.clear();BALLC.clear()})   /* a face (e.g. 900 weight) that loads later: re-measure, or labels overflow */;
 function fit(){const r=$('stage').getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);CW=Math.max(200,r.width);CH=Math.max(150,r.height);cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);cx.setTransform(DPR,0,0,DPR,0,0)}
-new ResizeObserver(()=>fit()).observe($('stage'));fit();
+new ResizeObserver(()=>fit()).observe($('stage'));
+{let rt=0;const back=()=>{clearTimeout(rt);rt=setTimeout(()=>{fit();if(S.phase==='run'&&window.ddView)ddView.toQuestion($('practice'),{behavior:'auto'})},250)};addEventListener('orientationchange',back);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',back)}   /* rotate mid-run: re-measure and bring the track back into view; the round keeps going */fit();
 const HOR=()=>CH*.2,YR=()=>CH*.9;
 const sc=z=>1/(1+Math.max(z,-.9)/ZK),py=z=>HOR()+(YR()-HOR())*sc(z),laneW=()=>Math.min(CW*.29,CH*.62),px=(lane,z)=>CW/2+(lane-1)*laneW()*sc(z);
 function floatTxt(t,lane,col){S.floats.push({t,x:px(lane,0),y:py(0)-CH*.25,life:1.1,col})}
@@ -1102,7 +1117,7 @@ if(!phone()){$('journey').open=true;$('refPanel').open=true}
 const qc=params.get('course'),qm=params.get('mode'),ql=+params.get('level');
 if(COURSES.includes(qc))S.course=qc;if(MODES.some(m=>m.id===qm))S.mode=qm;
 buildModes();buildCourses();renderJ();pickLevel(ql>0?ql-1:(ui.lv[S.mode]||0));video('balance');
-{const qt=params.get('try'),go=()=>{if(qt&&(KIND_T[qt]||TRY_T[qt]))startFocus(qt);else if(params.has('daily')){S.mode='endless';ui.mode='endless';buildModes();pickLevel(0);startRun(true)}};if(qt||params.has('daily')){if(document.readyState==='complete')setTimeout(go,60);else addEventListener('load',()=>setTimeout(go,60))}}   /* deep links for vet.html: start after load, so the page has scrolled to the track (an off-screen track pauses itself) */
+{const qt=params.get('try'),go=()=>{if(qt&&(KIND_T[qt]||TRY_T[qt]))startFocus(qt);else if(params.has('daily')){S.mode='endless';ui.mode='endless';buildModes();pickLevel(0);startRun(true)}};if(qt||params.has('daily')){if(document.readyState==='complete')setTimeout(go,60);else addEventListener('load',()=>setTimeout(go,60))}else if(qm||ql)addEventListener('load',()=>setTimeout(goTop,60))}   /* deep links for vet.html: start after load, so the page has scrolled to the track (an off-screen track pauses itself) */
 addEventListener('DOMContentLoaded',buildRef);
 if(window.ddTour)ddTour.init({id:'reactionrunner',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.gates&&!params.get('mode')});
 /* 📺 Present to class (present.js): ?present or Shift+P sends type, product and net ionic questions to the Class Game */

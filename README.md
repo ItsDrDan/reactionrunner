@@ -2,7 +2,7 @@
 
 Endless-runner arcade game for CHEM 3A (Ch 10) and CHEM 1A (OpenStax 4.1–4.2). Live at https://itsdrdan.github.io/reactionrunner/
 
-Current version: 1.9.3
+Current version: 1.9.4
 
 Fizz the flask runs down a lab bench in 3 lanes, and every gate is a question. ⚖️ Balance gates are walls with a narrow opening: balance it right (lowest whole numbers) and Fizz changes shape to fit through (squeeze, duck, lean, jump); wrong or too slow and she is knocked off, and the panel shows what didn't match. Lane gates: run into the right answer's lane for reaction type, predicting products, the activity series, Green Sheet solubility and net ionic equations. Runner School (8 lessons, stops at every gate) → Run Levels (15, 3 hearts, 3 stars) → Endless Run (speed rises) or 📝 Skill Check (10 test-style questions, no timer). Missed questions are saved on the device and come back in 🔁 Fix-it rounds.
 
@@ -13,6 +13,7 @@ Fizz the flask runs down a lab bench in 3 lanes, and every gate is a question. �
 - Art: ART-BRIEF.md (what each picture is) and ART-PROMPTS.md (ChatGPT prompts). All 40 pictures in ART-PROMPTS.md are in assets/; every picture falls back to the drawn look or an emoji.
 
 ## Versions
+- v1.9.4 (2026-12-18): Landscape pass for phones turned sideways (height 500 px or less): the track fills the left side at full height and the HUD, power-ups and question stack on the right; while running, the title hides, Pause joins the HUD row and the HUD shows icons only, so the keypad and Lock it fit on an 844×390 phone. Start, miss and end cards cover the screen so they always fit. Notch padding (viewport-fit=cover + safe-area insets), dvh heights (vh kept as a fallback). Turning the phone mid-run keeps the run going: the canvas re-measures and the track scrolls back into view. Deep links with ?mode= or ?level= scroll straight to the game.
 - v1.9.3 (2026-12-18): vet.html checklist (45 links) + tools/make-vet.js. New deep links ?try= (one gate kind, flipped type gates or the boss wall, no obstacles, ↻ Again at the end) and ?daily=1; they start after the page loads so the track is on screen.
 - v1.9.2 (2026-12-17): ⛶ Big screen on a projector (1300 px and up): the score row, power-up buttons, title and the question panel are about 1.3 to 1.7 times bigger, so the back of the room can read them.
 - v1.9.1 (2026-12-17): Endless zone changes now sweep in a big painted banner across the track (🔥 FIRE LANE ZONE) instead of a small toast. Long one-word door labels (Decomposition) squeeze to fit the plate on small phones. Text widths are re-measured when a web font finishes loading late.
