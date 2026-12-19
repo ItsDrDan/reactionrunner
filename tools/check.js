@@ -242,6 +242,10 @@ for (const f of RR.BUILD) { try { RR.atoms(f); } catch (e) { bad('atom gate targ
   if (!/function planObstacles\(/.test(html) || !html.includes("S.objs=S.objs.filter(o=>!((o.k==='ob'||o.k==='coin')&&o.z>S.dist-1&&o.z<g.at+8))")) bad('obstacle stretch must be cleared in front of every gate');
   if (!/S\.mode==='learn'\|\|S\.mode==='check'/.test(html)) bad('Runner School and the Skill Check must stay obstacle-free');
   if (!html.includes('function startFocus(') || !html.includes("if(l.focus){")) bad('Focus Run must stay a one-off level (no stars written)');
+  /* 2026-12-18 Fable fixes */
+  { const nb = RR.RX.find(r => r.r[0] === 'NaHCO3'); if (nb && RR.gradeBal(nb, nb.coef.map((v, i) => i === 3 ? 1 : v === 2 && i === 2 ? 2 : v)).lines.some(l => /as one unit/.test(l))) bad('gradeBal must not treat CO3 as a unit in 2 NaHCO3 → Na2CO3 + CO2 + H2O'); }
+  RR.SOL.filter(x => /SO3/.test(x.f) && !/SO4/.test(x.f)).forEach(x => { if (x.r !== 'co3') bad(`${x.f} (a sulfite) must use the carbonate-line reason, not ${x.r}`); });
+  if (!html.includes("!(t==='cb'&&rx.r.includes('O2'))")) bad('Present to class must not offer Combustion as a wrong choice for O2 combinations');
   if (!html.includes("S.gate.passed||z>S.gate.at+14)S.objs.push({k:'spill'")) bad('spills must not land in front of an open question');
   if (!html.includes('<script src="extra.js"></script>') || !html.includes('S.used||(S.used=new Set())')) bad('extra.js must load and the no-repeat picker must stay');
   ['runSummary()','renderMastery()','renderToday()','id="bigBtn"'].forEach(k => { if (!html.includes(k)) bad('missing ' + k); });

@@ -29,7 +29,6 @@ RX:["Combination|P4 + Cl2|PCl3|Phosphorus comes as P₄: four P atoms make four 
 "Double displacement|Fe(NO3)3 + NaOH|Fe(OH)3 + NaNO3|Fe³⁺ needs three OH⁻.",
 "Double displacement|Al2(SO4)3 + KOH|Al(OH)3 + K2SO4|Keep SO₄ together; balance Al, then OH.",
 "Double displacement|Ba(NO3)2 + Na3PO4|Ba3(PO4)2 + NaNO3|Ba²⁺ and PO₄³⁻ swap-drop to Ba₃(PO₄)₂.",
-"Combustion|C3H7OH + O2|CO2 + H2O|The O inside the alcohol counts too.",
 "Combustion|C6H6 + O2|CO2 + H2O|Benzene: double to clear the fraction.",
 "Neutralization|H2SO4 + Al(OH)3|Al2(SO4)3 + H2O|Keep SO₄ together, then count water."],
 IONRAW:"K2CrO4:K^+*2,CrO4^2-|PbCrO4:Pb^2+,CrO4^2-|BaCrO4:Ba^2+,CrO4^2-|PbSO4:Pb^2+,SO4^2-|AlPO4:Al^3+,PO4^3-|Fe(OH)2:Fe^2+,OH^-*2|Zn(NO3)2:Zn^2+,NO3^-*2|Zn(OH)2:Zn^2+,OH^-*2|CuCO3:Cu^2+,CO3^2-|Fe(NO3)3:Fe^3+,NO3^-*3|Ba3(PO4)2:Ba^2+*3,PO4^3-*2"

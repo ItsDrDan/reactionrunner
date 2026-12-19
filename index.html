@@ -151,7 +151,9 @@ button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
 .confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
 @media(min-width:1001px){.play{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.stage{height:clamp(360px,62vh,520px);height:clamp(360px,62dvh,520px)}}
-@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
+@media(min-width:1001px){.ov{place-items:start center;padding-top:14px}}
+@media(min-width:1001px) and (max-height:1000px){.ov .scene{max-height:100px}}   /* desktop: the start card sits at the top of the track, so Start is on the first screen */
+@media(max-width:1199px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}   /* iPad landscape (1024): the game gets the full width; Reference goes below */
 @media(max-width:700px){.app{padding:8px}.hero{padding:10px 14px}.subtitle{display:none}.logo{width:60px;flex-basis:60px}.toprow h2{font-size:20px}
  #practice{padding:10px;border-radius:18px}.stage{height:clamp(190px,30vh,300px);height:clamp(190px,30dvh,300px)}.panel{padding:8px 10px}.pad{gap:5px;margin:4px 0}.pad button{min-height:40px}.slot{min-width:36px;height:40px}.gprompt{font-size:13px}.acts{margin-top:6px}.stat{min-width:52px;padding:3px 6px}.stat b{font-size:17px}.eq{font-size:18px}.qline{font-size:17px}.choice{font-size:15px;min-height:46px}}
 /* v1.6 review: run summary, Today row, mastery meters */
@@ -186,6 +188,8 @@ body.big .play{grid-template-columns:minmax(0,1.6fr) minmax(380px,1fr)}
  #practice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;grid-template-rows:auto auto auto auto auto 1fr auto;grid-template-areas:"stage top top" "stage lv lv" "stage hud hud" "stage pups pups" "stage panel panel" "stage . ." "opts opts opts";column-gap:8px;align-items:start;padding:8px}
  #practice.running{grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"stage hud top" "stage pups pups" "stage panel panel" "stage . ." "opts opts opts"}
  #practice.running #modeTitle{display:none}#practice.running .stat small{display:none}#practice.running .s1 b::before{content:'⭐ '}#practice.running .s2 b::before{content:'🚪 '}#practice.running .s3 b::before{content:'🔥 '}#practice.running .stat{flex-direction:row;gap:4px;padding:3px 6px}
+ #practice{overflow:visible;overflow:clip}   /* overflow:hidden would stop the sticky track */
+ #practice.running .panel{max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain}   /* long questions scroll inside the panel, so the page (and the track) never moves */
  #practice .play{display:contents}#practice .toprow{grid-area:top;margin:0}#practice .lvrow{grid-area:lv;padding:2px 0 4px}#practice .hud{grid-area:hud;margin-bottom:4px;gap:4px}#practice .pups{grid-area:pups;margin-bottom:4px;gap:4px}#practice .panel{grid-area:panel}#practice .opts{grid-area:opts}
  #practice .stage{grid-area:stage;align-self:start;height:calc(100vh - 34px);height:calc(100dvh - 34px);max-height:460px;position:sticky;top:8px}
  #practice:has(.play.quiz){grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"top" "lv" "hud" "pups" "panel" "opts"}
@@ -274,6 +278,9 @@ const TOUR_STEPS=[['#coursePick','Pick your class first.'],['#modes','Go in orde
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,params=new URLSearchParams(location.search);
 const phone=()=>matchMedia('(max-width:1000px)').matches;
+/* phone turned sideways during a run: the question panel scrolls by itself, so reveal inside it and never move the page (the track and HUD stay on screen) */
+const LAND=()=>matchMedia('(orientation:landscape) and (max-height:500px)').matches;
+function rev(e,o){if(!e)return;if(LAND()&&S.phase!=='quiz'){const P=$('panel'),pr=P.getBoundingClientRect(),er=e.getBoundingClientRect();if(er.bottom>pr.bottom-8)P.scrollTop+=er.bottom-pr.bottom+12;else if(er.top<pr.top)P.scrollTop-=pr.top-er.top+8;return}ddView.reveal(e,o)}
 let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
 const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};ui.lv=ui.lv||{};
 const S={mode:MODES.some(m=>m.id===ui.mode)?ui.mode:'learn',course:COURSES.includes(ui.course)?ui.course:COURSES[0],lv:0,level:null,
@@ -380,7 +387,7 @@ function spawnGate(){const g=pickGate(),k=g.kind;S.lastKind=k;
  if(k!=='atoms'&&S.build){S.build.extra=0;S.build.extraEls=[]}   /* no heavy sack after a later spill */
  S.gate=g;S.hinted=false;S.missed=false;renderGate();video(g.video);hudBank();
  if(k==='atoms'&&!ui.seenAtoms){ui.seenAtoms=1;saveUI();setPause(true);ov(`<h3 id="ovT">⚛️ New: atom gates</h3><p>The sign shows what to build, like <b>2 H₂O</b>. Run over the <b>glowing atom balls</b> (model-kit colors: H white, O red, C black, N blue) to grab exactly what it takes: 2 H₂O = <b>4 H and 2 O</b> (the big number multiplies every atom).</p><p>Too few and Fizz is knocked off. Extras make her heavy. One element on the track isn’t in it at all: skip it.</p><button class="dd-btn" id="ovGo">Got it ▶</button>`);$('ovGo').onclick=()=>{ovHide();setPause(false);$('stage').focus({preventScroll:true})}}
- if(window.ddView&&phone())try{ddView.reveal(P().querySelector('.acts')||P(),{block:'nearest',keep:$('stage'),margin:12})}catch(x){}
+ if(window.ddView&&phone())try{rev(P().querySelector('.acts')||P(),{block:'nearest',keep:$('stage'),margin:12})}catch(x){}
  sr(g.name+'. '+(g.kind==='bal'?'Balance: '+RR.eqTxt(g.rx):g.prompt+' '+g.q))}
 /* ---------- the world ---------- */
 const ZK=16,ZMAX=150;   /* perspective constant, far draw distance */
@@ -536,7 +543,7 @@ function lockBal(){const g=S.gate;if(!g||g.kind!=='bal'||g.solved||S.phase!=='ru
  if(r.ok){g.solved=true;g.lockDist=S.dist;S.lane=1;sfx('lock');$('lockBtn').disabled=true;fbG('good',`✅ Balanced! ${RR.eqTxt(g.rx,g.rx.coef)}<br>Fizz ${POSES[g.pose].say} to fit through the opening.`);return}
  if(!S.missed){S.missed=true;track(false,r.slip)}S.streak=0;hud();sfx('bad');if(S.mode!=='learn')S.score=Math.max(0,S.score-15);
  fbG('bad',`🔎 ${r.lines.join('<br>')}${r.tip?`<br><small>${r.tip}</small>`:''}${g.hint?'':' <button type="button" class="linkbtn" onclick="hint()">💡 Show the atom counter</button>'}`)}
-function fbG(k,h){const e=$('gfb');if(!e)return;e.className='fb '+k;e.innerHTML=h;sr(h);if(window.ddView&&phone())try{ddView.reveal(e,S.phase==='quiz'?{block:'nearest',margin:20}:{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
+function fbG(k,h){const e=$('gfb');if(!e)return;e.className='fb '+k;e.innerHTML=h;sr(h);if(window.ddView&&phone())try{rev(e,S.phase==='quiz'?{block:'nearest',margin:20}:{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
 const live=()=>S.phase==='run'||S.phase==='quiz';
 function methodLink(g){const c=M(g.method);return c?`<details><summary class="linkbtn">How we solve it in class</summary>${c}</details>`:''}
 function hint(){const g=S.gate;if(!g||!live())return;S.hinted=true;if(S.quiz&&S.phase==='quiz')S.quiz.qs[S.quiz.i].hinted=true;
@@ -554,7 +561,7 @@ function panelCrash(g,why,li){let h='';
  const out=S.hearts<=0;
  P().innerHTML=`<div class="ghead"><span class="gn">${POR('por-fizz-oops')}💥 ${g.kind==='bal'||g.kind==='atoms'?'Knocked off!':'Crash!'} ${S.mode==='learn'?'':S.saved?'🥽 Goggles saved your heart':out?'No hearts left':'−1 ❤️'}</span></div><div class="fb bad">${h}${methodLink(g)} <button type="button" class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button></div>
   <div class="acts"><button type="button" class="dd-btn" id="keepBtn">${out?'See results →':'Keep running ▶'}</button></div>`;$('keepBtn').onclick=keepRunning;{const kb=$('keepBtn');kb.disabled=true;setTimeout(()=>{kb.disabled=false},900)}$('keepBtn').focus({preventScroll:true});
- sr('Crash. '+h);if(window.ddView&&phone())try{ddView.reveal($('keepBtn'),{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
+ sr('Crash. '+h);if(window.ddView&&phone())try{rev($('keepBtn'),{block:'nearest',keep:$('stage'),margin:20})}catch(x){}}
 /* ================================ HUD ================================ */
 function setStat(id,v){const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}}
 let lastSc=-1;function hudScore(){const s=Math.round(S.score);if(s!==lastSc){lastSc=s;$('hScore').textContent=s}}
@@ -647,7 +654,7 @@ function road(){const hor=HOR(),ctx=cx,W=CW,z=zone(),T=TH[z];
  const lines=(ls,col,w)=>{ctx.strokeStyle=col;const pass=(lw,a)=>{ctx.globalAlpha=a;ctx.lineWidth=lw;ctx.beginPath();for(const l of ls){ctx.moveTo(px(l,ZMAX),hor);ctx.lineTo(px(l,-.9),CH)}ctx.stroke()};if(glow)pass(w*4,.22);pass(w,1);ctx.globalAlpha=1};
  lines([.5,1.5],T.lane,glow?2:1.5);lines([-.5,2.5],T.edge,3);
  /* haze over the far track */
- const hz=ctx.createLinearGradient(0,hor,0,hor+(CH-hor)*.28);hz.addColorStop(0,`rgba(${T.haze},${wa?.45:.9})`);hz.addColorStop(1,`rgba(${T.haze},0)`);ctx.fillStyle=hz;ctx.fillRect(0,hor,W,(CH-hor)*.28);
+ const hz=ctx.createLinearGradient(0,hor,0,hor+(CH-hor)*.28);if(wa){hz.addColorStop(0,`rgba(${T.haze},0)`);hz.addColorStop(.35,`rgba(${T.haze},.32)`)}else hz.addColorStop(0,`rgba(${T.haze},.9)`);hz.addColorStop(1,`rgba(${T.haze},0)`);   /* painted wall: fade the haze in from 0, so no hard band across the shelves at the horizon */ctx.fillStyle=hz;ctx.fillRect(0,hor,W,(CH-hor)*.28);
  /* zone props along the benches */
  const G=22,go=S.dist%G;for(let k=Math.ceil(ZMAX/G);k>=0;k--){const zz=k*G-go;if(zz<-.5)continue;const s=sc(zz),y=py(zz),n=k+Math.floor(S.dist/G);deco(T.deco,px(-.85,zz),y,s,n%3,n);deco(T.deco,px(2.85,zz),y,s,(n+1)%3,n+7)}}
 const PROPS=['prop-shelf','prop-flask-stand','prop-eyewash','prop-cabinet'];
@@ -1154,12 +1161,12 @@ if(!phone()){$('journey').open=true;$('refPanel').open=true}
 const qc=params.get('course'),qm=params.get('mode'),ql=+params.get('level');
 if(COURSES.includes(qc))S.course=qc;if(MODES.some(m=>m.id===qm))S.mode=qm;
 buildModes();buildCourses();renderJ();pickLevel(ql>0?ql-1:(ui.lv[S.mode]||0));video('balance');
-{const qt=params.get('try'),go=()=>{if(qt&&(KIND_T[qt]||TRY_T[qt]))startFocus(qt);else if(params.has('daily')){S.mode='endless';ui.mode='endless';buildModes();pickLevel(0);startRun(true)}};if(qt||params.has('daily')){if(document.readyState==='complete')setTimeout(go,60);else addEventListener('load',()=>setTimeout(go,60))}else if(qm||ql)addEventListener('load',()=>setTimeout(goTop,60))}   /* deep links for vet.html: start after load, so the page has scrolled to the track (an off-screen track pauses itself) */
+{const qt=params.get('try'),go=()=>{if(qt&&(KIND_T[qt]||TRY_T[qt]))startFocus(qt);else if(params.has('daily')){S.mode='endless';ui.mode='endless';buildModes();pickLevel(0);startRun(true)}};if(qt||params.has('daily')){if(document.readyState==='complete')setTimeout(go,60);else addEventListener('load',()=>setTimeout(go,60))}else if(qm||ql)addEventListener('load',()=>setTimeout(goTop,60));else if((J.xp||J.gates)&&matchMedia('(min-width:1001px)').matches)addEventListener('load',()=>setTimeout(()=>{if(window.ddView&&!ddView.inCanvas()&&scrollY<40)goTop()},60))}   /* returning on a desktop: open at the game, so Start is on the first screen (new students get the tour first) */   /* deep links for vet.html: start after load, so the page has scrolled to the track (an off-screen track pauses itself) */
 addEventListener('DOMContentLoaded',buildRef);
 if(window.ddTour)ddTour.init({id:'reactionrunner',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.gates&&!params.get('mode')});
 /* 📺 Present to class (present.js): ?present or Shift+P sends type, product and net ionic questions to the Class Game */
 function cgpMake(n){const out=[],seen=new Set();for(let k=0;k<n*20&&out.length<n;k++){const kind=['type','prod','net'][k%3];let q;
- if(kind==='type'){const rx=RR.pick(RR.RX,Math.random),w=RR.shuffle(RR.TYPES.filter(t=>t!==rx.t),Math.random).slice(0,3);q={t:'Reaction types',q:'What type of reaction is this?<br><b>'+RR.eqTxt(rx,rx.coef)+'</b>',c:[RR.TNAME[rx.t],...w.map(t=>RR.TNAME[t])],x:['',...w.map(t=>RR.typeWhyNot(rx,t))],h:'Count the reactants and products; look for a free element or O₂.',w:RR.typeWhy(rx)}}
+ if(kind==='type'){const rx=RR.pick(RR.RX,Math.random),w=RR.shuffle(RR.TYPES.filter(t=>t!==rx.t&&!(t==='cb'&&rx.r.includes('O2'))),Math.random).slice(0,3);q={t:'Reaction types',q:'What type of reaction is this?<br><b>'+RR.eqTxt(rx,rx.coef)+'</b>',c:[RR.TNAME[rx.t],...w.map(t=>RR.TNAME[t])],x:['',...w.map(t=>RR.typeWhyNot(rx,t))],h:'Count the reactants and products; look for a free element or O₂.',w:RR.typeWhy(rx)}}
  else if(kind==='prod'){const it=RR.pick(RR.PROD,Math.random),w=Object.entries(it.wrong);q={t:'Predicting products',q:'What goes in the ? box?<br><b>'+it.eq+'</b>',c:[it.right,...w.map(x=>x[0])],x:['',...w.map(x=>x[1])],h:'Label charges, then swap-drop. Diatomic elements stay diatomic.',w:it.full}}
  else{const it=RR.pick(RR.NET,Math.random),ch=RR.netChoices(it),w=RR.shuffle(ch.wrong,Math.random).slice(0,3);q={t:'Net ionic equations',q:'Which is the net ionic equation?<br><b>'+RR.molecular(it)+'</b>',c:[ch.right.t,...w.map(x=>x.t)],x:['',...w.map(x=>x.why)],h:'Split (aq) compounds, keep the solid, cancel spectators.',w:ch.right.why}}
  if(seen.has(q.q))continue;seen.add(q.q);out.push(q)}return out}

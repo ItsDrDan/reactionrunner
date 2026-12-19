@@ -81,6 +81,8 @@ function gradeBal(rx, c) {
   if (rx.t !== 'cb') for (const u of POLY) {
     const inL = rx.r.some(f => unitsIn(f, u)), inR = rx.p.some(f => unitsIn(f, u));
     if (!inL || !inR) continue;
+    /* skip a unit that does not stay whole in this reaction (2 NaHCO₃ → Na₂CO₃ + CO₂ + H₂O: one CO₃ becomes CO₂) */
+    let L0 = 0, R0 = 0; all.forEach((f, i) => { const k = unitsIn(f, u) * rx.coef[i]; if (i < rx.r.length) L0 += k; else R0 += k; }); if (L0 !== R0) continue;
     let L = 0, R = 0; all.forEach((f, i) => { const k = unitsIn(f, u) * c[i]; if (i < rx.r.length) L += k; else R += k; });
     if (L !== R) { lines.push(`${sub(u)} (as one unit): ${L} on the left, ${R} on the right.`); usedUnit = u; break; }
   }
@@ -111,8 +113,10 @@ function typeWhyNot(rx, pick) {
     case 'dd':
       if (n === 1) return 'Only one reactant: there is nothing to swap partners with.';
       if (els.length) return `A double displacement is two compounds swapping partners (AB + CD → AD + CB). ${els.join(' and ')} ${els.length > 1 ? 'are free elements' : 'is a free element'}.`;
+      if (m === 1) return 'Two compounds, but they join into ONE product. A double displacement makes two new compounds.';
       return 'A double displacement is two compounds swapping partners.';
     case 'cb':
+      if (!rx.r.includes('O2') && rx.p.includes('O2')) return 'O₂ is made here, not used up. In a combustion, O₂ is a reactant: a fuel burns in it.';
       if (!rx.r.includes('O2')) return 'A combustion is a fuel burning in O₂. There is no O₂ here.';
       return 'A combustion is a fuel burning in O₂ to make CO₂ + H₂O. These products are not CO₂ + H₂O.';
   }
@@ -150,8 +154,10 @@ const HAL = ['F', 'Cl', 'Br', 'I'];
 }));
 
 /* ---------- solubility (green sheet, Reaction Rumble's SOL list) ---------- */
-const SOL = D.SOL.split('|').map(x => { const [f, s, r] = x.split(','); return { f, sol: s === '1', r }; });
-const SOLWHY = { g1: 'AANA: alkali metals and ammonium are always soluble.', no3: 'AANA: nitrate and acetate (and ClO₃⁻, ClO₄⁻) are always soluble.', hal: 'Cl⁻, Br⁻, I⁻ are soluble, except with Hg₂²⁺, Ag⁺, Pb²⁺ (“the H.A.P. with the heavy halides”).', so4: 'Sulfate is soluble, except with Ca²⁺, Sr²⁺, Ba²⁺, Pb²⁺, Ag⁺ (“sulfate stays home to watch CBS and PBS”).', co3: 'Carbonate, phosphate, chromate and oxalate are solids unless paired with Group 1 or NH₄⁺.', oh: 'Hydroxides are solids unless paired with Group 1 or NH₄⁺ (Ca, Sr, Ba only slightly).', s: 'Oxides and sulfides are solids except with Group 1, NH₄⁺, Ca²⁺, Sr²⁺, Ba²⁺ (“take Ca.B.S. to the party”).', f: 'F⁻ is soluble, except with Mg²⁺, Ca²⁺, Sr²⁺, Ba²⁺, Pb²⁺.' };
+/* sulfite (SO₃²⁻) follows the carbonate line, not the sulfate rule: the shared list files CaSO₃ under 'so4', so fix the reason here */
+const SOL = D.SOL.split('|').map(x => { const [f, s, r] = x.split(','); return { f, sol: s === '1', r: (r === 'so4' && /SO3/.test(f) && !/SO4/.test(f)) ? 'co3' : r }; });
+const noDot = t => t.replace(/\.$/, '');   /* a rule quoted inside ( ) needs no period of its own */
+const SOLWHY = { g1: 'AANA: alkali metals and ammonium are always soluble.', no3: 'AANA: nitrate and acetate (and ClO₃⁻, ClO₄⁻) are always soluble.', hal: 'Cl⁻, Br⁻, I⁻ are soluble, except with Hg₂²⁺, Ag⁺, Pb²⁺ (“the H.A.P. with the heavy halides”).', so4: 'Sulfate is soluble, except with Ca²⁺, Sr²⁺, Ba²⁺, Pb²⁺, Ag⁺ (“sulfate stays home to watch CBS and PBS”).', co3: 'Carbonate, phosphate, sulfite, chromate and oxalate are solids unless paired with Group 1 or NH₄⁺.', oh: 'Hydroxides are solids unless paired with Group 1 or NH₄⁺ (Ca, Sr, Ba only slightly).', s: 'Oxides and sulfides are solids except with Group 1, NH₄⁺, Ca²⁺, Sr²⁺, Ba²⁺ (“take Ca.B.S. to the party”).', f: 'F⁻ is soluble, except with Mg²⁺, Ca²⁺, Sr²⁺, Ba²⁺, Pb²⁺.' };
 /* green sheet for any formula: Reaction Rumble's greenSol() rules, returning the rule key too (tools/check.js compares it with greenSol itself) */
 function solInfo(f) {
   const G1 = ['Li', 'Na', 'K', 'Rb', 'Cs', 'NH4'], cm = f.match(/^(NH4|Hg2|\(NH4\)|[A-Z][a-z]?)/); if (!cm) return null;
@@ -163,8 +169,8 @@ function solInfo(f) {
   if (['ClO4', 'ClO3', 'NO3', 'NO2', 'C2H3O2', 'CH3COO', 'HCO3', 'HSO4'].includes(a)) return { sol: true, r: 'no3' };
   if (['Cl', 'Br', 'I'].includes(a)) return { sol: !['Ag', 'Hg2', 'Pb'].includes(c), r: 'hal' };
   if (a === 'F') return { sol: !['Mg', 'Ca', 'Sr', 'Ba', 'Pb'].includes(c), r: 'f' };
-  if (['SO3', 'SO4'].includes(a)) return { sol: !['Ca', 'Sr', 'Ba', 'Ag', 'Pb'].includes(c), r: 'so4' };
-  if (['CO3', 'PO4', 'CrO4', 'C2O4', 'Cr2O7'].includes(a)) return a === 'Cr2O7' ? null : { sol: false, r: 'co3' };
+  if (a === 'SO4') return { sol: !['Ca', 'Sr', 'Ba', 'Ag', 'Pb'].includes(c), r: 'so4' };
+  if (['SO3', 'CO3', 'PO4', 'CrO4', 'C2O4', 'Cr2O7'].includes(a)) return a === 'Cr2O7' ? null : { sol: false, r: 'co3' };
   if (['O', 'S'].includes(a)) return { sol: ['Ca', 'Sr', 'Ba'].includes(c), r: 's' };
   if (a === 'OH') return ['Ca', 'Sr', 'Ba'].includes(c) ? null : { sol: false, r: 'oh' };
   return null;
@@ -201,12 +207,12 @@ const molecular = it => it.rx.r.map((f, i) => coefTxt(it.rx.coef[i], sub(f)) + '
 function netChoices(it) {
   const spect = IONS[it.other].map(x => ionTxt(x.ion)).join(' and ');
   return {
-    right: { t: netRight(it), why: `${sub(it.solid)} is the solid (${SOLWHY[it.rule]}). Only its ions are left after you cancel the spectators, ${spect}.` },
+    right: { t: netRight(it), why: `${sub(it.solid)} is the solid (${noDot(SOLWHY[it.rule])}). Only its ions are left after you cancel the spectators, ${spect}.` },
     wrong: [
       { k: 'complete', t: completeIonic(it), why: `That is the complete ionic equation. ${spect} appear on both sides: they are spectators, so cancel them.` },
       { k: 'molecular', t: molecular(it), why: 'That is the molecular equation. In a net ionic equation, split the soluble (aq) compounds into ions and cancel the spectators.' },
-      { k: 'wrongsolid', t: IONS[it.other].map(x => coefTxt(x.n, ionTxt(x.ion)) + '(aq)').join(' + ') + ' → ' + sub(it.other) + '(s)', why: `${sub(it.other)} is soluble (${SOLWHY[it.otherRule]}), so its ions stay in solution: they are the spectators.` },
-      { k: 'nr', t: 'No reaction', why: `${sub(it.solid)} is insoluble (${SOLWHY[it.rule]}), so a solid forms: there is a reaction.` }
+      { k: 'wrongsolid', t: IONS[it.other].map(x => coefTxt(x.n, ionTxt(x.ion)) + '(aq)').join(' + ') + ' → ' + sub(it.other) + '(s)', why: `${sub(it.other)} is soluble (${noDot(SOLWHY[it.otherRule])}), so its ions stay in solution: they are the spectators.` },
+      { k: 'nr', t: 'No reaction', why: `${sub(it.solid)} is insoluble (${noDot(SOLWHY[it.rule])}), so a solid forms: there is a reaction.` }
     ]
   };
 }
